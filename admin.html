@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | SELIX.LK</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .admin-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .admin-form {
+      display: grid;
+      gap: 10px;
+    }
+    .admin-form label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .admin-form input, .admin-form select, .admin-form textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    .admin-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+      flex-wrap: wrap;
+    }
+    .admin-item-meta {
+      flex: 1;
+      min-width: 180px;
+    }
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-edit {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--navy);
+      background: var(--bg-white);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-delete {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: #D9534F;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .order-box {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+      background: var(--bg-soft);
+      font-size: 13px;
+    }
+    #adminProtectedContent {
+      display: none;
+    }
+    #adminGateBox {
+      margin-top: 28px;
+      background: var(--bg-white);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+    }
+    @media (max-width: 860px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="SELIX.LK Home">
+        <img src="assets/logo.png" alt="SELIX.LK" />
+      </a>
+      <div class="header-actions" id="authHeaderArea" style="margin-left:auto;">
+        <a href="index.html" class="btn-outline">Storefront</a>
+        <button type="button" class="btn-primary" id="openAuthBtn">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="adminGateBox">
+      <h1 class="section-title" style="margin-bottom:8px;">SELIX.LK Admin Access</h1>
+      <p style="color:var(--text-muted); font-size:14px; margin-bottom:16px;">
+        Sign in with your authorized Admin account to manage products and view customer bills.
+      </p>
+      <button type="button" class="btn-primary" id="adminLoginTriggerBtn">Sign In as Admin</button>
+      <p id="adminGateStatus" style="margin-top:12px; font-size:13px; color:#D9534F;"></p>
+    </div>
+
+    <div id="adminProtectedContent">
+      <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h1 class="section-title">Product &amp; Order Management</h1>
+        <a href="index.html" class="btn-outline">View Live Store</a>
+      </div>
+
+      <div class="admin-grid">
+        <section class="admin-card">
+          <h2 class="section-title" id="formHeading" style="font-size:17px; margin-bottom:12px;">Add New Product</h2>
+          <form class="admin-form" id="productForm">
+            <input type="hidden" id="editProductId" />
+
+            <div>
+              <label for="prodTitle">Product Title</label>
+              <input type="text" id="prodTitle" required placeholder="e.g. Wireless Earbuds Pro" />
+            </div>
+
+            <div>
+              <label for="prodCategory">Category</label>
+              <input type="text" id="prodCategory" list="categoryOptions" required placeholder="e.g. Electronics" />
+              <datalist id="categoryOptions">
+                <option value="Electronics"></option>
+                <option value="Accessories"></option>
+                <option value="Fashion"></option>
+                <option value="Home & Living"></option>
+                <option value="Beauty & Care"></option>
+                <option value="Gadgets"></option>
+              </datalist>
+            </div>
+
+            <div>
+              <label for="prodPrice">Price (LKR)</label>
+              <input type="number" id="prodPrice" min="0" step="1" required placeholder="e.g. 4500" />
+            </div>
+
+            <div>
+              <label for="prodSales">Sales Count (for Top Sale sort)</label>
+              <input type="number" id="prodSales" min="0" step="1" value="0" />
+            </div>
+
+            <div>
+              <label for="prodImage">Image URL or Path</label>
+              <input type="text" id="prodImage" placeholder="https://... or assets/item1.jpg" />
+            </div>
+
+            <div>
+              <label for="prodDesc">Description</label>
+              <textarea id="prodDesc" rows="3" placeholder="Product features, warranty, specs..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:6px;">
+              <button type="submit" class="btn-primary" id="saveProductBtn">Save Product</button>
+              <button type="button" class="btn-outline" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="admin-card">
+          <h2 class="section-title" style="font-size:17px; margin-bottom:10px;">Existing Products</h2>
+          <div id="adminProductsList"><p>Loading products...</p></div>
+
+          <h2 class="section-title" style="font-size:17px; margin-top:24px; margin-bottom:8px;">Recent Customer Orders</h2>
+          <div id="adminOrdersList"><p>Loading orders...</p></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>SELIX.LK — Admin Console</p>
+    </div>
+  </footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+
+  <script>
+    // Replace with your authorized admin email address (lowercase)
+    const ADMIN_EMAIL = "selixcart@gmail.com";
+
+    let cachedAdminProducts = [];
+
+    function formatLKR(amount) {
+      const num = Number(amount) || 0;
+      return "LKR " + num.toLocaleString("en-US");
+    }
+
+    function checkAdminAccess(user) {
+      const gateBox = document.getElementById("adminGateBox");
+      const protectedEl = document.getElementById("adminProtectedContent");
+      const statusEl = document.getElementById("adminGateStatus");
+
+      if (!user) {
+        gateBox.style.display = "block";
+        protectedEl.style.display = "none";
+        statusEl.textContent = "";
+        return;
+      }
+
+      const email = (user.email || "").toLowerCase();
+      if (email === ADMIN_EMAIL.toLowerCase()) {
+        gateBox.style.display = "none";
+        protectedEl.style.display = "block";
+        loadAdminProducts();
+        loadAdminOrders();
+      } else {
+        gateBox.style.display = "block";
+        protectedEl.style.display = "none";
+        statusEl.textContent = `Signed in as ${user.email}, which is not authorized as Admin.`;
+      }
+    }
+
+    function resetProductForm() {
+      document.getElementById("editProductId").value = "";
+      document.getElementById("prodTitle").value = "";
+      document.getElementById("prodCategory").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodSales").value = "0";
+      document.getElementById("prodImage").value = "";
+      document.getElementById("prodDesc").value = "";
+      document.getElementById("formHeading").textContent = "Add New Product";
+      document.getElementById("saveProductBtn").textContent = "Save Product";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    function startEditProduct(productId) {
+      const item = cachedAdminProducts.find((p) => p.id === productId);
+      if (!item) return;
+
+      document.getElementById("editProductId").value = item.id;
+      document.getElementById("prodTitle").value = item.title || "";
+      document.getElementById("prodCategory").value = item.category || "";
+      document.getElementById("prodPrice").value = item.price || 0;
+      document.getElementById("prodSales").value = item.salesCount || 0;
+      document.getElementById("prodImage").value = item.image || "";
+      document.getElementById("prodDesc").value = item.description || "";
+      document.getElementById("formHeading").textContent = "Edit Product";
+      document.getElementById("saveProductBtn").textContent = "Update Product";
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteProductById(productId) {
+      const ok = confirm("Are you sure you want to delete this item?");
+      if (!ok) return;
+      await db.collection("products").doc(productId).delete();
+      if (document.getElementById("editProductId").value === productId) {
+        resetProductForm();
+      }
+      await loadAdminProducts();
+    }
+
+    async function loadAdminProducts() {
+      const listEl = document.getElementById("adminProductsList");
+      listEl.innerHTML = "<p>Loading products...</p>";
+      try {
+        const snap = await db.collection("products").get();
+        cachedAdminProducts = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+
+        if (!cachedAdminProducts.length) {
+          listEl.innerHTML = "<p>No products in database yet. Use the form on the left to add one.</p>";
+          return;
+        }
+
+        listEl.innerHTML = "";
+        cachedAdminProducts.forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "admin-item-row";
+          row.innerHTML = `
+            <div class="admin-item-meta">
+              <strong>${p.title || "Untitled"}</strong>
+              <div style="font-size:12px; color:#5F6C7B;">
+                ${p.category || "General"} &bull; ${formatLKR(p.price)} &bull; Sales: ${Number(p.salesCount) || 0}
+              </div>
+            </div>
+            <div class="admin-actions">
+              <button type="button" class="btn-edit">Edit</button>
+              <button type="button" class="btn-delete">Delete</button>
+            </div>
+          `;
+          row.querySelector(".btn-edit").addEventListener("click", () => startEditProduct(p.id));
+          row.querySelector(".btn-delete").addEventListener("click", () => deleteProductById(p.id));
+          listEl.appendChild(row);
+        });
+      } catch (err) {
+        console.error(err);
+        listEl.innerHTML = "<p>Error loading products.</p>";
+      }
+    }
+
+    async function loadAdminOrders() {
+      const listEl = document.getElementById("adminOrdersList");
+      listEl.innerHTML = "<p>Loading orders...</p>";
+      try {
+        const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(20).get();
+        if (snap.empty) {
+          listEl.innerHTML = "<p>No customer orders generated yet.</p>";
+          return;
+        }
+
+        listEl.innerHTML = "";
+        snap.forEach((doc) => {
+          const o = doc.data();
+          const itemsSummary = (o.items || [])
+            .map((i) => `${i.title} (x${i.qty || 1})`)
+            .join(", ");
+
+          const box = document.createElement("div");
+          box.className = "order-box";
+          box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <strong>Bill #${doc.id.slice(0, 8).toUpperCase()} (${o.selixId || "GUEST"})</strong>
+              <span style="color:#F37021; font-weight:700;">${formatLKR(o.totalAmount)}</span>
+            </div>
+            <div style="margin-top:4px;"><strong>Customer:</strong> ${o.customerName || ""} (${o.phone || ""})</div>
+            <div><strong>Address:</strong> ${o.address || ""}</div>
+            <div><strong>Payment:</strong> ${o.paymentMethod || ""}</div>
+            <div style="margin-top:4px; color:#5F6C7B;"><strong>Items:</strong> ${itemsSummary}</div>
+          `;
+          listEl.appendChild(box);
+        });
+      } catch (err) {
+        console.error(err);
+        listEl.innerHTML = "<p>Could not load orders.</p>";
+      }
+    }
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("editProductId").value.trim();
+      const payload = {
+        title: document.getElementById("prodTitle").value.trim(),
+        category: document.getElementById("prodCategory").value.trim(),
+        price: Number(document.getElementById("prodPrice").value) || 0,
+        salesCount: Number(document.getElementById("prodSales").value) || 0,
+        image: document.getElementById("prodImage").value.trim() || "assets/logo.png",
+        description: document.getElementById("prodDesc").value.trim(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      if (editId) {
+        await db.collection("products").doc(editId).update(payload);
+      } else {
+        payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        await db.collection("products").add(payload);
+      }
+
+      resetProductForm();
+      await loadAdminProducts();
+    });
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetProductForm);
+    document.getElementById("adminLoginTriggerBtn").addEventListener("click", () => {
+      openAuthModal((userObj) => {
+        checkAdminAccess(userObj);
+      });
+    });
+
+    auth.onAuthStateChanged((user) => {
+      checkAdminAccess(user);
+    });
+  </script>
+</body>
+</html>

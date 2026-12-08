@@ -1,0 +1,188 @@
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+    let currentProduct = null;
+
+    function formatLKR(amount) {
+      const num = Number(amount) || 0;
+      return "LKR " + num.toLocaleString("en-US");
+    }
+
+    function updateCartBadge() {
+      const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
+      const totalQty = cart.reduce((sum, entry) => sum + (Number(entry.qty) || 1), 0);
+      const badge = document.getElementById("cartCount");
+      if (badge) badge.textContent = String(totalQty);
+    }
+
+    function addToCartItem(qty) {
+      if (!currentProduct) return;
+      const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
+      const existing = cart.find((c) => c.id === currentProduct.id);
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 1) + qty;
+      } else {
+        cart.push({
+          id: currentProduct.id,
+          title: currentProduct.title || "Untitled Item",
+          price: Number(currentProduct.price) || 0,
+          image: currentProduct.image || "assets/logo.png",
+          qty: qty
+        });
+      }
+      localStorage.setItem("selix_cart", JSON.stringify(cart));
+      updateCartBadge();
+    }
+
+    function handlePurchaseAction(mode) {
+      if (!currentProduct) return;
+      const qtyInput = document.getElementById("qtyInput");
+      const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : "1", 10) || 1);
+
+      const proceed = () => {
+        addToCartItem(qty);
+        if (mode === "buy") {
+          window.location.href = "cart.html?checkout=1";
+        } else {
+          alert("Added to your SELIX.LK cart!");
+        }
+      };
+
+      if (currentSelixUser) {
+        proceed();
+      } else {
+        openAuthModal(() => {
+          proceed();
+        });
+      }
+    }
+
+    async function loadProductDetails() {
+      const box = document.getElementById("productDetailBox");
+      if (!productId) {
+        box.innerHTML = "<p>Item not found. Return to the homepage to select an item.</p>";
+        return;
+      }
+
+      try {
+        const doc = await db.collection("products").doc(productId).get();
+        if (!doc.exists) {
+          box.innerHTML = "<p>This item no longer exists.</p>";
+          return;
+        }
+        currentProduct = { id: doc.id, ...doc.data() };
+
+        box.innerHTML = `
+          <div>
+            <img class="detail-img" src="${currentProduct.image || "assets/logo.png"}" alt="${currentProduct.title || "Item"}" />
+          </div>
+          <div>
+            <div class="product-cat">${currentProduct.category || "General"}</div>
+            <h1 class="detail-title">${currentProduct.title || "Untitled Item"}</h1>
+            <div class="detail-price">${formatLKR(currentProduct.price)}</div>
+            <p class="detail-desc">${currentProduct.description || "Quality item available on SELIX.LK."}</p>
+
+            <div class="qty-row">
+              <label for="qtyInput" style="font-weight:600;">Quantity:</label>
+              <input type="number" id="qtyInput" value="1" min="1" />
+            </div>
+
+            <div class="action-btns">
+              <button type="button" class="btn-cart" id="addToCartBtn">Add to Cart</button>
+              <button type="button" class="btn-buy" id="buyNowBtn">Buy Now</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("addToCartBtn").addEventListener("click", () => handlePurchaseAction("cart"));
+        document.getElementById("buyNowBtn").addEventListener("click", () => handlePurchaseAction("buy"));
+      } catch (err) {
+        console.error(err);
+        box.innerHTML = "<p>Failed to load product details.</p>";
+      }
+    }
+
+    async function loadReviews() {
+      const listEl = document.getElementById("reviewsList");
+      if (!productId) {
+        listEl.innerHTML = "<p>No reviews available.</p>";
+        return;
+      }
+
+      try {
+        const snap = await db
+          .collection("products")
+          .doc(productId)
+          .collection("reviews")
+          .orderBy("createdAt", "desc")
+          .get();
+
+        if (snap.empty) {
+          listEl.innerHTML = "<p>No reviews yet. Be the first to review this item.</p>";
+          return;
+        }
+
+        listEl.innerHTML = "";
+        snap.forEach((doc) => {
+          const r = doc.data();
+          const stars = "★".repeat(Number(r.rating) || 5) + "☆".repeat(5 - (Number(r.rating) || 5));
+          const card = document.createElement("div");
+          card.className = "review-item";
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+              <strong>${r.userName || "Customer"} (${r.selixId || "Member"})</strong>
+              <span style="color:#F37021; font-weight:700;">${stars}</span>
+            </div>
+            <p style="font-size:13px; color:#1A222C;">${r.comment || ""}</p>
+          `;
+          listEl.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+        listEl.innerHTML = "<p>Could not load reviews.</p>";
+      }
+    }
+
+    document.getElementById("reviewForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!productId) return;
+
+      const submitReview = async (userObj) => {
+        const rating = Number(document.getElementById("reviewRating").value) || 5;
+        const comment = document.getElementById("reviewComment").value.trim();
+        if (!comment) return;
+
+        await db.collection("products").doc(productId).collection("reviews").add({
+          rating,
+          comment,
+          userName: userObj.name || "Customer",
+          selixId: userObj.selixId || "",
+          uid: userObj.uid || "",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        document.getElementById("reviewComment").value = "";
+        await loadReviews();
+      };
+
+      if (currentSelixUser) {
+        await submitReview(currentSelixUser);
+      } else {
+        openAuthModal(async (userObj) => {
+          await submitReview(userObj);
+        });
+      }
+    });
+
+    updateCartBadge();
+    loadProductDetails();
+    loadReviews();
+  </script>
+</body>
+</html>

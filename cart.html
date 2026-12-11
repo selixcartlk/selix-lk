@@ -433,15 +433,13 @@
         writeCart([]);
       });
 
-      checkoutBtn.addEventListener("click", () => {
-        const items = readCart();
-        if (!items.length) return;
-        const summaryText = items
-          .map((it) => `${it.name} x${it.qty || 1} (${formatRs((it.price || 0) * (it.qty || 1))})`)
-          .join("\n");
-        alert("Order Summary:\n\n" + summaryText);
-      });
-
+     checkoutBtn.addEventListener("click", () => {
+    if (!readCart().length) return;
+    const modal = document.getElementById("orderModal");
+    const msg = document.getElementById("orderStatusMsg");
+    if (msg) msg.textContent = "";
+    if (modal) modal.style.display = "flex";
+  });
       renderCart();
     })();
   </script>

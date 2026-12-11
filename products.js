@@ -96,10 +96,10 @@ document.addEventListener("DOMContentLoaded", () => {
     productsGrid.innerHTML = list
       .map((item) => {
         const id = encodeURIComponent(item.id);
-        const name = escapeHtml(item.name || item.title || "Untitled Item");
-        const category = escapeHtml(item.category || "General");
-        const priceNum = Number(item.price) || 0;
-        const imageUrl = escapeHtml(item.image || item.imageUrl || "assets/logo.png");
+        const name = escapeHtml(item.Name || item.title || "Untitled Item");
+        const category = escapeHtml(item.Category || "General");
+        const priceNum = Number(item.Price) || 0;
+        const imageUrl = escapeHtml(item.Image || item.imageUrl || "assets/logo.png");
 
         return `
           <article class="product-card" data-id="${escapeHtml(item.id)}">
@@ -153,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadProducts() {
     if (statusMsg) statusMsg.textContent = "Loading items...";
     try {
-      const snapshot = await db.collection("products").get();
+      const snapshot = await db.collection("Products").get();
       allProducts = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       renderProducts();
       updateCartBadge();

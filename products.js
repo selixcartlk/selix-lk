@@ -135,9 +135,9 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           cart.push({
             id: prod.id,
-            name: prod.name || prod.title || "Untitled Item",
-            price: Number(prod.price) || 0,
-            image: prod.image || prod.imageUrl || "assets/logo.png",
+            name: prod.Name || prod.title || "Untitled Item",
+            price: Number(prod.Price) || 0,
+            image: prod.Image || prod.imageUrl || "assets/logo.png",
             qty: 1
           });
         }

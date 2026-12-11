@@ -480,10 +480,33 @@
   <!-- Firebase Compat SDKs (index.html / products.js සමඟ ගැළපෙන ලෙස) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
 
   <script>
     (function () {
+      const LOGIN_PAGE_URL = "login.html";
+
+let authReadyUser = null;
+if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && firebase.auth) {
+  authReadyUser = firebase.auth().currentUser || null;
+  firebase.auth().onAuthStateChanged((user) => {
+    authReadyUser = user || null;
+  });
+}
+
+function ensureSignedInForOrder() {
+  const user = (typeof firebase !== "undefined" && firebase.auth)
+    ? (firebase.auth().currentUser || authReadyUser)
+    : null;
+
+  if (!user) {
+    alert("Order එක place කරන්න කලින් Sign In වෙන්න ඕනේ.");
+    window.location.href = LOGIN_PAGE_URL;
+    return null;
+  }
+  return user;
+}
       const STORAGE_KEY = "selix_cart";
       const checkoutBtn = document.getElementById("checkoutBtn");
       const orderModal = document.getElementById("orderModal");
@@ -506,6 +529,8 @@
 
       function openModal() {
         if (!getCartItems().length) return;
+        const user = ensureSignedInForOrder();
+if (!user) return;
         orderStatusMsg.textContent = "";
         orderModal.style.display = "flex";
       }
@@ -520,6 +545,8 @@
 
       orderForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const user = ensureSignedInForOrder();
+if (!user) return;
         const items = getCartItems();
         if (!items.length) return;
 

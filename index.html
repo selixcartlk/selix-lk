@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SELIX.LK | Online Store</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Black Strip -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <span>SELIX.LK — Trusted Sri Lankan Online Storefront</span>
+      <div>
+        <a href="admin.html">Seller / Admin</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Main Header -->
+  <header class="site-header">
+    <div class="container header-main">
+      <a href="index.html" class="brand-link">
+        <img src="assets/logo.png" alt="SELIX.LK Logo" class="brand-logo" />
+        <span class="brand-name">SELIX<span>.LK</span></span>
+      </a>
+
+      <form class="search-box" id="searchForm" onsubmit="event.preventDefault();">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search products, categories, or items on SELIX.LK..."
+          aria-label="Search products"
+        />
+        <button type="submit" id="searchBtn" class="search-btn">Search</button>
+      </form>
+
+      <div class="header-actions">
+        <span id="userStatus" class="user-status"></span>
+        <button type="button" id="signInBtn" class="auth-btn">Sign In</button>
+        <a href="cart.html" id="cartLink" class="cart-btn">
+          <span>Cart</span>
+          <span id="cartCount" class="cart-badge">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Promo Banner -->
+    <section class="promo-banner">
+      <div>
+        <span class="promo-tag">SELIX.LK Storefront</span>
+        <h1>Smart Shopping Made Simple</h1>
+        <p>Browse quality items, filter by category, and add straight to your cart.</p>
+      </div>
+      <a href="#productsGrid" class="promo-cta">Explore Items</a>
+    </section>
+
+    <!-- Category & Filter Toolbar -->
+    <section class="toolbar" aria-label="Category and Sort Filters">
+      <div class="category-pills" id="categoryPills">
+        <button type="button" class="cat-pill active" data-category="all">All</button>
+        <button type="button" class="cat-pill" data-category="electronics">Electronics</button>
+        <button type="button" class="cat-pill" data-category="fashion">Fashion</button>
+        <button type="button" class="cat-pill" data-category="accessories">Accessories</button>
+        <button type="button" class="cat-pill" data-category="home">Home</button>
+      </div>
+
+      <div class="filter-controls">
+        <select id="categorySelect" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="electronics">Electronics</option>
+          <option value="fashion">Fashion</option>
+          <option value="accessories">Accessories</option>
+          <option value="home">Home</option>
+        </select>
+
+        <select id="sortSelect" aria-label="Sort products">
+          <option value="default">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Name: A to Z</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Products Section -->
+    <div class="section-bar">
+      <h2 class="section-title">Just For You</h2>
+      <p id="statusMsg" class="status-msg">Loading items...</p>
+    </div>
+
+    <section id="productsGrid" class="products-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong style="color: #ffffff; font-size: 16px;">SELIX.LK</strong>
+          <p style="margin-top: 4px; color: #94a3b8;">Clean storefront experience powered by Firebase &amp; GitHub Pages.</p>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="cart.html">Cart</a>
+          <a href="product.html">Product Details</a>
+          <a href="admin.html">Admin</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 SELIX.LK. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase Compat SDKs & App Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

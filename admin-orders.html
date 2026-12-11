@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SELIX.LK - Orders Admin</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge.confirmed {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .badge.delivered {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .items-list {
+      margin: 8px 0 12px;
+      padding-left: 18px;
+      font-size: 0.92rem;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, button, input {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.9rem;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+    }
+    button.danger {
+      background: #dc2626;
+    }
+    button.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    #lockScreen {
+      max-width: 360px;
+      margin: 60px auto;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="lockScreen" class="card">
+      <h2 style="margin-top:0;">Orders Admin Login</h2>
+      <p style="color:#475569; font-size:0.9rem;">Enter admin PIN to view orders</p>
+      <input type="password" id="pinInput" placeholder="Enter PIN" style="width:100%; box-sizing:border-box; margin-bottom:10px;" />
+      <button id="unlockBtn" style="width:100%;">Unlock</button>
+      <p id="pinError" style="color:#dc2626; font-size:0.85rem; margin-top:8px;"></p>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+      <div class="header">
+        <div>
+          <h1 style="margin:0; font-size:1.5rem;">Orders Dashboard</h1>
+          <div id="orderStats" style="color:#475569; font-size:0.9rem; margin-top:4px;">Loading...</div>
+        </div>
+        <div class="actions">
+          <button id="refreshBtn" class="secondary">Refresh</button>
+          <button id="lockBtn" class="secondary">Lock</button>
+        </div>
+      </div>
+
+      <div id="ordersList">Loading orders...</div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <script>
+    (function () {
+      const ADMIN_PIN = "1234"; // Change this PIN
+      const AUTH_KEY = "selix_admin_unlocked";
+
+      const lockScreen = document.getElementById("lockScreen");
+      const adminPanel = document.getElementById("adminPanel");
+      const pinInput = document.getElementById("pinInput");
+      const unlockBtn = document.getElementById("unlockBtn");
+      const pinError = document.getElementById("pinError");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const lockBtn = document.getElementById("lockBtn");
+      const ordersList = document.getElementById("ordersList");
+      const orderStats = document.getElementById("orderStats");
+
+      const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
+
+      function formatRs(num) {
+        return "Rs. " + (Number(num) || 0).toLocaleString("en-US");
+      }
+
+      function showPanel() {
+        lockScreen.style.display = "none";
+        adminPanel.style.display = "block";
+        loadOrders();
+      }
+
+      function showLock() {
+        sessionStorage.removeItem(AUTH_KEY);
+        adminPanel.style.display = "none";
+        lockScreen.style.display = "block";
+        pinInput.value = "";
+        pinError.textContent = "";
+      }
+
+      unlockBtn.addEventListener("click", () => {
+        if (pinInput.value.trim() === ADMIN_PIN) {
+          sessionStorage.setItem(AUTH_KEY, "1");
+          showPanel();
+        } else {
+          pinError.textContent = "Invalid PIN.";
+        }
+      });
+
+      pinInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") unlockBtn.click();
+      });
+
+      lockBtn.addEventListener("click", showLock);
+      refreshBtn.addEventListener("click", loadOrders);
+
+      async function loadOrders() {
+        if (!dbRef) {
+          ordersList.innerHTML = '<div class="card">Firestore not initialized. Check firebase-config.js.</div>';
+          return;
+        }
+
+        ordersList.innerHTML = '<div class="card">Loading orders...</div>';
+
+        try {
+          const snap = await dbRef.collection("Orders").get();
+          const orders = [];
+          snap.forEach((doc) => {
+            orders.push({ id: doc.id, ...doc.data() });
+          });
+
+          orders.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+          const totalRevenue = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+          orderStats.textContent = `Total Orders: ${orders.length} | Total Value: ${formatRs(totalRevenue)}`;
+
+          if (!orders.length) {
+            ordersList.innerHTML = '<div class="card">No orders found yet.</div>';
+            return;
+          }
+
+          ordersList.innerHTML = orders.map((order) => {
+            const status = order.status || "Pending";
+            const badgeClass =
+              status === "Delivered" ? "badge delivered" :
+              status === "Confirmed" ? "badge confirmed" : "badge";
+
+            const itemsHtml = Array.isArray(order.items) && order.items.length
+              ? `<ul class="items-list">${order.items.map((it) =>
+                  `<li>${it.name || "Item"} × ${it.qty || 1} — ${formatRs((Number(it.price) || 0) * (Number(it.qty) || 1))}</li>`
+                ).join("")}</ul>`
+              : `<div style="color:#64748b; font-size:0.9rem;">No item details</div>`;
+
+            const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString() : "";
+
+            return `
+              <div class="card">
+                <div class="order-top">
+                  <div>
+                    <strong>Order ID:</strong> ${order.id}<br />
+                    <span style="color:#64748b; font-size:0.85rem;">${dateText}</span>
+                  </div>
+                  <span class="${badgeClass}">${status}</span>
+                </div>
+
+                <div><strong>Customer:</strong> ${order.customerName || "-"}</div>
+                <div><strong>Phone:</strong> ${order.phone || "-"}</div>
+                <div><strong>Address:</strong> ${order.address || "-"}</div>
+                ${itemsHtml}
+                <div style="font-weight:bold; font-size:1.05rem; margin-bottom:10px;">Total: ${formatRs(order.total)}</div>
+
+                <div class="actions">
+                  <select class="status-select" data-id="${order.id}">
+                    <option value="Pending" ${status === "Pending" ? "selected" : ""}>Pending</option>
+                    <option value="Confirmed" ${status === "Confirmed" ? "selected" : ""}>Confirmed</option>
+                    <option value="Delivered" ${status === "Delivered" ? "selected" : ""}>Delivered</option>
+                  </select>
+                  <button class="delete-btn danger" data-id="${order.id}">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          document.querySelectorAll(".status-select").forEach((sel) => {
+            sel.addEventListener("change", async () => {
+              const id = sel.getAttribute("data-id");
+              const newStatus = sel.value;
+              try {
+                await dbRef.collection("Orders").doc(id).update({ status: newStatus });
+                loadOrders();
+              } catch (err) {
+                console.error("Status update failed:", err);
+                alert("Failed to update status.");
+              }
+            });
+          });
+
+          document.querySelectorAll(".delete-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const id = btn.getAttribute("data-id");
+              if (!confirm("Delete order " + id + "?")) return;
+              try {
+                await dbRef.collection("Orders").doc(id).delete();
+                loadOrders();
+              } catch (err) {
+                console.error("Delete failed:", err);
+                alert("Failed to delete order.");
+              }
+            });
+          });
+        } catch (err) {
+          console.error("Failed to load orders:", err);
+          ordersList.innerHTML = '<div class="card" style="color:#dc2626;">Error loading orders. Check console.</div>';
+        }
+      }
+
+      if (sessionStorage.getItem(AUTH_KEY) === "1") {
+        showPanel();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -532,3 +532,52 @@ body {
     gap: 10px;
   }
 }
+/* Header Auth Area Styling (Matches SELIX.LK White/Blue/Black Theme) */
+#authHeaderArea {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#authHeaderArea a,
+#authHeaderArea .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--black);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+#authHeaderArea a:hover,
+#authHeaderArea .btn-outline:hover {
+  border-color: var(--primary);
+  background-color: var(--bg-soft);
+  color: var(--primary);
+}
+
+#authHeaderArea button,
+#authHeaderArea .btn-primary {
+  background-color: var(--black);
+  color: #ffffff;
+  border: 1px solid var(--black);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+#authHeaderArea button:hover,
+#authHeaderArea .btn-primary:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}

@@ -574,21 +574,42 @@ if (!user) return;
           return sum + qty * price;
         }, 0);
 
-        const orderPayload = {
-          customerName: document.getElementById("custName").value.trim(),
-          phone: document.getElementById("custPhone").value.trim(),
-          address: document.getElementById("custAddress").value.trim(),
-          items: items.map((it) => ({
-            id: it.id || "",
-            name: it.name || "Untitled Item",
-            price: Number(it.price) || 0,
-            qty: Math.max(1, Number(it.qty) || 1),
-            image: it.image || "assets/logo.png"
-          })),
-          total: totalAmount,
-          status: "Pending",
-          createdAt: new Date().toISOString()
-        };
+        const phone1Val = document.getElementById("custPhone1")?.value.trim() || document.getElementById("custPhone")?.value.trim() || "";
+const phone2Val = document.getElementById("custPhone2")?.value.trim() || "";
+const whatsappNoVal = document.getElementById("custWhatsapp")?.value.trim() || "";
+const selectedPaymentVal = document.querySelector('input[name="paymentMethod"]:checked')?.value || "Cash On Delivery";
+
+if (!whatsappNoVal) {
+  orderStatusMsg.style.color = "#dc2626";
+  orderStatusMsg.textContent = "කරුණාකර Whatsapp No ඇතුළත් කරන්න.";
+  return;
+}
+
+if (selectedPaymentVal === "Card Payment") {
+  orderStatusMsg.style.color = "#dc2626";
+  orderStatusMsg.textContent = "Card Payment දැනට තාවකාලිකව ලබා ගත නොහැක.";
+  return;
+}
+
+const orderPayload = {
+  customerName: document.getElementById("custName").value.trim(),
+  phone: phone1Val,
+  phone1: phone1Val,
+  phone2: phone2Val,
+  whatsappNo: whatsappNoVal,
+  address: document.getElementById("custAddress").value.trim(),
+  paymentMethod: selectedPaymentVal,
+  items: items.map((it) => ({
+    id: it.id || "",
+    name: it.name || "Untitled Item",
+    price: Number(it.price) || 0,
+    qty: Math.max(1, Number(it.qty) || 1),
+    image: it.image || "assets/logo.png"
+  })),
+  total: totalAmount,
+  status: "Pending",
+  createdAt: new Date().toISOString()
+};
 
         submitOrderBtn.disabled = true;
         submitOrderBtn.textContent = "Saving...";

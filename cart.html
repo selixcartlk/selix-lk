@@ -495,17 +495,27 @@ if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && 
   });
 }
 
-function ensureSignedInForOrder() {
-  const user = (typeof firebase !== "undefined" && firebase.auth)
-    ? (firebase.auth().currentUser || authReadyUser)
-    : null;
-
-  if (!user) {
-    alert("Order එක place කරන්න කලින් Sign In වෙන්න ඕනේ.");
-    window.location.href = LOGIN_PAGE_URL;
+async function ensureSignedInForOrder() {
+  if (typeof firebase === "undefined" || !firebase.auth) {
+    alert("Authentication service loaded නැහැ. Page එක refresh කර නැවත උත්සාහ කරන්න.");
     return null;
   }
-  return user;
+
+  let user = firebase.auth().currentUser || authReadyUser;
+  if (user) return user;
+
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const result = await firebase.auth().signInWithPopup(provider);
+    authReadyUser = result.user || null;
+    return authReadyUser;
+  } catch (err) {
+    console.error("Google Sign-In failed:", err);
+    if (err && err.code !== "auth/popup-closed-by-user") {
+      alert("Sign In වීම අසාර්ථකයි. කරුණාකර නැවත උත්සාහ කරන්න.");
+    }
+    return null;
+  }
 }
       const STORAGE_KEY = "selix_cart";
       const checkoutBtn = document.getElementById("checkoutBtn");
@@ -527,13 +537,13 @@ function ensureSignedInForOrder() {
         }
       }
 
-      function openModal() {
-        if (!getCartItems().length) return;
-        const user = ensureSignedInForOrder();
-if (!user) return;
-        orderStatusMsg.textContent = "";
-        orderModal.style.display = "flex";
-      }
+    async function openModal() {
+  if (!getCartItems().length) return;
+  const user = await ensureSignedInForOrder();
+  if (!user) return;
+  orderStatusMsg.textContent = "";
+  orderModal.style.display = "flex";
+}
 
       function closeModal() {
         orderModal.style.display = "none";
@@ -545,8 +555,9 @@ if (!user) return;
 
       orderForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const user = ensureSignedInForOrder();
+        const user = await ensureSignedInForOrder();
 if (!user) return;
+      
         const items = getCartItems();
         if (!items.length) return;
 

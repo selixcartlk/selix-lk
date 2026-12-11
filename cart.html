@@ -642,26 +642,31 @@ const orderPayload = {
   createdAt: new Date().toISOString()
 };
 
-        submitOrderBtn.disabled = true;
-        submitOrderBtn.textContent = "Saving...";
-        orderStatusMsg.style.color = "#1d4ed8";
-        orderStatusMsg.textContent = "Submitting your order...";
+     const submitBtn = document.getElementById("submitOrderBtn") || orderForm.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving...";
+    }
+    orderStatusMsg.style.color = "#1d4ed8";
+    orderStatusMsg.textContent = "Submitting your order...";
 
-        try {
-          const docRef = await dbRef.collection("Orders").add(orderPayload);
-          localStorage.removeItem(STORAGE_KEY);
-          orderForm.reset();
-          alert("Order placed successfully!\nOrder ID: " + docRef.id);
-          closeModal();
-          location.reload();
-        } catch (err) {
-          console.error("Order save failed:", err);
-          orderStatusMsg.style.color = "#dc2626";
-          orderStatusMsg.textContent = "Failed to save order. Please try again.";
-        } finally {
-          submitOrderBtn.disabled = false;
-          submitOrderBtn.textContent = "Place Order";
-        }
+    try {
+      const docRef = await dbRef.collection("Orders").add(orderPayload);
+      localStorage.removeItem(STORAGE_KEY);
+      orderForm.reset();
+      alert("Order placed successfully!\nOrder ID: " + docRef.id);
+      closeModal();
+      location.reload();
+    } catch (err) {
+      console.error("Order save failed:", err);
+      orderStatusMsg.style.color = "#dc2626";
+      orderStatusMsg.textContent = "Failed to save order. Please try again.";
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Place Order";
+      }
+    }
       });
     })();
   </script>

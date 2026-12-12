@@ -70,10 +70,10 @@
       "display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:9998; align-items:center; justify-content:center; padding:16px;";
 
     modal.innerHTML = `
-      <div style="background:#ffffff; color:#0f172a; width:100%; max-width:600px; max-height:85vh; overflow-y:auto; border-radius:14px; padding:20px; border:1px solid #e2e8f0; box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <div style="background:#ffffff; color:#0f172a; width:100%; max-width:600px; max-height:85vh; overflow-y:auto; border-radius:14px; padding:20px; border:1px solid #cbd5e1; box-shadow:0 20px 50px rgba(0,0,0,0.35);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
-          <strong style="font-size:1.05rem;">Profile &amp; Orders — SELIX.LK</strong>
-          <button type="button" id="closeSelixOrdersModalBtn" style="padding:5px 11px; border:1px solid #cbd5e1; border-radius:7px; background:#f8fafc; color:#0f172a; font-weight:700; cursor:pointer;">Close</button>
+          <strong style="font-size:1.05rem; color:#0f172a;">Profile &amp; Orders — SELIX.LK</strong>
+          <button type="button" id="closeSelixOrdersModalBtn" style="padding:6px 12px; border:1px solid #94a3b8; border-radius:7px; background:#f1f5f9; color:#0f172a; font-weight:700; cursor:pointer;">Close</button>
         </div>
         <div id="selixOrdersModalBody"></div>
       </div>
@@ -102,7 +102,7 @@
       document.getElementById("authOrderOutput") ||
       document.getElementById("profileOrdersContainer");
 
-    const loadingHtml = `<p style="font-size:0.88rem; color:#475569;">Loading profile &amp; orders...</p>`;
+    const loadingHtml = `<p style="font-size:0.88rem; color:#334155;">Loading profile &amp; orders...</p>`;
     if (bodyEl) bodyEl.innerHTML = loadingHtml;
     if (inlineBox) inlineBox.innerHTML = loadingHtml;
     modal.style.display = "flex";
@@ -110,7 +110,7 @@
     const orders = await safeGetUserOrders(profile);
 
     const profileSummaryHtml = `
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px; font-size:0.84rem; color:#334155;">
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:14px; font-size:0.84rem; color:#0f172a;">
         <div><strong>Name:</strong> ${profile.customerName || "Guest Customer"}</div>
         <div><strong>Phone:</strong> ${profile.phone1 || "-"}</div>
         <div><strong>Address:</strong> ${profile.address || "-"}</div>
@@ -118,7 +118,7 @@
     `;
 
     const ordersHtml = !orders.length
-      ? `<p style="font-size:0.88rem; color:#475569;">No orders found yet.</p>`
+      ? `<p style="font-size:0.88rem; color:#334155;">No orders found yet.</p>`
       : orders.map(renderReceiptHtml).join(`<div style="height:12px;"></div>`);
 
     const fullHtml = profileSummaryHtml + ordersHtml;
@@ -126,42 +126,81 @@
     if (inlineBox) inlineBox.innerHTML = fullHtml;
   }
 
+  function styleHeaderButtonsClearly() {
+    const linkStyle =
+      "display:inline-flex; align-items:center; justify-content:center; color:#0f172a !important; background:#f8fafc !important; border:1px solid #cbd5e1 !important; text-decoration:none !important; font-size:0.84rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer; opacity:1 !important; visibility:visible !important;";
+
+    const primaryBtnStyle =
+      "display:inline-flex; align-items:center; justify-content:center; color:#ffffff !important; background:#1d4ed8 !important; border:1px solid #1e40af !important; text-decoration:none !important; font-size:0.84rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer; opacity:1 !important; visibility:visible !important;";
+
+    const authArea = document.getElementById("authHeaderArea");
+    if (authArea) {
+      authArea.style.cssText =
+        "display:flex; align-items:center; gap:8px; flex-wrap:wrap; opacity:1; visibility:visible;";
+      const items = authArea.querySelectorAll("a, button");
+      items.forEach((el) => {
+        const txt = (el.textContent || "").trim().toLowerCase();
+        if (txt.includes("profile") || txt.includes("order")) {
+          el.setAttribute("style", primaryBtnStyle);
+        } else {
+          el.setAttribute("style", linkStyle);
+        }
+      });
+    }
+  }
+
   function renderHeaderNavigation() {
     const count = getCartCount();
     const cartLabel = count > 0 ? `Cart (${count})` : "Cart";
 
     const navHtml = `
-      <a href="index.html" style="color:#ffffff; text-decoration:none; font-size:0.86rem; font-weight:700; padding:6px 10px; border-radius:7px; background:rgba(255,255,255,0.08);">Home</a>
-      <a href="cart.html" style="color:#ffffff; text-decoration:none; font-size:0.86rem; font-weight:700; padding:6px 10px; border-radius:7px; background:rgba(255,255,255,0.08);">${cartLabel}</a>
-      <button type="button" id="headerProfileOrderBtn" style="color:#ffffff; border:1px solid rgba(255,255,255,0.22); font-size:0.86rem; font-weight:700; padding:6px 11px; border-radius:7px; background:#1d4ed8; cursor:pointer;">Profile &amp; Order</button>
-      <a href="admin.html" style="color:#ffffff; text-decoration:none; font-size:0.86rem; font-weight:700; padding:6px 10px; border-radius:7px; background:rgba(255,255,255,0.08);">Admin</a>
+      <a href="index.html">Home</a>
+      <a href="cart.html">${cartLabel}</a>
+      <button type="button" id="headerProfileOrderBtn">Profile &amp; Order</button>
+      <a href="admin.html">Admin</a>
     `;
 
     const authArea = document.getElementById("authHeaderArea");
     if (authArea) {
       authArea.innerHTML = navHtml;
+      styleHeaderButtonsClearly();
     } else {
       let fallbackBar = document.getElementById("selixTopNavBar");
       if (!fallbackBar) {
         fallbackBar = document.createElement("div");
         fallbackBar.id = "selixTopNavBar";
         fallbackBar.style.cssText =
-          "background:#0f172a; color:#ffffff; border-bottom:3px solid #1d4ed8; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:999;";
+          "background:#ffffff; color:#0f172a; border-bottom:1px solid #cbd5e1; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:999;";
 
         fallbackBar.innerHTML = `
-          <a href="index.html" style="color:#ffffff; text-decoration:none; font-weight:900; font-size:1.02rem; letter-spacing:0.03em;">SELIX<span style="color:#60a5fa;">.LK</span></a>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">${navHtml}</div>
+          <a href="index.html" style="color:#0f172a; text-decoration:none; font-weight:900; font-size:1rem;">SELIX<span style="color:#1d4ed8;">.LK</span></a>
+          <div id="selixFallbackNavGroup" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">${navHtml}</div>
         `;
 
-        const headerEl = document.querySelector("header");
-        if (headerEl && headerEl.children.length === 0) {
-          headerEl.appendChild(fallbackBar);
-        } else if (document.body.firstChild) {
+        if (document.body.firstChild) {
           document.body.insertBefore(fallbackBar, document.body.firstChild);
         }
       } else {
-        const rightGroup = fallbackBar.querySelector("div");
+        const rightGroup = fallbackBar.querySelector("#selixFallbackNavGroup");
         if (rightGroup) rightGroup.innerHTML = navHtml;
+      }
+
+      const group = document.getElementById("selixFallbackNavGroup");
+      if (group) {
+        group.querySelectorAll("a, button").forEach((el) => {
+          const txt = (el.textContent || "").trim().toLowerCase();
+          if (txt.includes("profile") || txt.includes("order")) {
+            el.setAttribute(
+              "style",
+              "display:inline-flex; align-items:center; justify-content:center; color:#ffffff; background:#1d4ed8; border:1px solid #1e40af; text-decoration:none; font-size:0.84rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer;"
+            );
+          } else {
+            el.setAttribute(
+              "style",
+              "display:inline-flex; align-items:center; justify-content:center; color:#0f172a; background:#f8fafc; border:1px solid #cbd5e1; text-decoration:none; font-size:0.84rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer;"
+            );
+          }
+        });
       }
     }
 
@@ -368,10 +407,10 @@
         const colorPart = it.selectedColor ? ` (${it.selectedColor})` : "";
         const oldPricePart =
           it.hasOffer && it.regularPrice > it.price
-            ? `<span style="text-decoration:line-through; color:#94a3b8; margin-right:6px;">${formatRs(it.regularPrice)}</span>`
+            ? `<span style="text-decoration:line-through; color:#64748b; margin-right:6px;">${formatRs(it.regularPrice)}</span>`
             : "";
         return `
-          <div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed #e2e8f0; font-size:0.86rem;">
+          <div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed #cbd5e1; font-size:0.86rem; color:#0f172a;">
             <div>
               <strong>${it.name}${colorPart}</strong> x${it.qty}
               <div>${oldPricePart}<span>${formatRs(it.price)} each</span></div>
@@ -383,19 +422,19 @@
       .join("");
 
     return `
-      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; max-width:520px;">
+      <div style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-radius:12px; padding:16px; max-width:520px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <strong>SELIX.LK Receipt</strong>
           <span style="font-size:0.82rem; font-weight:700; color:#1d4ed8;">${order.orderId}</span>
         </div>
-        <div style="font-size:0.83rem; color:#475569; margin-bottom:10px;">
+        <div style="font-size:0.83rem; color:#334155; margin-bottom:10px;">
           <div><strong>Customer:</strong> ${order.customerName}</div>
           <div><strong>Phone:</strong> ${order.phone1}</div>
           <div><strong>Address:</strong> ${order.address}</div>
           <div><strong>Status:</strong> ${order.status || "Pending"}</div>
         </div>
         <div>${itemsHtml}</div>
-        <div style="margin-top:10px; font-size:0.86rem;">
+        <div style="margin-top:10px; font-size:0.86rem; color:#0f172a;">
           <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>${formatRs(order.subtotal || order.total)}</span></div>
           <div style="display:flex; justify-content:space-between;"><span>Delivery:</span><span>${formatRs(order.deliveryFee || 0)}</span></div>
           <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.96rem; margin-top:4px; color:#0f172a;">

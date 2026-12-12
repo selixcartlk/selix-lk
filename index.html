@@ -594,7 +594,7 @@
         <div><strong>Item Code:</strong> <span id="viewModalCode">-</span></div>
         <div><strong>Availability:</strong> In Stock</div>
         <div><strong>Order Support:</strong> Instant Receipt</div>
-        <div><strong>Selected Color:</strong> <span id="viewModalSelectedColorText">Default</span></div>
+        <div><strong>Selected Color:</strong> <span id="viewModalSelectedColorText">Standard</span></div>
       </div>
 
       <div class="color-section">
@@ -693,13 +693,13 @@
       }
 
       function getAvailableColors(prod) {
-        if (Array.isArray(prod.colors) && prod.colors.length) {
+        if (Array.isArray(prod.colors)) {
           return prod.colors.map((c) => String(c).trim()).filter(Boolean);
         }
         if (typeof prod.colors === "string" && prod.colors.trim()) {
           return prod.colors.split(",").map((c) => c.trim()).filter(Boolean);
         }
-        return ["Black", "White", "Blue"];
+        return [];
       }
 
       function getColorSwatchHex(colorName) {
@@ -799,8 +799,13 @@
 
       function renderColorChips(prod) {
         const colors = getAvailableColors(prod);
+        const colorSectionEl = document.querySelector(".color-section");
         activeSelectedColor = colors[0] || "";
         selectedColorTextEl.textContent = activeSelectedColor || "Standard";
+
+        if (colorSectionEl) {
+          colorSectionEl.style.display = colors.length ? "block" : "none";
+        }
 
         colorsContainerEl.innerHTML = colors
           .map((col, i) => {

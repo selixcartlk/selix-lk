@@ -526,6 +526,7 @@
               <option value="Cancelled">Cancelled</option>
             </select>
             <button type="button" id="refreshOrdersBtn" class="btn-edit">Refresh</button>
+            <button type="button" id="exportOrdersCsvBtn" class="btn-edit">Export CSV</button>
           </div>
         </div>
 
@@ -580,6 +581,7 @@
       const ordersListEl = document.getElementById("adminOrdersList");
       const orderFilterEl = document.getElementById("orderStatusFilter");
       const refreshOrdersBtn = document.getElementById("refreshOrdersBtn");
+      const exportCsvBtn = document.getElementById("exportOrdersCsvBtn");
       const orderActionMsgEl = document.getElementById("orderActionMsg");
 
       let cachedProducts = [];
@@ -933,6 +935,74 @@
         }
       });
 
+      function exportOrdersToCsv() {
+        if (!cachedOrders.length) {
+          orderActionMsgEl.style.color = "#dc2626";
+          orderActionMsgEl.textContent = "No orders available to export.";
+          return;
+        }
+
+        const headers = [
+          "Order ID",
+          "Doc ID",
+          "Status",
+          "Customer Name",
+          "Selix ID",
+          "Phone",
+          "WhatsApp",
+          "Address",
+          "Payment Method",
+          "Total (LKR)",
+          "Items",
+          "Created At"
+        ];
+
+        const escapeCsv = (val) => {
+          const str = String(val ?? "").replace(/"/g, '""');
+          return `"${str}"`;
+        };
+
+        const rows = cachedOrders.map((ord) => {
+          const itemsList = Array.isArray(ord.items) ? ord.items : [];
+          const itemsSummary = itemsList
+            .map((it) => `${it.name || it.title || "Item"} x${Number(it.qty) || 1}`)
+            .join(" | ");
+
+          return [
+            ord.orderId || "",
+            ord.docId || "",
+            ord.status || "Pending",
+            ord.customerName || "",
+            ord.selixId || "",
+            ord.phone1 || ord.phone || "",
+            ord.whatsappNo || "",
+            ord.address || "",
+            ord.paymentMethod || "Cash On Delivery",
+            Number(ord.total ?? ord.totalAmount ?? 0) || 0,
+            itemsSummary,
+            ord.createdAt || ""
+          ]
+            .map(escapeCsv)
+            .join(",");
+        });
+
+        const csvContent = "\uFEFF" + [headers.map(escapeCsv).join(","), ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `SELIX-LK-Orders-Backup-${dateStamp}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        orderActionMsgEl.style.color = "#15803d";
+        orderActionMsgEl.textContent = "Orders CSV backup downloaded.";
+      }
+
       function renderOrders() {
         if (!ordersListEl) return;
         const filterVal = orderFilterEl ? orderFilterEl.value : "ALL";
@@ -996,6 +1066,7 @@
                     ${optionsHtml}
                   </select>
                   <button type="button" class="btn-update-status update-order-status-btn" data-order-doc="${esc(ord.docId)}">Update Status</button>
+                  <button type="button" class="btn-del delete-order-btn" data-order-doc="${esc(ord.docId)}">Delete Order</button>
                 </div>
               </div>
             `;
@@ -1036,6 +1107,34 @@
             }
           });
         });
+
+        ordersListEl.querySelectorAll(".delete-order-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!isUnlocked || !dbRef) return;
+            const docId = btn.getAttribute("data-order-doc");
+            const ord = cachedOrders.find((o) => o.docId === docId);
+            const label = ord ? (ord.orderId || ord.customerName || docId) : docId;
+            if (!confirm(`Delete order ${label}? This cannot be undone.`)) return;
+
+            btn.disabled = true;
+            btn.textContent = "Deleting...";
+            orderActionMsgEl.textContent = "";
+
+            try {
+              await dbRef.collection("Orders").doc(docId).delete();
+              cachedOrders = cachedOrders.filter((o) => o.docId !== docId);
+              orderActionMsgEl.style.color = "#15803d";
+              orderActionMsgEl.textContent = `Deleted order ${label}.`;
+              renderOrders();
+            } catch (err) {
+              console.error("Delete order failed:", err);
+              orderActionMsgEl.style.color = "#dc2626";
+              orderActionMsgEl.textContent = "Failed to delete order. Check Firestore permissions.";
+              btn.disabled = false;
+              btn.textContent = "Delete Order";
+            }
+          });
+        });
       }
 
       async function loadOrders() {
@@ -1058,6 +1157,9 @@
       }
       if (refreshOrdersBtn) {
         refreshOrdersBtn.addEventListener("click", loadOrders);
+      }
+      if (exportCsvBtn) {
+        exportCsvBtn.addEventListener("click", exportOrdersToCsv);
       }
 
       let alreadyUnlockedInSession = false;

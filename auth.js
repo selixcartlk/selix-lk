@@ -36,6 +36,10 @@
     }
   }
 
+  function getCartCount() {
+    return getCartItems().reduce((sum, it) => sum + (Math.max(1, Number(it.qty || it.quantity) || 1)), 0);
+  }
+
   function clearCartItems() {
     try {
       localStorage.removeItem(CART_STORAGE_KEY);
@@ -54,6 +58,120 @@
       String(now.getDate()).padStart(2, "0");
     const rand = Math.floor(1000 + Math.random() * 9000);
     return `SLX-${ymd}-${rand}`;
+  }
+
+  function ensureOrdersModal() {
+    let modal = document.getElementById("selixOrdersModal");
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "selixOrdersModal";
+    modal.style.cssText =
+      "display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:9998; align-items:center; justify-content:center; padding:16px;";
+
+    modal.innerHTML = `
+      <div style="background:#ffffff; color:#0f172a; width:100%; max-width:600px; max-height:85vh; overflow-y:auto; border-radius:14px; padding:20px; border:1px solid #e2e8f0; box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
+          <strong style="font-size:1.05rem;">Profile &amp; Orders — SELIX.LK</strong>
+          <button type="button" id="closeSelixOrdersModalBtn" style="padding:5px 11px; border:1px solid #cbd5e1; border-radius:7px; background:#f8fafc; color:#0f172a; font-weight:700; cursor:pointer;">Close</button>
+        </div>
+        <div id="selixOrdersModalBody"></div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeBtn = document.getElementById("closeSelixOrdersModalBtn");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        modal.style.display = "none";
+      });
+    }
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.style.display = "none";
+    });
+
+    return modal;
+  }
+
+  async function openProfileAndOrdersView() {
+    const profile = getSavedProfile();
+    const modal = ensureOrdersModal();
+    const bodyEl = document.getElementById("selixOrdersModalBody");
+    const inlineBox =
+      document.getElementById("authOrderOutput") ||
+      document.getElementById("profileOrdersContainer");
+
+    const loadingHtml = `<p style="font-size:0.88rem; color:#475569;">Loading profile &amp; orders...</p>`;
+    if (bodyEl) bodyEl.innerHTML = loadingHtml;
+    if (inlineBox) inlineBox.innerHTML = loadingHtml;
+    modal.style.display = "flex";
+
+    const orders = await safeGetUserOrders(profile);
+
+    const profileSummaryHtml = `
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px; font-size:0.84rem; color:#334155;">
+        <div><strong>Name:</strong> ${profile.customerName || "Guest Customer"}</div>
+        <div><strong>Phone:</strong> ${profile.phone1 || "-"}</div>
+        <div><strong>Address:</strong> ${profile.address || "-"}</div>
+      </div>
+    `;
+
+    const ordersHtml = !orders.length
+      ? `<p style="font-size:0.88rem; color:#475569;">No orders found yet.</p>`
+      : orders.map(renderReceiptHtml).join(`<div style="height:12px;"></div>`);
+
+    const fullHtml = profileSummaryHtml + ordersHtml;
+    if (bodyEl) bodyEl.innerHTML = fullHtml;
+    if (inlineBox) inlineBox.innerHTML = fullHtml;
+  }
+
+  function renderHeaderNavigation() {
+    const count = getCartCount();
+    const cartLabel = count > 0 ? `Cart (${count})` : "Cart";
+
+    const navHtml = `
+      <a href="index.html" style="color:#ffffff; text-decoration:none; font-size:0.86rem; font-weight:700; padding:6px 10px; border-radius:7px; background:rgba(255,255,255,0.08);">Home</a>
+      <a href="cart.html" style="color:#ffffff; text-decoration:none; font-size:0.86rem; font-weight:700; padding:6px 10px; border-radius:7px; background:rgba(255,255,255,0.08);">${cartLabel}</a>
+      <button type="button" id="headerProfileOrderBtn" style="color:#ffffff; border:1px solid rgba(255,255,255,0.22); font-size:0.86rem; font-weight:700; padding:6px 11px; border-radius:7px; background:#1d4ed8; cursor:pointer;">Profile &amp; Order</button>
+      <a href="admin.html" style="color:#ffffff; text-decoration:none; font-size:0.86rem; font-weight:700; padding:6px 10px; border-radius:7px; background:rgba(255,255,255,0.08);">Admin</a>
+    `;
+
+    const authArea = document.getElementById("authHeaderArea");
+    if (authArea) {
+      authArea.innerHTML = navHtml;
+    } else {
+      let fallbackBar = document.getElementById("selixTopNavBar");
+      if (!fallbackBar) {
+        fallbackBar = document.createElement("div");
+        fallbackBar.id = "selixTopNavBar";
+        fallbackBar.style.cssText =
+          "background:#0f172a; color:#ffffff; border-bottom:3px solid #1d4ed8; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:999;";
+
+        fallbackBar.innerHTML = `
+          <a href="index.html" style="color:#ffffff; text-decoration:none; font-weight:900; font-size:1.02rem; letter-spacing:0.03em;">SELIX<span style="color:#60a5fa;">.LK</span></a>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">${navHtml}</div>
+        `;
+
+        const headerEl = document.querySelector("header");
+        if (headerEl && headerEl.children.length === 0) {
+          headerEl.appendChild(fallbackBar);
+        } else if (document.body.firstChild) {
+          document.body.insertBefore(fallbackBar, document.body.firstChild);
+        }
+      } else {
+        const rightGroup = fallbackBar.querySelector("div");
+        if (rightGroup) rightGroup.innerHTML = navHtml;
+      }
+    }
+
+    const headerPoBtn = document.getElementById("headerProfileOrderBtn");
+    if (headerPoBtn) {
+      headerPoBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openProfileAndOrdersView();
+      });
+    }
   }
 
   async function safeGetUserOrders(userOrProfile) {
@@ -239,6 +357,7 @@
     const docRef = await dbRef.collection("Orders").add(orderPayload);
     await syncCustomerAndOrderArchive(orderPayload);
     clearCartItems();
+    renderHeaderNavigation();
 
     return { docId: docRef.id, ...orderPayload };
   }
@@ -292,14 +411,19 @@
     saveLocalProfile,
     placeCustomerOrder,
     safeGetUserOrders,
-    renderReceiptHtml
+    renderReceiptHtml,
+    openProfileAndOrdersView,
+    renderHeaderNavigation
   };
 
-  // Optional auto-bind if standard buttons/containers exist on the page
   document.addEventListener("DOMContentLoaded", () => {
+    renderHeaderNavigation();
+
     const proceedBtn = document.getElementById("proceedToOrderBtn");
     const profileOrdersBtn = document.getElementById("profileAndOrderBtn");
-    const outputBox = document.getElementById("authOrderOutput") || document.getElementById("profileOrdersContainer");
+    const outputBox =
+      document.getElementById("authOrderOutput") ||
+      document.getElementById("profileOrdersContainer");
 
     if (proceedBtn) {
       proceedBtn.addEventListener("click", async (e) => {
@@ -336,19 +460,7 @@
     if (profileOrdersBtn) {
       profileOrdersBtn.addEventListener("click", async (e) => {
         e.preventDefault();
-        try {
-          const profile = getSavedProfile();
-          const orders = await safeGetUserOrders(profile);
-          if (outputBox) {
-            if (!orders.length) {
-              outputBox.innerHTML = `<p style="font-size:0.88rem; color:#475569;">No orders found for your profile yet.</p>`;
-            } else {
-              outputBox.innerHTML = orders.map(renderReceiptHtml).join(`<div style="height:10px;"></div>`);
-            }
-          }
-        } catch (err) {
-          console.error("Profile & order error:", err);
-        }
+        await openProfileAndOrdersView();
       });
     }
   });

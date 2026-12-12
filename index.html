@@ -98,6 +98,80 @@
       font-size: 0.9rem;
     }
 
+    .hero-strip {
+      background: linear-gradient(125deg, #0f2137 0%, #173459 60%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 24px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-strip-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.12);
+      color: #dbeafe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .hero-heading {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .hero-desc {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      max-width: 620px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-btn-blue {
+      background: var(--blue);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .hero-btn-blue:hover {
+      background: var(--blue-dark);
+    }
+
+    .hero-btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
     .page-container {
       max-width: 1200px;
       margin: 20px auto;
@@ -288,7 +362,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 55, 0.65);
+      background: rgba(15, 33, 55, 0.65);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -343,6 +417,20 @@
     </div>
   </header>
 
+  <section class="hero-strip">
+    <div class="hero-strip-inner">
+      <div>
+        <span class="hero-kicker">SELIX.LK ONLINE STORE</span>
+        <h1 class="hero-heading">Smart Shopping Across Sri Lanka</h1>
+        <p class="hero-desc">Quality gadgets, accessories, and everyday items with clear pricing, special offers, and instant digital receipts.</p>
+      </div>
+      <div class="hero-actions">
+        <a href="#justForYouSection" class="hero-btn-blue">Browse Products</a>
+        <a href="cart.html" class="hero-btn-ghost">Open Cart</a>
+      </div>
+    </div>
+  </section>
+
   <main class="page-container">
     <div class="controls-row">
       <div id="categoryBar" class="category-bar">
@@ -357,10 +445,12 @@
       </select>
     </div>
 
-    <h1 class="section-title">Just For You</h1>
-    <div id="productsGrid" class="items-grid">
-      <p style="color:var(--muted);">Loading products...</p>
-    </div>
+    <section id="justForYouSection">
+      <h2 class="section-title">Just For You</h2>
+      <div id="productsGrid" class="items-grid">
+        <p style="color:var(--muted);">Loading products...</p>
+      </div>
+    </section>
   </main>
 
   <!-- Product Detail Modal -->

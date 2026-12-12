@@ -156,6 +156,24 @@
       font-size: 0.92rem;
     }
 
+    .old-price {
+      text-decoration: line-through;
+      color: #94a3b8;
+      font-weight: 500;
+      margin-right: 6px;
+    }
+
+    .offer-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
     .cart-delivery-badge {
       display: inline-block;
       margin-top: 6px;
@@ -529,6 +547,22 @@
         return "P" + String(index + 1).padStart(3, "0");
       }
 
+      function getItemPricingInfo(item) {
+        const regularPrice = Math.max(0, Number(item.regularPrice ?? item.price ?? item.Price ?? 0) || 0);
+        const rawOffer = Number(item.offerPrice) || 0;
+        const hasOffer = rawOffer > 0 && (regularPrice <= 0 || rawOffer < regularPrice);
+        const unitPrice = hasOffer ? rawOffer : regularPrice;
+        const offerTag = hasOffer ? String(item.offerTag || "OFFER").trim() : "";
+
+        return {
+          regularPrice,
+          offerPrice: hasOffer ? rawOffer : 0,
+          hasOffer,
+          offerTag,
+          unitPrice
+        };
+      }
+
       function getItemDeliveryInfo(item) {
         const rawFee = Number(item.deliveryFee ?? item.DeliveryFee ?? 0) || 0;
         const explicitFree = Boolean(item.freeDelivery ?? item.FreeDelivery ?? false);
@@ -549,11 +583,11 @@
 
         items.forEach((item) => {
           const qty = Math.max(1, Number(item.qty) || 1);
-          const price = Number(item.price ?? item.Price) || 0;
+          const pricing = getItemPricingInfo(item);
           const deliv = getItemDeliveryInfo(item);
 
           totalQty += qty;
-          subtotal += qty * price;
+          subtotal += qty * pricing.unitPrice;
           deliveryTotal += qty * deliv.unitDeliveryFee;
         });
 
@@ -584,14 +618,18 @@
         container.innerHTML = items
           .map((item, idx) => {
             const qty = Math.max(1, Number(item.qty) || 1);
-            const price = Number(item.price ?? item.Price) || 0;
+            const pricing = getItemPricingInfo(item);
             const deliv = getItemDeliveryInfo(item);
-            const lineTotal = qty * price + qty * deliv.unitDeliveryFee;
+            const lineTotal = qty * pricing.unitPrice + qty * deliv.unitDeliveryFee;
             const itemCode = normalizeItemId(item.itemId || item.id, idx);
 
             const imgSrc = esc(item.image || "assets/logo.png");
             const title = esc(item.name || item.title || "Untitled Item");
             const badgeClass = deliv.freeDelivery ? "cart-delivery-free" : "cart-delivery-paid";
+
+            const priceHtml = pricing.hasOffer
+              ? `<span class="old-price">${formatRs(pricing.regularPrice)}</span><strong>${formatRs(pricing.unitPrice)}</strong> each<span class="offer-pill">${esc(pricing.offerTag)}</span>`
+              : `${formatRs(pricing.unitPrice)} each`;
 
             return `
               <div class="cart-item" data-index="${idx}">
@@ -599,7 +637,7 @@
                 <div>
                   <h3 class="cart-title">${title}</h3>
                   <div class="cart-item-id">Item ID: <strong>${esc(itemCode)}</strong></div>
-                  <div class="cart-price">${formatRs(price)} each</div>
+                  <div class="cart-price">${priceHtml}</div>
                   <span class="cart-delivery-badge ${badgeClass}">${esc(deliv.label)}</span>
                   <div class="qty-controls">
                     <button type="button" class="qty-btn dec-btn" data-index="${idx}">-</button>
@@ -793,18 +831,22 @@
 
         const normalizedItems = items.map((it, idx) => {
           const qty = Math.max(1, Number(it.qty) || 1);
-          const price = Number(it.price ?? it.Price) || 0;
+          const pricing = getItemPricingInfo(it);
           const unitDeliv = getItemDeliveryInfo(it).unitDeliveryFee;
           const isFree = unitDeliv <= 0;
 
-          subtotalAmount += qty * price;
+          subtotalAmount += qty * pricing.unitPrice;
           deliveryAmount += qty * unitDeliv;
 
           return {
             itemId: normalizeItemId(it.itemId || it.id, idx),
             id: it.id || "",
             name: it.name || it.title || "Untitled Item",
-            price,
+            regularPrice: pricing.regularPrice,
+            offerPrice: pricing.offerPrice,
+            hasOffer: pricing.hasOffer,
+            offerTag: pricing.offerTag,
+            price: pricing.unitPrice,
             freeDelivery: isFree,
             deliveryFee: unitDeliv,
             qty,

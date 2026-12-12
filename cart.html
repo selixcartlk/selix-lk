@@ -315,7 +315,7 @@
     .modal-card {
       background: #ffffff;
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       border-radius: 12px;
       padding: 20px;
       border: 1px solid #e2e8f0;
@@ -332,25 +332,6 @@
       margin-bottom: 12px;
       font-size: 0.88rem;
       color: #0f172a;
-    }
-
-    .my-order-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      background: #f8fafc;
-      font-size: 0.88rem;
-    }
-
-    .status-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      background: #dbeafe;
-      color: #1d4ed8;
     }
 
     @media (max-width: 600px) {
@@ -377,7 +358,7 @@
         <span>SELIX.LK</span>
       </a>
       <div class="cart-top-actions">
-        <button type="button" id="openProfileOrdersBtn" class="profile-open-btn">My Profile &amp; Orders</button>
+        <button type="button" id="openProfileOrdersCartBtn" class="profile-open-btn">Profile &amp; Orders</button>
         <a href="index.html" class="cart-top-link">← Back to Store</a>
       </div>
     </div>
@@ -406,11 +387,11 @@
     </div>
   </main>
 
-  <!-- Order Checkout Modal -->
+  <!-- Order Checkout & Inline Bill Modal -->
   <div id="orderModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0; font-size:1.2rem; color:#0f172a;">Complete Your Order</h2>
+        <h2 id="orderModalTitle" style="margin:0; font-size:1.2rem; color:#0f172a;">Complete Your Order</h2>
         <button type="button" id="closeOrderModal" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:#475569;">×</button>
       </div>
 
@@ -473,51 +454,11 @@
 
         <div style="display:flex; justify-content:flex-end; gap:10px;">
           <button type="button" id="cancelOrderBtn" style="padding:9px 16px; border:1px solid #cbd5e1; background:#fff; border-radius:8px; cursor:pointer;">Cancel</button>
-          <button type="submit" id="submitOrderBtn" style="padding:9px 18px; border:none; background:#2563eb; color:#fff; border-radius:8px; font-weight:600; cursor:pointer;">Place Order</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Customer Profile & My Orders Modal -->
-  <div id="profileOrdersModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0; font-size:1.2rem; color:#0f172a;">Customer Profile &amp; My Orders</h2>
-        <button type="button" id="closeProfileOrdersModal" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:#475569;">×</button>
-      </div>
-
-      <div id="profileIdDisplay" style="font-size:0.9rem; font-weight:800; color:#1d4ed8; margin-bottom:10px;">Customer ID: —</div>
-
-      <form id="profileForm" style="display:grid; gap:8px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
-        <div>
-          <label style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:3px;">Name</label>
-          <input type="text" id="profName" required style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px; box-sizing:border-box;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:3px;">Phone No 1</label>
-          <input type="tel" id="profPhone1" required style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px; box-sizing:border-box;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:3px;">Phone No 2</label>
-          <input type="tel" id="profPhone2" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px; box-sizing:border-box;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:3px;">WhatsApp No</label>
-          <input type="tel" id="profWhatsapp" required style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px; box-sizing:border-box;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:3px;">Address</label>
-          <textarea id="profAddress" rows="2" required style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px; box-sizing:border-box;"></textarea>
-        </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
-          <span id="profileSaveMsg" style="font-size:0.82rem; font-weight:600;"></span>
-          <button type="submit" id="saveProfileBtn" style="padding:8px 14px; border:none; border-radius:8px; background:#0f172a; color:#fff; font-weight:600; cursor:pointer;">Save Profile</button>
+          <button type="submit" id="submitOrderBtn" style="padding:9px 18px; border:none; background:#2563eb; color:#fff; border-radius:8px; font-weight:600; cursor:pointer;">Proceed &amp; Place Order</button>
         </div>
       </form>
 
-      <h3 style="margin:0 0 8px; font-size:1rem; color:#0f172a;">My Orders (Status &amp; Review)</h3>
-      <div id="myOrdersList"><p style="font-size:0.88rem; color:#64748b;">Loading orders...</p></div>
+      <div id="inlineBillContainer" style="display:none; margin-top:8px;"></div>
     </div>
   </div>
 
@@ -526,6 +467,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
 
   <script>
     (function () {
@@ -540,17 +482,13 @@
       const checkoutBtn = document.getElementById("checkoutBtn");
 
       const orderModal = document.getElementById("orderModal");
+      const orderModalTitle = document.getElementById("orderModalTitle");
       const closeOrderModal = document.getElementById("closeOrderModal");
       const cancelOrderBtn = document.getElementById("cancelOrderBtn");
       const orderForm = document.getElementById("orderForm");
       const orderStatusMsg = document.getElementById("orderStatusMsg");
-
-      const profileOrdersModal = document.getElementById("profileOrdersModal");
-      const openProfileOrdersBtn = document.getElementById("openProfileOrdersBtn");
-      const closeProfileOrdersModal = document.getElementById("closeProfileOrdersModal");
-      const profileForm = document.getElementById("profileForm");
-      const profileSaveMsg = document.getElementById("profileSaveMsg");
-      const myOrdersList = document.getElementById("myOrdersList");
+      const inlineBillContainer = document.getElementById("inlineBillContainer");
+      const openProfileOrdersCartBtn = document.getElementById("openProfileOrdersCartBtn");
 
       let activeUser = null;
       let activeProfile = null;
@@ -750,35 +688,18 @@
         const db = getDb();
         if (!db || !user) return null;
 
+        if (typeof getOrCreateSelixProfile === "function") {
+          activeProfile = await getOrCreateSelixProfile(user);
+          return activeProfile;
+        }
+
         const userRef = db.collection("users").doc(user.uid);
         const snap = await userRef.get();
         if (snap.exists && snap.data().selixId) {
           activeProfile = snap.data();
           return activeProfile;
         }
-
-        const counterRef = db.collection("counters").doc("customerCounter");
-        const selixId = await db.runTransaction(async (tx) => {
-          const cDoc = await tx.get(counterRef);
-          const cur = cDoc.exists ? (Number(cDoc.data().lastNumber) || 0) : 0;
-          const next = cur + 1;
-          tx.set(counterRef, { lastNumber: next }, { merge: true });
-          return "S" + String(next).padStart(3, "0");
-        });
-
-        const baseProfile = {
-          uid: user.uid,
-          selixId,
-          name: (snap.exists && snap.data().name) || user.displayName || (user.email ? user.email.split("@")[0] : "Customer"),
-          email: (snap.exists && snap.data().email) || user.email || "",
-          phone: (snap.exists && snap.data().phone) || "",
-          phone2: (snap.exists && snap.data().phone2) || "",
-          whatsappNo: (snap.exists && snap.data().whatsappNo) || "",
-          address: (snap.exists && snap.data().address) || ""
-        };
-        await userRef.set(baseProfile, { merge: true });
-        activeProfile = baseProfile;
-        return activeProfile;
+        return null;
       }
 
       function fillCheckoutFromProfile() {
@@ -814,136 +735,36 @@
         if (!user) return;
         await loadCustomerProfile(user);
         fillCheckoutFromProfile();
+
+        orderForm.style.display = "block";
+        if (inlineBillContainer) {
+          inlineBillContainer.style.display = "none";
+          inlineBillContainer.innerHTML = "";
+        }
+        if (orderModalTitle) orderModalTitle.textContent = "Complete Your Order";
+
         const chk = document.getElementById("confirmDetailsCheck");
         if (chk) chk.checked = false;
         orderStatusMsg.textContent = "";
         orderModal.style.display = "flex";
       }
 
-      async function loadMyOrders(user) {
-        const db = getDb();
-        if (!db || !user) return;
-        myOrdersList.innerHTML = "<p style='font-size:0.88rem; color:#64748b;'>Loading your orders...</p>";
-
-        try {
-          const snap = await db.collection("Orders").where("userId", "==", user.uid).get();
-          const docs = snap.docs
-            .map((d) => ({ docId: d.id, ...d.data() }))
-            .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-
-          if (!docs.length) {
-            myOrdersList.innerHTML = "<p style='font-size:0.88rem; color:#64748b;'>No orders found yet.</p>";
-            return;
-          }
-
-          myOrdersList.innerHTML = docs
-            .map((o) => {
-              const code = esc(o.orderId || o.docId.slice(0, 8).toUpperCase());
-              const status = esc(o.status || "Pending");
-              const totalText = formatRs(o.total ?? o.totalAmount ?? 0);
-              const ratingVal = Number(o.reviewRating) || 5;
-              const commentVal = esc(o.reviewComment || "");
-
-              return `
-                <div class="my-order-card" data-doc-id="${esc(o.docId)}">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                    <strong>Order ${code}</strong>
-                    <span class="status-pill">${status}</span>
-                  </div>
-                  <div style="margin-top:4px; color:#334155;">Total: <strong>${totalText}</strong> &bull; Items: ${(o.items || []).length}</div>
-                  <div style="margin-top:8px; display:grid; gap:6px;">
-                    <label style="font-size:0.8rem; font-weight:600;">Review / Rating:</label>
-                    <select class="rev-rating" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.84rem;">
-                      <option value="5" ${ratingVal === 5 ? "selected" : ""}>5 ★ — Excellent</option>
-                      <option value="4" ${ratingVal === 4 ? "selected" : ""}>4 ★ — Good</option>
-                      <option value="3" ${ratingVal === 3 ? "selected" : ""}>3 ★ — Average</option>
-                      <option value="2" ${ratingVal === 2 ? "selected" : ""}>2 ★ — Poor</option>
-                      <option value="1" ${ratingVal === 1 ? "selected" : ""}>1 ★ — Bad</option>
-                    </select>
-                    <input type="text" class="rev-comment" value="${commentVal}" placeholder="Write your review..." style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.84rem;" />
-                    <button type="button" class="save-rev-btn" style="align-self:flex-start; padding:6px 12px; border:none; border-radius:6px; background:#1d4ed8; color:#fff; font-size:0.82rem; font-weight:600; cursor:pointer;">Save Review</button>
-                  </div>
-                </div>
-              `;
-            })
-            .join("");
-
-          myOrdersList.querySelectorAll(".my-order-card").forEach((card) => {
-            const docId = card.getAttribute("data-doc-id");
-            const btn = card.querySelector(".save-rev-btn");
-            btn.addEventListener("click", async () => {
-              const rating = Number(card.querySelector(".rev-rating").value) || 5;
-              const comment = card.querySelector(".rev-comment").value.trim();
-              btn.disabled = true;
-              btn.textContent = "Saving...";
-              try {
-                await db.collection("Orders").doc(docId).update({
-                  reviewRating: rating,
-                  reviewComment: comment,
-                  reviewedAt: new Date().toISOString()
-                });
-                btn.textContent = "Saved ✓";
-              } catch (e) {
-                console.error(e);
-                btn.textContent = "Error";
-              } finally {
-                setTimeout(() => {
-                  btn.disabled = false;
-                  btn.textContent = "Save Review";
-                }, 1200);
-              }
-            });
-          });
-        } catch (err) {
-          console.error(err);
-          myOrdersList.innerHTML = "<p style='font-size:0.88rem; color:#dc2626;'>Could not load orders.</p>";
-        }
+      function closeCheckoutModal() {
+        orderModal.style.display = "none";
       }
-
-      async function openProfileModal() {
-        const user = await ensureSignedIn();
-        if (!user) return;
-        const prof = await loadCustomerProfile(user);
-        document.getElementById("profileIdDisplay").textContent = `Customer ID: ${prof?.selixId || "S001"}`;
-        document.getElementById("profName").value = prof?.name || "";
-        document.getElementById("profPhone1").value = prof?.phone || "";
-        document.getElementById("profPhone2").value = prof?.phone2 || "";
-        document.getElementById("profWhatsapp").value = prof?.whatsappNo || "";
-        document.getElementById("profAddress").value = prof?.address || "";
-        profileSaveMsg.textContent = "";
-        profileOrdersModal.style.display = "flex";
-        await loadMyOrders(user);
-      }
-
-      profileForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const user = await ensureSignedIn();
-        const db = getDb();
-        if (!user || !db) return;
-
-        const updated = {
-          selixId: activeProfile?.selixId || "S001",
-          name: document.getElementById("profName").value.trim(),
-          phone: document.getElementById("profPhone1").value.trim(),
-          phone2: document.getElementById("profPhone2").value.trim(),
-          whatsappNo: document.getElementById("profWhatsapp").value.trim(),
-          address: document.getElementById("profAddress").value.trim(),
-          updatedAt: new Date().toISOString()
-        };
-
-        await db.collection("users").doc(user.uid).set(updated, { merge: true });
-        activeProfile = { ...(activeProfile || {}), ...updated };
-        profileSaveMsg.style.color = "#15803d";
-        profileSaveMsg.textContent = "Profile updated!";
-      });
 
       clearBtn.addEventListener("click", () => writeCart([]));
       checkoutBtn.addEventListener("click", openCheckoutModal);
-      closeOrderModal.addEventListener("click", () => { orderModal.style.display = "none"; });
-      cancelOrderBtn.addEventListener("click", () => { orderModal.style.display = "none"; });
+      closeOrderModal.addEventListener("click", closeCheckoutModal);
+      cancelOrderBtn.addEventListener("click", closeCheckoutModal);
 
-      openProfileOrdersBtn.addEventListener("click", openProfileModal);
-      closeProfileOrdersModal.addEventListener("click", () => { profileOrdersModal.style.display = "none"; });
+      if (openProfileOrdersCartBtn) {
+        openProfileOrdersCartBtn.addEventListener("click", () => {
+          if (typeof openSelixProfileAndOrdersModal === "function") {
+            openSelixProfileAndOrdersModal();
+          }
+        });
+      }
 
       orderForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -957,7 +778,7 @@
           return;
         }
 
-        const items = getCartItems();
+        const items = readCart();
         if (!items.length) return;
 
         const dbRef = getDb();
@@ -1017,7 +838,7 @@
           const prof = await loadCustomerProfile(user);
           const orderCode = await getNextOrderCode();
 
-          await dbRef.collection("users").doc(user.uid).set({
+          const updatedProfile = {
             selixId: prof.selixId,
             name: nameVal,
             phone: phone1Val,
@@ -1025,7 +846,10 @@
             whatsappNo: whatsappNoVal,
             address: addressVal,
             updatedAt: new Date().toISOString()
-          }, { merge: true });
+          };
+
+          await dbRef.collection("users").doc(user.uid).set(updatedProfile, { merge: true });
+          activeProfile = { ...prof, ...updatedProfile };
 
           const orderPayload = {
             orderId: orderCode,
@@ -1049,12 +873,18 @@
             createdAt: new Date().toISOString()
           };
 
-          await dbRef.collection("Orders").add(orderPayload);
+          const docRef = await dbRef.collection("Orders").add(orderPayload);
           localStorage.removeItem(STORAGE_KEY);
           orderForm.reset();
-          alert(`Order placed successfully!\nOrder ID: ${orderCode}\nCustomer ID: ${prof.selixId}`);
-          orderModal.style.display = "none";
+          orderStatusMsg.textContent = "";
           renderCart();
+
+          orderForm.style.display = "none";
+          if (orderModalTitle) orderModalTitle.textContent = "Order Confirmed — Your Bill";
+          if (inlineBillContainer && typeof renderSelixBillIntoElement === "function") {
+            inlineBillContainer.style.display = "block";
+            renderSelixBillIntoElement(inlineBillContainer, orderPayload, docRef.id);
+          }
         } catch (err) {
           console.error("Order save failed:", err);
           orderStatusMsg.style.color = "#dc2626";
@@ -1062,14 +892,10 @@
         } finally {
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.textContent = "Place Order";
+            submitBtn.textContent = "Proceed & Place Order";
           }
         }
       });
-
-      function getCartItems() {
-        return readCart();
-      }
 
       if (typeof firebase !== "undefined" && firebase.auth) {
         firebase.auth().onAuthStateChanged(async (u) => {

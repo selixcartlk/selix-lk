@@ -28,9 +28,10 @@
     }
 
     .top-bar {
-      background: var(--navy);
-      color: var(--white);
-      border-bottom: 3px solid var(--blue);
+      background: var(--white);
+      color: var(--text);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 55, 0.05);
       padding: 10px 16px;
       position: sticky;
       top: 0;
@@ -53,7 +54,7 @@
       gap: 9px;
       text-decoration: none;
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       letter-spacing: 0.02em;
     }
 
@@ -63,23 +64,17 @@
       object-fit: contain;
       background: var(--white);
       border-radius: 6px;
+      border: 1px solid var(--border);
       padding: 2px;
     }
 
     .brand-selix {
-      color: #ffffff;
-    }
-
-    .brand-lk-badge {
-      background: #ffffff;
       color: #0f172a;
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-weight: 900;
     }
 
-    .brand-lk-badge span {
-      color: #1d4ed8;
+    .brand-lk {
+      color: var(--blue);
+      font-weight: 900;
     }
 
     .header-search-wrap {
@@ -98,16 +93,24 @@
       font-size: 0.9rem;
     }
 
+    .page-container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px 48px;
+    }
+
     .hero-strip {
+      max-width: 960px;
+      margin: 0 auto 22px;
       background: linear-gradient(125deg, #0f2137 0%, #173459 60%, #1e3a8a 100%);
       color: #ffffff;
-      padding: 24px 16px;
-      border-bottom: 1px solid var(--border);
+      padding: 22px 24px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 22px rgba(15, 33, 55, 0.12);
     }
 
     .hero-strip-inner {
-      max-width: 1200px;
-      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -117,7 +120,7 @@
 
     .hero-kicker {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       color: #dbeafe;
       padding: 4px 10px;
       border-radius: 999px;
@@ -129,7 +132,7 @@
 
     .hero-heading {
       margin: 0 0 6px;
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
       line-height: 1.2;
     }
@@ -137,8 +140,8 @@
     .hero-desc {
       margin: 0;
       color: #cbd5e1;
-      font-size: 0.92rem;
-      max-width: 620px;
+      font-size: 0.9rem;
+      max-width: 560px;
     }
 
     .hero-actions {
@@ -162,20 +165,14 @@
     }
 
     .hero-btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       text-decoration: none;
       padding: 10px 16px;
       border-radius: 8px;
       font-weight: 700;
       font-size: 0.88rem;
-    }
-
-    .page-container {
-      max-width: 1200px;
-      margin: 20px auto;
-      padding: 0 16px 48px;
     }
 
     .controls-row {
@@ -244,7 +241,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 2px 10px rgba(15, 23, 55, 0.04);
+      box-shadow: 0 2px 10px rgba(15, 33, 55, 0.04);
     }
 
     .item-img-wrap {
@@ -405,8 +402,7 @@
     <div class="top-bar-inner">
       <a href="index.html" class="brand-box">
         <img src="assets/logo.png" alt="SELIX.LK Logo" />
-        <span class="brand-selix">SELIX</span>
-        <span class="brand-lk-badge">.<span>LK</span></span>
+        <span class="brand-selix">Selix</span><span class="brand-lk">.Lk</span>
       </a>
 
       <div class="header-search-wrap">
@@ -417,21 +413,21 @@
     </div>
   </header>
 
-  <section class="hero-strip">
-    <div class="hero-strip-inner">
-      <div>
-        <span class="hero-kicker">SELIX.LK ONLINE STORE</span>
-        <h1 class="hero-heading">Smart Shopping Across Sri Lanka</h1>
-        <p class="hero-desc">Quality gadgets, accessories, and everyday items with clear pricing, special offers, and instant digital receipts.</p>
-      </div>
-      <div class="hero-actions">
-        <a href="#justForYouSection" class="hero-btn-blue">Browse Products</a>
-        <a href="cart.html" class="hero-btn-ghost">Open Cart</a>
-      </div>
-    </div>
-  </section>
-
   <main class="page-container">
+    <section class="hero-strip">
+      <div class="hero-strip-inner">
+        <div>
+          <span class="hero-kicker">SELIX.LK ONLINE STORE</span>
+          <h1 class="hero-heading">Smart Shopping Across Sri Lanka</h1>
+          <p class="hero-desc">Quality gadgets, accessories, and everyday items with clear pricing, special offers, and instant digital receipts.</p>
+        </div>
+        <div class="hero-actions">
+          <a href="#justForYouSection" class="hero-btn-blue">Browse Products</a>
+          <a href="cart.html" class="hero-btn-ghost">Open Cart</a>
+        </div>
+      </div>
+    </section>
+
     <div class="controls-row">
       <div id="categoryBar" class="category-bar">
         <button type="button" class="cat-btn active" data-cat="ALL">All</button>

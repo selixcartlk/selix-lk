@@ -83,7 +83,7 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
   const profileData = {
     uid: firebaseUser.uid,
     selixId: newSelixId,
-    name: customName || firebaseUser.displayName || firebaseUser.email.split("@")[0],
+    name: customName || firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split("@")[0] : "Customer"),
     email: firebaseUser.email || "",
     provider: firebaseUser.providerData[0]?.providerId || "password",
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -92,6 +92,7 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
   await userRef.set(profileData);
   return profileData;
 }
+
 async function handleGoogleLogin() {
   const statusEl = document.getElementById("authStatusMsg");
   statusEl.textContent = "Signing in with Google...";
@@ -101,6 +102,9 @@ async function handleGoogleLogin() {
     currentSelixUser = await getOrCreateSelixProfile(cred.user);
     updateAuthHeaderUI();
     closeAuthModal();
+    if (typeof checkAdminAccess === "function") {
+      checkAdminAccess(cred.user);
+    }
     if (pendingAuthCallback) {
       const cb = pendingAuthCallback;
       pendingAuthCallback = null;
@@ -135,6 +139,9 @@ async function handleEmailLoginOrRegister(e) {
     currentSelixUser = await getOrCreateSelixProfile(cred.user, nameVal);
     updateAuthHeaderUI();
     closeAuthModal();
+    if (typeof checkAdminAccess === "function") {
+      checkAdminAccess(cred.user);
+    }
     if (pendingAuthCallback) {
       const cb = pendingAuthCallback;
       pendingAuthCallback = null;
@@ -150,6 +157,9 @@ async function handleLogout() {
   await auth.signOut();
   currentSelixUser = null;
   updateAuthHeaderUI();
+  if (typeof checkAdminAccess === "function") {
+    checkAdminAccess(null);
+  }
 }
 
 function updateAuthHeaderUI() {
@@ -191,6 +201,9 @@ auth.onAuthStateChanged(async (user) => {
     currentSelixUser = null;
   }
   updateAuthHeaderUI();
+  if (typeof checkAdminAccess === "function") {
+    checkAdminAccess(user);
+  }
 });
 
 document.addEventListener("DOMContentLoaded", () => {

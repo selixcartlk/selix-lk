@@ -28,12 +28,36 @@
       font-weight: 600;
       color: var(--navy);
     }
-    .admin-form input, .admin-form select, .admin-form textarea {
+    .admin-form input[type="text"],
+    .admin-form input[type="number"],
+    .admin-form select,
+    .admin-form textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border-light);
       border-radius: 7px;
       font-size: 13px;
+      box-sizing: border-box;
+    }
+    .delivery-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      background: var(--bg-soft, #f8fafc);
+    }
+    .delivery-toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--navy, #0f172a);
+    }
+    .delivery-toggle-row label {
+      margin: 0;
+      cursor: pointer;
+      user-select: none;
     }
     .admin-item-row {
       display: flex;
@@ -81,15 +105,12 @@
       font-size: 13px;
     }
     #adminProtectedContent {
-      display: none;
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
     }
     #adminGateBox {
-      margin-top: 28px;
-      background: var(--bg-white);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 28px;
-      text-align: center;
+      display: none !important;
     }
     @media (max-width: 860px) {
       .admin-grid {
@@ -156,6 +177,16 @@
               <input type="number" id="prodPrice" min="0" step="1" required placeholder="e.g. 4500" />
             </div>
 
+            <div class="delivery-toggle-row">
+              <input type="checkbox" id="freeDeliveryToggle" />
+              <label for="freeDeliveryToggle">Free Delivery (No delivery fee for this product)</label>
+            </div>
+
+            <div id="deliveryFeeWrap">
+              <label for="prodDeliveryFee">Delivery Fee (LKR)</label>
+              <input type="number" id="prodDeliveryFee" min="0" step="1" value="0" placeholder="e.g. 350" />
+            </div>
+
             <div>
               <label for="prodSales">Sales Count (for Top Sale sort)</label>
               <input type="number" id="prodSales" min="0" step="1" value="0" />
@@ -194,16 +225,15 @@
       <p>SELIX.LK — Admin Console</p>
     </div>
   </footer>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
 
   <script>
-    // Replace with your authorized admin email address (lowercase)
     const ADMIN_EMAIL = "selixcart@gmail.com";
-
     let cachedAdminProducts = [];
 
     function formatLKR(amount) {
@@ -211,55 +241,88 @@
       return "LKR " + num.toLocaleString("en-US");
     }
 
-  function checkAdminAccess(user) {
-  const gateBox = document.getElementById("adminGateBox");
-  const protectedEl = document.getElementById("adminProtectedContent");
-  const statusEl = document.getElementById("adminGateStatus");
+    function formatDeliveryLabel(product) {
+      const isFree = Boolean(product.freeDelivery);
+      const fee = Number(product.deliveryFee) || 0;
+      if (isFree || fee <= 0) {
+        return "Free Delivery";
+      }
+      return `Delivery: ${formatLKR(fee)}`;
+    }
 
-  if (gateBox) gateBox.style.setProperty("display", "none", "important");
-  if (protectedEl) protectedEl.style.setProperty("display", "block", "important");
-  if (statusEl) statusEl.textContent = "";
+    function syncDeliveryFeeUI() {
+      const isFree = document.getElementById("freeDeliveryToggle").checked;
+      const feeInput = document.getElementById("prodDeliveryFee");
+      const feeWrap = document.getElementById("deliveryFeeWrap");
 
-  try {
-    if (typeof loadAdminProducts === "function") loadAdminProducts();
-  } catch (e) {
-    console.error("loadAdminProducts error:", e);
-  }
+      if (isFree) {
+        feeInput.value = "0";
+        feeInput.disabled = true;
+        if (feeWrap) feeWrap.style.opacity = "0.55";
+      } else {
+        feeInput.disabled = false;
+        if (feeWrap) feeWrap.style.opacity = "1";
+      }
+    }
 
-  try {
-    if (typeof loadAdminOrders === "function") loadAdminOrders();
-  } catch (e) {
-    console.error("loadAdminOrders error:", e);
-  }
-}
+    function checkAdminAccess(user) {
+      const gateBox = document.getElementById("adminGateBox");
+      const protectedEl = document.getElementById("adminProtectedContent");
+      const statusEl = document.getElementById("adminGateStatus");
+
+      if (gateBox) gateBox.style.setProperty("display", "none", "important");
+      if (protectedEl) protectedEl.style.setProperty("display", "block", "important");
+      if (statusEl) statusEl.textContent = "";
+
+      try {
+        if (typeof loadAdminProducts === "function") loadAdminProducts();
+      } catch (e) {
+        console.error("loadAdminProducts error:", e);
+      }
+
+      try {
+        if (typeof loadAdminOrders === "function") loadAdminOrders();
+      } catch (e) {
+        console.error("loadAdminOrders error:", e);
+      }
+    }
 
     function resetProductForm() {
       document.getElementById("editProductId").value = "";
       document.getElementById("prodTitle").value = "";
       document.getElementById("prodCategory").value = "";
       document.getElementById("prodPrice").value = "";
+      document.getElementById("freeDeliveryToggle").checked = false;
+      document.getElementById("prodDeliveryFee").value = "0";
       document.getElementById("prodSales").value = "0";
       document.getElementById("prodImage").value = "";
       document.getElementById("prodDesc").value = "";
       document.getElementById("formHeading").textContent = "Add New Product";
       document.getElementById("saveProductBtn").textContent = "Save Product";
       document.getElementById("cancelEditBtn").style.display = "none";
+      syncDeliveryFeeUI();
     }
 
     function startEditProduct(productId) {
       const item = cachedAdminProducts.find((p) => p.id === productId);
       if (!item) return;
 
+      const fee = Number(item.deliveryFee) || 0;
+      const isFree = Boolean(item.freeDelivery) || fee <= 0;
+
       document.getElementById("editProductId").value = item.id;
       document.getElementById("prodTitle").value = item.title || "";
       document.getElementById("prodCategory").value = item.category || "";
       document.getElementById("prodPrice").value = item.price || 0;
+      document.getElementById("freeDeliveryToggle").checked = isFree;
+      document.getElementById("prodDeliveryFee").value = isFree ? 0 : fee;
       document.getElementById("prodSales").value = item.salesCount || 0;
       document.getElementById("prodImage").value = item.image || "";
       document.getElementById("prodDesc").value = item.description || "";
       document.getElementById("formHeading").textContent = "Edit Product";
       document.getElementById("saveProductBtn").textContent = "Update Product";
       document.getElementById("cancelEditBtn").style.display = "inline-block";
+      syncDeliveryFeeUI();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -293,7 +356,7 @@
             <div class="admin-item-meta">
               <strong>${p.title || "Untitled"}</strong>
               <div style="font-size:12px; color:#5F6C7B;">
-                ${p.category || "General"} &bull; ${formatLKR(p.price)} &bull; Sales: ${Number(p.salesCount) || 0}
+                ${p.category || "General"} &bull; ${formatLKR(p.price)} &bull; ${formatDeliveryLabel(p)} &bull; Sales: ${Number(p.salesCount) || 0}
               </div>
             </div>
             <div class="admin-actions">
@@ -348,13 +411,21 @@
       }
     }
 
+    document.getElementById("freeDeliveryToggle").addEventListener("change", syncDeliveryFeeUI);
+
     document.getElementById("productForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const editId = document.getElementById("editProductId").value.trim();
+      const freeDelivery = document.getElementById("freeDeliveryToggle").checked;
+      const rawFee = Number(document.getElementById("prodDeliveryFee").value) || 0;
+      const deliveryFee = freeDelivery ? 0 : Math.max(0, rawFee);
+
       const payload = {
         title: document.getElementById("prodTitle").value.trim(),
         category: document.getElementById("prodCategory").value.trim(),
         price: Number(document.getElementById("prodPrice").value) || 0,
+        freeDelivery,
+        deliveryFee,
         salesCount: Number(document.getElementById("prodSales").value) || 0,
         image: document.getElementById("prodImage").value.trim() || "assets/logo.png",
         description: document.getElementById("prodDesc").value.trim(),
@@ -379,6 +450,7 @@
       });
     });
 
+    syncDeliveryFeeUI();
     auth.onAuthStateChanged((user) => {
       checkAdminAccess(user);
     });

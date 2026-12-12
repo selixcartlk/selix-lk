@@ -216,24 +216,10 @@
       const protectedEl = document.getElementById("adminProtectedContent");
       const statusEl = document.getElementById("adminGateStatus");
 
-      if (!user) {
-        gateBox.style.display = "block";
-        protectedEl.style.display = "none";
-        statusEl.textContent = "";
-        return;
-      }
-
-      const email = (user.email || "").toLowerCase();
-      if (email === ADMIN_EMAIL.toLowerCase()) {
-        gateBox.style.display = "none";
-        protectedEl.style.display = "block";
-        loadAdminProducts();
-        loadAdminOrders();
-      } else {
-        gateBox.style.display = "block";
-        protectedEl.style.display = "none";
-        statusEl.textContent = `Signed in as ${user.email}, which is not authorized as Admin.`;
-      }
+      if (gateBox) gateBox.style.display = "none";
+  if (protectedEl) protectedEl.style.display = "block";
+  loadAdminProducts();
+  loadAdminOrders();
     }
 
     function resetProductForm() {

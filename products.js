@@ -48,6 +48,19 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/"/g, "&quot;");
   }
 
+  function getProductDeliveryInfo(item) {
+    const rawFee = Number(item.deliveryFee ?? item.DeliveryFee ?? 0) || 0;
+    const explicitFree = Boolean(item.freeDelivery ?? item.FreeDelivery ?? false);
+    const isFree = explicitFree || rawFee <= 0;
+    const deliveryFee = isFree ? 0 : Math.max(0, rawFee);
+
+    return {
+      freeDelivery: isFree,
+      deliveryFee,
+      label: isFree ? "Free Delivery" : `Delivery: ${formatPrice(deliveryFee)}`
+    };
+  }
+
   function getFilteredAndSortedProducts() {
     const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
     const dropdownCat = categorySelect ? categorySelect.value.toLowerCase() : "all";
@@ -55,9 +68,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const sortVal = sortSelect ? sortSelect.value : "default";
 
     let list = allProducts.filter((item) => {
-      const title = String(item.name || item.title || "").toLowerCase();
-      const category = String(item.category || "").toLowerCase();
-      const desc = String(item.description || "").toLowerCase();
+      const title = String(item.title || item.name || item.Name || "").toLowerCase();
+      const category = String(item.category || item.Category || "").toLowerCase();
+      const desc = String(item.description || item.Description || "").toLowerCase();
 
       const matchesCat = selectedCat === "all" || category === selectedCat;
       const matchesSearch =
@@ -67,12 +80,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (sortVal === "price-asc") {
-      list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+      list.sort(
+        (a, b) => (Number(a.price ?? a.Price) || 0) - (Number(b.price ?? b.Price) || 0)
+      );
     } else if (sortVal === "price-desc") {
-      list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      list.sort(
+        (a, b) => (Number(b.price ?? b.Price) || 0) - (Number(a.price ?? a.Price) || 0)
+      );
     } else if (sortVal === "name-asc") {
       list.sort((a, b) =>
-        String(a.name || a.title || "").localeCompare(String(b.name || b.title || ""))
+        String(a.title || a.name || a.Name || "").localeCompare(
+          String(b.title || b.name || b.Name || "")
+        )
       );
     }
 
@@ -96,10 +115,16 @@ document.addEventListener("DOMContentLoaded", () => {
     productsGrid.innerHTML = list
       .map((item) => {
         const id = encodeURIComponent(item.id);
-        const name = escapeHtml(item.Name || item.title || "Untitled Item");
-        const category = escapeHtml(item.Category || "General");
-        const priceNum = Number(item.Price) || 0;
-        const imageUrl = escapeHtml(item.Image || item.imageUrl || "assets/logo.png");
+        const name = escapeHtml(item.title || item.name || item.Name || "Untitled Item");
+        const category = escapeHtml(item.category || item.Category || "General");
+        const priceNum = Number(item.price ?? item.Price) || 0;
+        const imageUrl = escapeHtml(
+          item.image || item.Image || item.imageUrl || "assets/logo.png"
+        );
+        const deliv = getProductDeliveryInfo(item);
+        const deliveryBadgeStyle = deliv.freeDelivery
+          ? "display:inline-block; margin-top:6px; font-size:12px; font-weight:700; color:#15803d; background:#dcfce7; padding:3px 8px; border-radius:999px;"
+          : "display:inline-block; margin-top:6px; font-size:12px; font-weight:600; color:#334155; background:#f1f5f9; padding:3px 8px; border-radius:999px;";
 
         return `
           <article class="product-card" data-id="${escapeHtml(item.id)}">
@@ -112,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <h3 class="product-title">${name}</h3>
               </a>
               <div class="product-price">${formatPrice(priceNum)}</div>
+              <div style="${deliveryBadgeStyle}">${escapeHtml(deliv.label)}</div>
             </div>
             <div class="product-actions">
               <button type="button" class="btn-primary-sm add-cart-btn" data-id="${escapeHtml(item.id)}">Add to Cart</button>
@@ -128,16 +154,25 @@ document.addEventListener("DOMContentLoaded", () => {
         const prod = allProducts.find((p) => String(p.id) === String(prodId));
         if (!prod) return;
 
+        const prodName = prod.title || prod.name || prod.Name || "Untitled Item";
+        const prodPrice = Number(prod.price ?? prod.Price) || 0;
+        const prodImg = prod.image || prod.Image || prod.imageUrl || "assets/logo.png";
+        const deliv = getProductDeliveryInfo(prod);
+
         const cart = getCart();
         const existing = cart.find((c) => String(c.id) === String(prod.id));
         if (existing) {
           existing.qty = (Number(existing.qty) || 1) + 1;
+          existing.freeDelivery = deliv.freeDelivery;
+          existing.deliveryFee = deliv.deliveryFee;
         } else {
           cart.push({
             id: prod.id,
-            name: prod.Name || prod.title || "Untitled Item",
-            price: Number(prod.Price) || 0,
-            image: prod.Image || prod.imageUrl || "assets/logo.png",
+            name: prodName,
+            price: prodPrice,
+            image: prodImg,
+            freeDelivery: deliv.freeDelivery,
+            deliveryFee: deliv.deliveryFee,
             qty: 1
           });
         }
@@ -153,7 +188,10 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadProducts() {
     if (statusMsg) statusMsg.textContent = "Loading items...";
     try {
-      const snapshot = await db.collection("Products").get();
+      let snapshot = await db.collection("products").get();
+      if (snapshot.empty) {
+        snapshot = await db.collection("Products").get();
+      }
       allProducts = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       renderProducts();
       updateCartBadge();

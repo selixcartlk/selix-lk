@@ -62,11 +62,47 @@
       border-left: 4px solid var(--selix-blue);
       padding-left: 12px;
       margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .adm-heading h1 {
       margin: 0;
       font-size: 1.45rem;
+    }
+
+    .passcode-box {
+      max-width: 400px;
+      margin: 28px auto;
+      background: var(--selix-white);
+      border: 1px solid var(--selix-border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .passcode-box h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .passcode-box p {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      color: var(--selix-muted);
+    }
+
+    .passcode-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      margin-bottom: 10px;
     }
 
     .adm-grid {
@@ -156,6 +192,17 @@
       font-weight: 600;
       cursor: pointer;
       display: none;
+    }
+
+    .btn-lock {
+      padding: 7px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--selix-black);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
     }
 
     .prod-list-item {
@@ -341,11 +388,20 @@
   <main class="adm-wrap">
     <div class="adm-heading">
       <h1>Product &amp; Order Management</h1>
+      <button type="button" id="lockAdminBtn" class="btn-lock" style="display:none;">Lock Panel</button>
     </div>
 
-    <div id="adminAccessNotice" style="display:none; background:#fff; border:1px solid #fecaca; color:#dc2626; padding:14px; border-radius:10px; margin-bottom:16px; font-weight:600;"></div>
+    <div id="adminAccessNotice" class="passcode-box">
+      <h2>Admin Passcode Required</h2>
+      <p>Enter your admin passcode to unlock products and orders management.</p>
+      <form id="passcodeForm">
+        <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Enter passcode" required />
+        <div id="passcodeErrorMsg" style="font-size:0.84rem; color:#dc2626; font-weight:700; margin-bottom:10px;"></div>
+        <button type="submit" class="btn-save" style="width:100%;">Unlock Admin Panel</button>
+      </form>
+    </div>
 
-    <div id="adminPanelContent">
+    <div id="adminPanelContent" style="display:none;">
       <div class="adm-grid">
         <!-- Add / Edit Product Card -->
         <section class="adm-card">
@@ -454,7 +510,17 @@
 
   <script>
     (function () {
+      const ADMIN_PASSCODE = "SELIX2026";
+      const PASSCODE_SESSION_KEY = "selix_admin_unlocked";
+
       const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
+
+      const passcodeNoticeEl = document.getElementById("adminAccessNotice");
+      const passcodeFormEl = document.getElementById("passcodeForm");
+      const passcodeInputEl = document.getElementById("adminPasscodeInput");
+      const passcodeErrorEl = document.getElementById("passcodeErrorMsg");
+      const adminPanelEl = document.getElementById("adminPanelContent");
+      const lockAdminBtn = document.getElementById("lockAdminBtn");
 
       const form = document.getElementById("productForm");
       const headingEl = document.getElementById("productFormHeading");
@@ -482,6 +548,7 @@
 
       let cachedProducts = [];
       let cachedOrders = [];
+      let isUnlocked = false;
 
       function esc(str) {
         return String(str || "")
@@ -510,6 +577,53 @@
         if (s === "delivered") return "status-delivered";
         if (s === "cancelled") return "status-cancelled";
         return "status-pending";
+      }
+
+      function setUnlockedState(unlocked) {
+        isUnlocked = Boolean(unlocked);
+        try {
+          if (isUnlocked) {
+            sessionStorage.setItem(PASSCODE_SESSION_KEY, "1");
+          } else {
+            sessionStorage.removeItem(PASSCODE_SESSION_KEY);
+          }
+        } catch {}
+
+        if (adminPanelEl) {
+          adminPanelEl.style.display = isUnlocked ? "block" : "none";
+        }
+        if (passcodeNoticeEl) {
+          passcodeNoticeEl.style.display = isUnlocked ? "none" : "block";
+        }
+        if (lockAdminBtn) {
+          lockAdminBtn.style.display = isUnlocked ? "inline-block" : "none";
+        }
+
+        if (isUnlocked) {
+          loadProducts();
+          loadOrders();
+        }
+      }
+
+      if (passcodeFormEl) {
+        passcodeFormEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const entered = (passcodeInputEl ? passcodeInputEl.value : "").trim();
+          if (entered === ADMIN_PASSCODE) {
+            if (passcodeErrorEl) passcodeErrorEl.textContent = "";
+            if (passcodeInputEl) passcodeInputEl.value = "";
+            setUnlockedState(true);
+          } else {
+            if (passcodeErrorEl) passcodeErrorEl.textContent = "Incorrect passcode. Try again.";
+            if (passcodeInputEl) passcodeInputEl.focus();
+          }
+        });
+      }
+
+      if (lockAdminBtn) {
+        lockAdminBtn.addEventListener("click", () => {
+          setUnlockedState(false);
+        });
       }
 
       freeDelivEl.addEventListener("change", () => {
@@ -552,7 +666,7 @@
       }
 
       async function loadProducts() {
-        if (!dbRef || !listEl) return;
+        if (!isUnlocked || !dbRef || !listEl) return;
         try {
           const snap = await dbRef.collection("Products").get();
           cachedProducts = snap.docs
@@ -675,6 +789,7 @@
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!isUnlocked) return;
         if (!dbRef) {
           msgEl.style.color = "#dc2626";
           msgEl.textContent = "Database connection missing.";
@@ -832,6 +947,7 @@
 
         ordersListEl.querySelectorAll(".update-order-status-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
+            if (!isUnlocked) return;
             const docId = btn.getAttribute("data-order-doc");
             const sel = ordersListEl.querySelector(`.order-status-select[data-order-doc="${docId}"]`);
             if (!docId || !sel || !dbRef) return;
@@ -866,7 +982,7 @@
       }
 
       async function loadOrders() {
-        if (!dbRef || !ordersListEl) return;
+        if (!isUnlocked || !dbRef || !ordersListEl) return;
         try {
           const snap = await dbRef.collection("Orders").get();
           cachedOrders = snap.docs
@@ -887,8 +1003,11 @@
         refreshOrdersBtn.addEventListener("click", loadOrders);
       }
 
-      loadProducts();
-      loadOrders();
+      let alreadyUnlockedInSession = false;
+      try {
+        alreadyUnlockedInSession = sessionStorage.getItem(PASSCODE_SESSION_KEY) === "1";
+      } catch {}
+      setUnlockedState(alreadyUnlockedInSession);
     })();
   </script>
 </body>

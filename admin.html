@@ -75,7 +75,7 @@
     }
 
     .adm-topbar-inner {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -97,7 +97,7 @@
     }
 
     .adm-wrap {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 24px auto;
       padding: 0 16px 52px;
     }
@@ -120,7 +120,7 @@
 
     .adm-grid {
       display: grid;
-      grid-template-columns: minmax(300px, 410px) 1fr;
+      grid-template-columns: minmax(300px, 390px) 1fr;
       gap: 20px;
       align-items: start;
       margin-bottom: 24px;
@@ -132,6 +132,7 @@
       border-radius: 12px;
       padding: 18px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 22px;
     }
 
     .adm-card h2 {
@@ -218,32 +219,41 @@
       cursor: pointer;
     }
 
-    .prod-list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
       border: 1px solid var(--selix-border);
       border-radius: 10px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-      flex-wrap: wrap;
     }
 
-    .prod-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #ffffff;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--selix-border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background: #f1f5f9;
+      font-weight: 800;
+      color: var(--selix-black);
+      white-space: nowrap;
     }
 
     .prod-thumb {
-      width: 56px;
-      height: 56px;
-      border-radius: 8px;
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
       object-fit: cover;
       border: 1px solid var(--selix-border);
-      background: #fff;
     }
 
     .prod-code {
@@ -251,10 +261,9 @@
       background: #dbeafe;
       color: #1d4ed8;
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 2px 7px;
       border-radius: 6px;
-      margin-right: 6px;
     }
 
     .offer-badge {
@@ -262,47 +271,42 @@
       background: #dcfce7;
       color: #15803d;
       font-weight: 800;
-      font-size: 0.72rem;
-      padding: 2px 7px;
+      font-size: 0.7rem;
+      padding: 2px 6px;
       border-radius: 999px;
-      margin-left: 6px;
+      margin-left: 4px;
     }
 
     .color-pill-mini {
       display: inline-block;
       background: #e2e8f0;
       color: #0f172a;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
-      margin-left: 4px;
-    }
-
-    .prod-actions {
-      display: flex;
-      gap: 8px;
+      margin: 2px 2px 0 0;
     }
 
     .btn-edit {
-      padding: 6px 11px;
+      padding: 5px 10px;
       border: 1px solid #93c5fd;
       background: #eff6ff;
       color: #1d4ed8;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
     .btn-del {
-      padding: 6px 11px;
+      padding: 5px 10px;
       border: 1px solid #fecaca;
       background: #fef2f2;
       color: #dc2626;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
@@ -315,78 +319,36 @@
       margin-bottom: 14px;
     }
 
-    .order-card {
-      border: 1px solid var(--selix-border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #f8fafc;
-    }
-
-    .order-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
     .status-pill {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
     }
 
-    .status-pending {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .status-confirmed {
-      background: #dbeafe;
-      color: #1e40af;
-    }
-
-    .status-delivered {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .status-cancelled {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .order-status-controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--selix-border);
-    }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-confirmed { background: #dbeafe; color: #1e40af; }
+    .status-delivered { background: #dcfce7; color: #166534; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
 
     .status-select {
-      padding: 7px 10px;
-      border-radius: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
 
     .btn-update-status {
-      padding: 7px 14px;
+      padding: 6px 11px;
       border: none;
-      border-radius: 8px;
+      border-radius: 7px;
       background: var(--selix-blue);
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
@@ -394,7 +356,7 @@
       background: var(--selix-blue-dark);
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .adm-grid {
         grid-template-columns: 1fr;
       }
@@ -427,14 +389,14 @@
 
   <main class="adm-wrap">
     <div class="adm-heading">
-      <h1>Product &amp; Order Management</h1>
+      <h1>Products, Customers &amp; Orders Management</h1>
       <button type="button" id="lockAdminBtn" class="btn-lock">Lock Panel</button>
     </div>
 
     <div id="adminPanelContent" style="display:none;">
       <div class="adm-grid">
         <!-- Add / Edit Product Card -->
-        <section class="adm-card">
+        <section class="adm-card" style="margin-bottom:0;">
           <h2 id="productFormHeading">Add New Product</h2>
           <form id="productForm">
             <input type="hidden" id="editingDocId" value="" />
@@ -504,19 +466,62 @@
           </form>
         </section>
 
-        <!-- View / Edit / Delete Existing Products Card -->
-        <section class="adm-card">
-          <h2>Existing Products</h2>
-          <div id="existingProductsList">
-            <p style="color:var(--selix-muted); font-size:0.9rem;">Loading products...</p>
+        <!-- Products Table Card -->
+        <section class="adm-card" style="margin-bottom:0;">
+          <h2>Products Table</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Image</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Colors</th>
+                  <th>Delivery</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="existingProductsList">
+                <tr><td colspan="8" style="color:var(--selix-muted);">Loading products...</td></tr>
+              </tbody>
+            </table>
           </div>
         </section>
       </div>
 
-      <!-- Customer Orders & Status Management -->
+      <!-- Customers Table -->
       <section class="adm-card">
         <div class="orders-toolbar">
-          <h2 style="margin:0;">Customer Orders &amp; Status</h2>
+          <h2 style="margin:0;">Customers Table (Protected Archive)</h2>
+          <button type="button" id="exportCustomersCsvBtn" class="btn-edit">Export Customers CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Customer Name</th>
+                <th>Selix ID</th>
+                <th>Phone</th>
+                <th>WhatsApp</th>
+                <th>Address</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+              </tr>
+            </thead>
+            <tbody id="adminCustomersTableBody">
+              <tr><td colspan="8" style="color:var(--selix-muted);">Loading customers...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Orders Table -->
+      <section class="adm-card" style="margin-bottom:0;">
+        <div class="orders-toolbar">
+          <h2 style="margin:0;">Orders Table (Protected Archive)</h2>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <select id="orderStatusFilter" class="status-select">
               <option value="ALL">All Statuses</option>
@@ -526,13 +531,29 @@
               <option value="Cancelled">Cancelled</option>
             </select>
             <button type="button" id="refreshOrdersBtn" class="btn-edit">Refresh</button>
-            <button type="button" id="exportOrdersCsvBtn" class="btn-edit">Export CSV</button>
+            <button type="button" id="exportOrdersCsvBtn" class="btn-edit">Export Orders CSV</button>
           </div>
         </div>
 
         <div id="orderActionMsg" style="font-size:0.85rem; font-weight:700; margin-bottom:10px;"></div>
-        <div id="adminOrdersList">
-          <p style="color:var(--selix-muted); font-size:0.9rem;">Loading orders...</p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Contact &amp; Address</th>
+                <th>Items &amp; Colors</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersList">
+              <tr><td colspan="7" style="color:var(--selix-muted);">Loading orders...</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
@@ -548,6 +569,11 @@
     (function () {
       const ADMIN_PASSCODE = "SELIX2026";
       const PASSCODE_SESSION_KEY = "selix_admin_unlocked";
+
+      // Protected archive collections (delete blocked in Firestore rules)
+      const ARCHIVE_PRODUCTS_COL = "ProductsArchive";
+      const ARCHIVE_CUSTOMERS_COL = "CustomersArchive";
+      const ARCHIVE_ORDERS_COL = "OrdersArchive";
 
       const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
 
@@ -578,6 +604,9 @@
       const cancelEditBtn = document.getElementById("cancelEditProdBtn");
       const listEl = document.getElementById("existingProductsList");
 
+      const customersTableBodyEl = document.getElementById("adminCustomersTableBody");
+      const exportCustomersCsvBtn = document.getElementById("exportCustomersCsvBtn");
+
       const ordersListEl = document.getElementById("adminOrdersList");
       const orderFilterEl = document.getElementById("orderStatusFilter");
       const refreshOrdersBtn = document.getElementById("refreshOrdersBtn");
@@ -586,6 +615,7 @@
 
       let cachedProducts = [];
       let cachedOrders = [];
+      let derivedCustomers = [];
       let isUnlocked = false;
 
       function esc(str) {
@@ -637,16 +667,12 @@
           }
         } catch {}
 
-        if (lockScreenEl) {
-          lockScreenEl.style.display = isUnlocked ? "none" : "flex";
-        }
-        if (adminPanelEl) {
-          adminPanelEl.style.display = isUnlocked ? "block" : "none";
-        }
+        if (lockScreenEl) lockScreenEl.style.display = isUnlocked ? "none" : "flex";
+        if (adminPanelEl) adminPanelEl.style.display = isUnlocked ? "block" : "none";
 
         if (isUnlocked) {
           loadProducts();
-          loadOrders();
+          loadOrdersAndCustomers();
         } else if (passcodeInputEl) {
           setTimeout(() => passcodeInputEl.focus(), 50);
         }
@@ -668,9 +694,7 @@
       }
 
       if (lockAdminBtn) {
-        lockAdminBtn.addEventListener("click", () => {
-          setUnlockedState(false);
-        });
+        lockAdminBtn.addEventListener("click", () => setUnlockedState(false));
       }
 
       freeDelivEl.addEventListener("change", () => {
@@ -713,6 +737,15 @@
         });
       }
 
+      async function saveProductToArchive(itemId, payload) {
+        if (!dbRef || !itemId) return;
+        await dbRef.collection(ARCHIVE_PRODUCTS_COL).doc(itemId).set({
+          itemId,
+          ...payload,
+          archivedAt: new Date().toISOString()
+        }, { merge: true });
+      }
+
       async function loadProducts() {
         if (!isUnlocked || !dbRef || !listEl) return;
         try {
@@ -722,7 +755,7 @@
             .sort((a, b) => String(a.itemId || "").localeCompare(String(b.itemId || "")));
 
           if (!cachedProducts.length) {
-            listEl.innerHTML = `<p style="color:var(--selix-muted); font-size:0.9rem;">No products in database.</p>`;
+            listEl.innerHTML = `<tr><td colspan="8" style="color:var(--selix-muted);">No products in database.</td></tr>`;
             return;
           }
 
@@ -739,40 +772,32 @@
               const colorsArr = parseColorsInput(p.colors);
 
               const priceDisplay = hasOffer
-                ? `<span style="text-decoration:line-through; color:#94a3b8; margin-right:4px;">${formatRs(regPrice)}</span><strong>${formatRs(effPrice)}</strong>`
+                ? `<span style="text-decoration:line-through; color:#94a3b8; display:block; font-size:0.76rem;">${formatRs(regPrice)}</span><strong>${formatRs(effPrice)}</strong>${tagText ? `<span class="offer-badge">${tagText}</span>` : ""}`
                 : `<strong>${formatRs(effPrice)}</strong>`;
 
-              const offerBadgeHtml = hasOffer
-                ? `<span class="offer-badge">${tagText || "OFFER"}</span>`
-                : "";
-
               const colorsHtml = colorsArr.length
-                ? `<div style="margin-top:4px;">${colorsArr.map((c) => `<span class="color-pill-mini">${esc(c)}</span>`).join("")}</div>`
-                : "";
+                ? colorsArr.map((c) => `<span class="color-pill-mini">${esc(c)}</span>`).join("")
+                : `<span style="color:#94a3b8;">-</span>`;
 
               const feeVal = Number(p.deliveryFee ?? p.DeliveryFee ?? 0) || 0;
               const isFree = Boolean(p.freeDelivery ?? p.FreeDelivery ?? false) || feeVal <= 0;
-              const delivText = isFree ? "Free Delivery" : `Delivery: ${formatRs(feeVal)}`;
-              const salesVal = Number(p.salesCount) || 0;
+              const delivText = isFree ? "Free" : formatRs(feeVal);
               const imgSrc = esc(p.image || "assets/logo.png");
 
               return `
-                <div class="prod-list-item" data-doc-id="${esc(p.docId)}">
-                  <div class="prod-left">
-                    <img src="${imgSrc}" alt="${name}" class="prod-thumb" />
-                    <div>
-                      <div><span class="prod-code">${code}</span><strong>${name}</strong>${offerBadgeHtml}</div>
-                      <div style="font-size:0.82rem; color:var(--selix-muted); margin-top:2px;">
-                        ${cat} &bull; ${priceDisplay} &bull; ${delivText} &bull; Sales: ${salesVal}
-                      </div>
-                      ${colorsHtml}
-                    </div>
-                  </div>
-                  <div class="prod-actions">
+                <tr data-doc-id="${esc(p.docId)}">
+                  <td><span class="prod-code">${code}</span></td>
+                  <td><img src="${imgSrc}" alt="${name}" class="prod-thumb" /></td>
+                  <td><strong>${name}</strong></td>
+                  <td>${cat}</td>
+                  <td>${priceDisplay}</td>
+                  <td>${colorsHtml}</td>
+                  <td>${delivText}</td>
+                  <td style="white-space:nowrap;">
                     <button type="button" class="btn-edit edit-prod-btn" data-doc-id="${esc(p.docId)}">Edit</button>
                     <button type="button" class="btn-del del-prod-btn" data-doc-id="${esc(p.docId)}">Delete</button>
-                  </div>
-                </div>
+                  </td>
+                </tr>
               `;
             })
             .join("");
@@ -790,9 +815,7 @@
               priceEl.value = Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0);
               offerPriceEl.value = Number(prod.offerPrice) > 0 ? Number(prod.offerPrice) : "";
               offerTagEl.value = prod.offerTag || "";
-              if (colorsEl) {
-                colorsEl.value = parseColorsInput(prod.colors).join(", ");
-              }
+              if (colorsEl) colorsEl.value = parseColorsInput(prod.colors).join(", ");
 
               const feeVal = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
               const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || feeVal <= 0;
@@ -817,22 +840,28 @@
               const docId = btn.getAttribute("data-doc-id");
               const prod = cachedProducts.find((item) => item.docId === docId);
               const label = prod ? `${prod.itemId || ""} - ${prod.name || "Item"}` : "this item";
-              if (!confirm(`Delete ${label}?`)) return;
+              if (!confirm(`Remove ${label} from active storefront? (Archive record stays protected)`)) return;
 
               btn.disabled = true;
-              btn.textContent = "Deleting...";
+              btn.textContent = "Removing...";
               try {
-                await dbRef.collection("Products").doc(docId).delete();
-                if (editingDocIdEl.value === docId) {
-                  resetProductForm();
+                if (prod && prod.itemId) {
+                  await saveProductToArchive(prod.itemId, {
+                    name: prod.name || prod.title || "",
+                    category: prod.category || "",
+                    price: Number(prod.price) || 0,
+                    status: "RemovedFromStore"
+                  });
                 }
+                await dbRef.collection("Products").doc(docId).delete();
+                if (editingDocIdEl.value === docId) resetProductForm();
                 msgEl.style.color = "#15803d";
-                msgEl.textContent = "Item deleted.";
+                msgEl.textContent = "Removed from active list (archive kept).";
                 await loadProducts();
               } catch (err) {
                 console.error("Delete failed:", err);
                 msgEl.style.color = "#dc2626";
-                msgEl.textContent = "Failed to delete item.";
+                msgEl.textContent = "Failed to remove item.";
                 btn.disabled = false;
                 btn.textContent = "Delete";
               }
@@ -840,18 +869,13 @@
           });
         } catch (err) {
           console.error("Load products failed:", err);
-          listEl.innerHTML = `<p style="color:#dc2626; font-size:0.9rem;">Could not load products.</p>`;
+          listEl.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Could not load products.</td></tr>`;
         }
       }
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!isUnlocked) return;
-        if (!dbRef) {
-          msgEl.style.color = "#dc2626";
-          msgEl.textContent = "Database connection missing.";
-          return;
-        }
+        if (!isUnlocked || !dbRef) return;
 
         const name = titleEl.value.trim();
         const category = catEl.value.trim();
@@ -905,6 +929,7 @@
               ...payload,
               updatedAt: new Date().toISOString()
             });
+            await saveProductToArchive(itemId, payload);
             msgEl.style.color = "#15803d";
             msgEl.textContent = `Updated ${itemId} (${name}).`;
             resetProductForm();
@@ -915,6 +940,7 @@
               ...payload,
               createdAt: new Date().toISOString()
             });
+            await saveProductToArchive(itemId, payload);
             msgEl.style.color = "#15803d";
             msgEl.textContent = `Added ${itemId} (${name}).`;
             resetProductForm();
@@ -927,13 +953,105 @@
           msgEl.textContent = "Failed to save product. Check Firestore rules/console.";
         } finally {
           saveBtn.disabled = false;
-          if (!editingDocIdEl.value) {
-            saveBtn.textContent = "Save Product";
-          } else {
-            saveBtn.textContent = "Update Item";
-          }
+          saveBtn.textContent = editingDocIdEl.value ? "Update Item" : "Save Product";
         }
       });
+
+      function buildAndRenderCustomersTable(orders) {
+        if (!customersTableBodyEl) return;
+        const map = new Map();
+
+        orders.forEach((ord) => {
+          const phoneKey = String(ord.phone1 || ord.phone || ord.whatsappNo || "").trim();
+          const idKey = String(ord.selixId || "").trim();
+          const nameKey = String(ord.customerName || "Customer").trim();
+          const key = (idKey || phoneKey || nameKey).toLowerCase();
+          if (!key) return;
+
+          const totalVal = Number(ord.total ?? ord.totalAmount ?? 0) || 0;
+          if (!map.has(key)) {
+            map.set(key, {
+              customerName: nameKey || "Customer",
+              selixId: idKey || "-",
+              phone: phoneKey || "-",
+              whatsapp: String(ord.whatsappNo || "-"),
+              address: String(ord.address || "-"),
+              ordersCount: 1,
+              totalSpent: totalVal
+            });
+          } else {
+            const cur = map.get(key);
+            cur.ordersCount += 1;
+            cur.totalSpent += totalVal;
+            if (ord.customerName) cur.customerName = ord.customerName;
+            if (ord.address) cur.address = ord.address;
+            if (ord.whatsappNo) cur.whatsapp = ord.whatsappNo;
+          }
+        });
+
+        derivedCustomers = Array.from(map.values()).sort((a, b) => b.totalSpent - a.totalSpent);
+
+        if (!derivedCustomers.length) {
+          customersTableBodyEl.innerHTML = `<tr><td colspan="8" style="color:var(--selix-muted);">No customer records yet.</td></tr>`;
+          return;
+        }
+
+        customersTableBodyEl.innerHTML = derivedCustomers
+          .map(
+            (c, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td><strong>${esc(c.customerName)}</strong></td>
+                <td>${esc(c.selixId)}</td>
+                <td>${esc(c.phone)}</td>
+                <td>${esc(c.whatsapp)}</td>
+                <td>${esc(c.address)}</td>
+                <td>${c.ordersCount}</td>
+                <td><strong>${formatRs(c.totalSpent)}</strong></td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
+      function downloadCsvFile(filename, headers, rows) {
+        const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+        const csvContent = "\uFEFF" + [headers.map(escapeCsv).join(","), ...rows.map((r) => r.map(escapeCsv).join(","))].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function exportCustomersToCsv() {
+        if (!derivedCustomers.length) {
+          orderActionMsgEl.style.color = "#dc2626";
+          orderActionMsgEl.textContent = "No customers available to export.";
+          return;
+        }
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        downloadCsvFile(
+          `SELIX-LK-Customers-${dateStamp}.csv`,
+          ["#", "Customer Name", "Selix ID", "Phone", "WhatsApp", "Address", "Orders Count", "Total Spent (LKR)"],
+          derivedCustomers.map((c, i) => [
+            i + 1,
+            c.customerName,
+            c.selixId,
+            c.phone,
+            c.whatsapp,
+            c.address,
+            c.ordersCount,
+            c.totalSpent
+          ])
+        );
+        orderActionMsgEl.style.color = "#15803d";
+        orderActionMsgEl.textContent = "Customers CSV downloaded.";
+      }
 
       function exportOrdersToCsv() {
         if (!cachedOrders.length) {
@@ -941,69 +1059,33 @@
           orderActionMsgEl.textContent = "No orders available to export.";
           return;
         }
-
-        const headers = [
-          "Order ID",
-          "Doc ID",
-          "Status",
-          "Customer Name",
-          "Selix ID",
-          "Phone",
-          "WhatsApp",
-          "Address",
-          "Payment Method",
-          "Total (LKR)",
-          "Items",
-          "Created At"
-        ];
-
-        const escapeCsv = (val) => {
-          const str = String(val ?? "").replace(/"/g, '""');
-          return `"${str}"`;
-        };
-
-        const rows = cachedOrders.map((ord) => {
-          const itemsList = Array.isArray(ord.items) ? ord.items : [];
-          const itemsSummary = itemsList
-            .map((it) => `${it.name || it.title || "Item"} x${Number(it.qty) || 1}`)
-            .join(" | ");
-
-          return [
-            ord.orderId || "",
-            ord.docId || "",
-            ord.status || "Pending",
-            ord.customerName || "",
-            ord.selixId || "",
-            ord.phone1 || ord.phone || "",
-            ord.whatsappNo || "",
-            ord.address || "",
-            ord.paymentMethod || "Cash On Delivery",
-            Number(ord.total ?? ord.totalAmount ?? 0) || 0,
-            itemsSummary,
-            ord.createdAt || ""
-          ]
-            .map(escapeCsv)
-            .join(",");
-        });
-
-        const csvContent = "\uFEFF" + [headers.map(escapeCsv).join(","), ...rows].join("\n");
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-
-        const a = document.createElement("a");
         const dateStamp = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `SELIX-LK-Orders-Backup-${dateStamp}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
+        downloadCsvFile(
+          `SELIX-LK-Orders-${dateStamp}.csv`,
+          ["Order ID", "Status", "Customer Name", "Selix ID", "Phone", "WhatsApp", "Address", "Payment Method", "Total (LKR)", "Items", "Created At"],
+          cachedOrders.map((ord) => {
+            const itemsList = Array.isArray(ord.items) ? ord.items : [];
+            const itemsSummary = itemsList.map((it) => `${it.name || it.title || "Item"} x${Number(it.qty) || 1}`).join(" | ");
+            return [
+              ord.orderId || "",
+              ord.status || "Pending",
+              ord.customerName || "",
+              ord.selixId || "",
+              ord.phone1 || ord.phone || "",
+              ord.whatsappNo || "",
+              ord.address || "",
+              ord.paymentMethod || "Cash On Delivery",
+              Number(ord.total ?? ord.totalAmount ?? 0) || 0,
+              itemsSummary,
+              ord.createdAt || ""
+            ];
+          })
+        );
         orderActionMsgEl.style.color = "#15803d";
-        orderActionMsgEl.textContent = "Orders CSV backup downloaded.";
+        orderActionMsgEl.textContent = "Orders CSV downloaded.";
       }
 
-      function renderOrders() {
+      function renderOrdersTable() {
         if (!ordersListEl) return;
         const filterVal = orderFilterEl ? orderFilterEl.value : "ALL";
         const visibleOrders = cachedOrders.filter((ord) => {
@@ -1012,7 +1094,7 @@
         });
 
         if (!visibleOrders.length) {
-          ordersListEl.innerHTML = `<p style="color:var(--selix-muted); font-size:0.9rem;">No orders found for this filter.</p>`;
+          ordersListEl.innerHTML = `<tr><td colspan="7" style="color:var(--selix-muted);">No orders found for this filter.</td></tr>`;
           return;
         }
 
@@ -1025,12 +1107,10 @@
             const badgeCls = getStatusBadgeClass(curStatus);
             const custName = esc(ord.customerName || "Customer");
             const custSelix = esc(ord.selixId || "");
-            const phone1 = esc(ord.phone1 || ord.phone || "");
-            const whatsapp = esc(ord.whatsappNo || "");
-            const address = esc(ord.address || "");
-            const payment = esc(ord.paymentMethod || "Cash On Delivery");
+            const phone1 = esc(ord.phone1 || ord.phone || "-");
+            const whatsapp = esc(ord.whatsappNo || "-");
+            const address = esc(ord.address || "-");
             const totalVal = Number(ord.total ?? ord.totalAmount ?? 0) || 0;
-            const dateStr = ord.createdAt ? new Date(ord.createdAt).toLocaleString("en-LK") : "";
 
             const itemsList = Array.isArray(ord.items) ? ord.items : [];
             const itemsSummary = itemsList
@@ -1042,43 +1122,37 @@
               .join("");
 
             return `
-              <div class="order-card" data-order-doc="${esc(ord.docId)}">
-                <div class="order-top">
-                  <div>
-                    <span class="prod-code">${code}</span>
-                    <strong>${custName}</strong>
-                    ${custSelix ? `<span style="font-size:0.78rem; color:var(--selix-muted); margin-left:6px;">(${custSelix})</span>` : ""}
-                    <span class="status-pill ${badgeCls}" style="margin-left:8px;">${esc(curStatus)}</span>
-                  </div>
-                  <div style="font-weight:800; color:var(--selix-blue);">${formatRs(totalVal)}</div>
-                </div>
-
-                <div style="font-size:0.83rem; color:var(--selix-muted); line-height:1.5;">
-                  <div><strong>Phone:</strong> ${phone1 || "-"} ${whatsapp ? `&bull; <strong>WhatsApp:</strong> ${whatsapp}` : ""}</div>
-                  <div><strong>Address:</strong> ${address || "-"}</div>
-                  <div><strong>Payment:</strong> ${payment} ${dateStr ? `&bull; <strong>Date:</strong> ${esc(dateStr)}` : ""}</div>
-                  <div><strong>Items:</strong> ${itemsSummary || "-"}</div>
-                </div>
-
-                <div class="order-status-controls">
-                  <label style="font-size:0.84rem; font-weight:700;">Change Status:</label>
+              <tr data-order-doc="${esc(ord.docId)}">
+                <td><span class="prod-code">${code}</span></td>
+                <td>
+                  <strong>${custName}</strong>
+                  ${custSelix ? `<div style="font-size:0.76rem; color:var(--selix-muted);">${custSelix}</div>` : ""}
+                </td>
+                <td style="font-size:0.8rem;">
+                  <div><strong>Tel:</strong> ${phone1}</div>
+                  <div><strong>WA:</strong> ${whatsapp}</div>
+                  <div style="color:var(--selix-muted);">${address}</div>
+                </td>
+                <td style="font-size:0.81rem;">${itemsSummary || "-"}</td>
+                <td><strong>${formatRs(totalVal)}</strong></td>
+                <td><span class="status-pill ${badgeCls}">${esc(curStatus)}</span></td>
+                <td style="white-space:nowrap;">
                   <select class="status-select order-status-select" data-order-doc="${esc(ord.docId)}">
                     ${optionsHtml}
                   </select>
-                  <button type="button" class="btn-update-status update-order-status-btn" data-order-doc="${esc(ord.docId)}">Update Status</button>
-                  <button type="button" class="btn-del delete-order-btn" data-order-doc="${esc(ord.docId)}">Delete Order</button>
-                </div>
-              </div>
+                  <button type="button" class="btn-update-status update-order-status-btn" data-order-doc="${esc(ord.docId)}">Update</button>
+                </td>
+              </tr>
             `;
           })
           .join("");
 
         ordersListEl.querySelectorAll(".update-order-status-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
-            if (!isUnlocked) return;
+            if (!isUnlocked || !dbRef) return;
             const docId = btn.getAttribute("data-order-doc");
             const sel = ordersListEl.querySelector(`.order-status-select[data-order-doc="${docId}"]`);
-            if (!docId || !sel || !dbRef) return;
+            if (!docId || !sel) return;
 
             const nextStatus = sel.value;
             btn.disabled = true;
@@ -1091,76 +1165,69 @@
                 statusUpdatedAt: new Date().toISOString()
               });
 
-              cachedOrders = cachedOrders.map((o) =>
-                o.docId === docId ? { ...o, status: nextStatus } : o
-              );
+              const ordObj = cachedOrders.find((o) => o.docId === docId);
+              if (ordObj) {
+                const archId = String(ordObj.orderId || docId);
+                await dbRef.collection(ARCHIVE_ORDERS_COL).doc(archId).set({
+                  ...ordObj,
+                  status: nextStatus,
+                  statusUpdatedAt: new Date().toISOString()
+                }, { merge: true });
+              }
 
+              cachedOrders = cachedOrders.map((o) => (o.docId === docId ? { ...o, status: nextStatus } : o));
               orderActionMsgEl.style.color = "#15803d";
               orderActionMsgEl.textContent = `Order status updated to "${nextStatus}".`;
-              renderOrders();
+              renderOrdersTable();
             } catch (err) {
               console.error("Order status update failed:", err);
               orderActionMsgEl.style.color = "#dc2626";
-              orderActionMsgEl.textContent = "Failed to update order status. Check Firestore permissions.";
+              orderActionMsgEl.textContent = "Failed to update order status.";
               btn.disabled = false;
-              btn.textContent = "Update Status";
-            }
-          });
-        });
-
-        ordersListEl.querySelectorAll(".delete-order-btn").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            if (!isUnlocked || !dbRef) return;
-            const docId = btn.getAttribute("data-order-doc");
-            const ord = cachedOrders.find((o) => o.docId === docId);
-            const label = ord ? (ord.orderId || ord.customerName || docId) : docId;
-            if (!confirm(`Delete order ${label}? This cannot be undone.`)) return;
-
-            btn.disabled = true;
-            btn.textContent = "Deleting...";
-            orderActionMsgEl.textContent = "";
-
-            try {
-              await dbRef.collection("Orders").doc(docId).delete();
-              cachedOrders = cachedOrders.filter((o) => o.docId !== docId);
-              orderActionMsgEl.style.color = "#15803d";
-              orderActionMsgEl.textContent = `Deleted order ${label}.`;
-              renderOrders();
-            } catch (err) {
-              console.error("Delete order failed:", err);
-              orderActionMsgEl.style.color = "#dc2626";
-              orderActionMsgEl.textContent = "Failed to delete order. Check Firestore permissions.";
-              btn.disabled = false;
-              btn.textContent = "Delete Order";
+              btn.textContent = "Update";
             }
           });
         });
       }
 
-      async function loadOrders() {
-        if (!isUnlocked || !dbRef || !ordersListEl) return;
+      async function loadOrdersAndCustomers() {
+        if (!isUnlocked || !dbRef) return;
         try {
-          const snap = await dbRef.collection("Orders").get();
-          cachedOrders = snap.docs
-            .map((d) => ({ docId: d.id, ...d.data() }))
-            .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+          const [activeSnap, archiveSnap] = await Promise.all([
+            dbRef.collection("Orders").get(),
+            dbRef.collection(ARCHIVE_ORDERS_COL).get().catch(() => ({ docs: [] }))
+          ]);
 
-          renderOrders();
+          const mergedMap = new Map();
+          (archiveSnap.docs || []).forEach((d) => {
+            const data = d.data() || {};
+            const key = String(data.orderId || d.id);
+            mergedMap.set(key, { docId: d.id, ...data });
+          });
+          (activeSnap.docs || []).forEach((d) => {
+            const data = d.data() || {};
+            const key = String(data.orderId || d.id);
+            mergedMap.set(key, { docId: d.id, ...data });
+          });
+
+          cachedOrders = Array.from(mergedMap.values()).sort((a, b) =>
+            String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+          );
+
+          renderOrdersTable();
+          buildAndRenderCustomersTable(cachedOrders);
         } catch (err) {
           console.error("Load orders failed:", err);
-          ordersListEl.innerHTML = `<p style="color:#dc2626; font-size:0.9rem;">Could not load orders.</p>`;
+          if (ordersListEl) {
+            ordersListEl.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Could not load orders.</td></tr>`;
+          }
         }
       }
 
-      if (orderFilterEl) {
-        orderFilterEl.addEventListener("change", renderOrders);
-      }
-      if (refreshOrdersBtn) {
-        refreshOrdersBtn.addEventListener("click", loadOrders);
-      }
-      if (exportCsvBtn) {
-        exportCsvBtn.addEventListener("click", exportOrdersToCsv);
-      }
+      if (orderFilterEl) orderFilterEl.addEventListener("change", renderOrdersTable);
+      if (refreshOrdersBtn) refreshOrdersBtn.addEventListener("click", loadOrdersAndCustomers);
+      if (exportCsvBtn) exportCsvBtn.addEventListener("click", exportOrdersToCsv);
+      if (exportCustomersCsvBtn) exportCustomersCsvBtn.addEventListener("click", exportCustomersToCsv);
 
       let alreadyUnlockedInSession = false;
       try {

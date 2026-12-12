@@ -23,6 +23,50 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
+    /* Fullscreen Passcode Gate */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .passcode-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--selix-white);
+      border: 1px solid var(--selix-border);
+      border-top: 4px solid var(--selix-blue);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .passcode-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+
+    .passcode-box p {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      color: var(--selix-muted);
+    }
+
+    .passcode-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+
     .adm-topbar {
       background: var(--selix-black);
       color: var(--selix-white);
@@ -72,37 +116,6 @@
     .adm-heading h1 {
       margin: 0;
       font-size: 1.45rem;
-    }
-
-    .passcode-box {
-      max-width: 400px;
-      margin: 28px auto;
-      background: var(--selix-white);
-      border: 1px solid var(--selix-border);
-      border-radius: 12px;
-      padding: 22px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-    }
-
-    .passcode-box h2 {
-      margin: 0 0 8px;
-      font-size: 1.15rem;
-    }
-
-    .passcode-box p {
-      margin: 0 0 14px;
-      font-size: 0.86rem;
-      color: var(--selix-muted);
-    }
-
-    .passcode-input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      box-sizing: border-box;
-      margin-bottom: 10px;
     }
 
     .adm-grid {
@@ -378,6 +391,22 @@
   </style>
 </head>
 <body>
+  <!-- Fullscreen Passcode Gate -->
+  <div id="adminLockScreen" class="lock-overlay">
+    <div class="passcode-box">
+      <h2>SELIX.LK Admin Passcode</h2>
+      <p>Enter your passcode to unlock the admin panel.</p>
+      <form id="passcodeForm">
+        <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Enter passcode" required />
+        <div id="passcodeErrorMsg" style="font-size:0.84rem; color:#dc2626; font-weight:700; margin-bottom:10px;"></div>
+        <button type="submit" class="btn-save" style="width:100%;">Unlock</button>
+      </form>
+      <div style="margin-top:12px; text-align:center;">
+        <a href="index.html" style="font-size:0.84rem; color:#475569; text-decoration:none; font-weight:600;">← Back to Store</a>
+      </div>
+    </div>
+  </div>
+
   <header class="adm-topbar">
     <div class="adm-topbar-inner">
       <a href="index.html" class="adm-brand">SELIX<span>.LK</span> Admin</a>
@@ -388,17 +417,7 @@
   <main class="adm-wrap">
     <div class="adm-heading">
       <h1>Product &amp; Order Management</h1>
-      <button type="button" id="lockAdminBtn" class="btn-lock" style="display:none;">Lock Panel</button>
-    </div>
-
-    <div id="adminAccessNotice" class="passcode-box">
-      <h2>Admin Passcode Required</h2>
-      <p>Enter your admin passcode to unlock products and orders management.</p>
-      <form id="passcodeForm">
-        <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Enter passcode" required />
-        <div id="passcodeErrorMsg" style="font-size:0.84rem; color:#dc2626; font-weight:700; margin-bottom:10px;"></div>
-        <button type="submit" class="btn-save" style="width:100%;">Unlock Admin Panel</button>
-      </form>
+      <button type="button" id="lockAdminBtn" class="btn-lock">Lock Panel</button>
     </div>
 
     <div id="adminPanelContent" style="display:none;">
@@ -515,7 +534,7 @@
 
       const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
 
-      const passcodeNoticeEl = document.getElementById("adminAccessNotice");
+      const lockScreenEl = document.getElementById("adminLockScreen");
       const passcodeFormEl = document.getElementById("passcodeForm");
       const passcodeInputEl = document.getElementById("adminPasscodeInput");
       const passcodeErrorEl = document.getElementById("passcodeErrorMsg");
@@ -589,19 +608,18 @@
           }
         } catch {}
 
+        if (lockScreenEl) {
+          lockScreenEl.style.display = isUnlocked ? "none" : "flex";
+        }
         if (adminPanelEl) {
           adminPanelEl.style.display = isUnlocked ? "block" : "none";
-        }
-        if (passcodeNoticeEl) {
-          passcodeNoticeEl.style.display = isUnlocked ? "none" : "block";
-        }
-        if (lockAdminBtn) {
-          lockAdminBtn.style.display = isUnlocked ? "inline-block" : "none";
         }
 
         if (isUnlocked) {
           loadProducts();
           loadOrders();
+        } else if (passcodeInputEl) {
+          setTimeout(() => passcodeInputEl.focus(), 50);
         }
       }
 

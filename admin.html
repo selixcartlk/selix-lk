@@ -268,6 +268,17 @@
       margin-left: 6px;
     }
 
+    .color-pill-mini {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
     .prod-actions {
       display: flex;
       gap: 8px;
@@ -454,6 +465,11 @@
               <input type="text" id="prodOfferTag" placeholder="e.g. 45% OFF or Special Offer" />
             </div>
 
+            <div class="field-group">
+              <label for="prodColors">Available Colors (Optional — comma separated)</label>
+              <input type="text" id="prodColors" placeholder="e.g. Black, White, Blue (leave empty if none)" />
+            </div>
+
             <label class="check-row">
               <input type="checkbox" id="prodFreeDelivery" />
               <span>Free Delivery (No delivery fee for this product)</span>
@@ -550,6 +566,7 @@
       const priceEl = document.getElementById("prodPrice");
       const offerPriceEl = document.getElementById("prodOfferPrice");
       const offerTagEl = document.getElementById("prodOfferTag");
+      const colorsEl = document.getElementById("prodColors");
       const freeDelivEl = document.getElementById("prodFreeDelivery");
       const delivFeeEl = document.getElementById("prodDeliveryFee");
       const salesEl = document.getElementById("prodSalesCount");
@@ -579,6 +596,16 @@
 
       function formatRs(num) {
         return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
+      }
+
+      function parseColorsInput(val) {
+        if (Array.isArray(val)) {
+          return val.map((c) => String(c).trim()).filter(Boolean);
+        }
+        return String(val || "")
+          .split(",")
+          .map((c) => c.trim())
+          .filter(Boolean);
       }
 
       function resolveEffectivePrice(regularPrice, offerPrice) {
@@ -659,6 +686,7 @@
         editingItemIdEl.value = "";
         offerPriceEl.value = "";
         offerTagEl.value = "";
+        if (colorsEl) colorsEl.value = "";
         delivFeeEl.disabled = false;
         delivFeeEl.value = 0;
         salesEl.value = 0;
@@ -706,6 +734,7 @@
               const hasOffer = rawOffer > 0 && (regPrice <= 0 || rawOffer < regPrice);
               const effPrice = resolveEffectivePrice(regPrice, rawOffer);
               const tagText = esc(p.offerTag || (hasOffer ? "OFFER" : ""));
+              const colorsArr = parseColorsInput(p.colors);
 
               const priceDisplay = hasOffer
                 ? `<span style="text-decoration:line-through; color:#94a3b8; margin-right:4px;">${formatRs(regPrice)}</span><strong>${formatRs(effPrice)}</strong>`
@@ -713,6 +742,10 @@
 
               const offerBadgeHtml = hasOffer
                 ? `<span class="offer-badge">${tagText || "OFFER"}</span>`
+                : "";
+
+              const colorsHtml = colorsArr.length
+                ? `<div style="margin-top:4px;">${colorsArr.map((c) => `<span class="color-pill-mini">${esc(c)}</span>`).join("")}</div>`
                 : "";
 
               const feeVal = Number(p.deliveryFee ?? p.DeliveryFee ?? 0) || 0;
@@ -730,6 +763,7 @@
                       <div style="font-size:0.82rem; color:var(--selix-muted); margin-top:2px;">
                         ${cat} &bull; ${priceDisplay} &bull; ${delivText} &bull; Sales: ${salesVal}
                       </div>
+                      ${colorsHtml}
                     </div>
                   </div>
                   <div class="prod-actions">
@@ -754,6 +788,9 @@
               priceEl.value = Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0);
               offerPriceEl.value = Number(prod.offerPrice) > 0 ? Number(prod.offerPrice) : "";
               offerTagEl.value = prod.offerTag || "";
+              if (colorsEl) {
+                colorsEl.value = parseColorsInput(prod.colors).join(", ");
+              }
 
               const feeVal = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
               const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || feeVal <= 0;
@@ -822,6 +859,7 @@
         const offerPrice = hasOffer ? rawOffer : 0;
         const offerTag = hasOffer ? (offerTagEl.value.trim() || "SPECIAL OFFER") : "";
         const effectivePrice = resolveEffectivePrice(regularPrice, offerPrice);
+        const colors = parseColorsInput(colorsEl ? colorsEl.value : "");
 
         const isFree = Boolean(freeDelivEl.checked);
         const deliveryFee = isFree ? 0 : Math.max(0, Number(delivFeeEl.value) || 0);
@@ -850,6 +888,7 @@
             hasOffer,
             offerTag,
             price: effectivePrice,
+            colors,
             freeDelivery: deliveryFee <= 0,
             deliveryFee,
             salesCount,

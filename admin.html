@@ -31,7 +31,7 @@
     }
 
     .adm-topbar-inner {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -53,9 +53,9 @@
     }
 
     .adm-wrap {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 24px auto;
-      padding: 0 16px 48px;
+      padding: 0 16px 52px;
     }
 
     .adm-heading {
@@ -71,9 +71,10 @@
 
     .adm-grid {
       display: grid;
-      grid-template-columns: minmax(300px, 420px) 1fr;
+      grid-template-columns: minmax(300px, 410px) 1fr;
       gap: 20px;
       align-items: start;
+      margin-bottom: 24px;
     }
 
     .adm-card {
@@ -234,6 +235,94 @@
       cursor: pointer;
     }
 
+    .orders-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .order-card {
+      border: 1px solid var(--selix-border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-confirmed {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .status-delivered {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-cancelled {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .order-status-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--selix-border);
+    }
+
+    .status-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .btn-update-status {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--selix-blue);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-update-status:hover {
+      background: var(--selix-blue-dark);
+    }
+
     @media (max-width: 820px) {
       .adm-grid {
         grid-template-columns: 1fr;
@@ -256,78 +345,102 @@
 
     <div id="adminAccessNotice" style="display:none; background:#fff; border:1px solid #fecaca; color:#dc2626; padding:14px; border-radius:10px; margin-bottom:16px; font-weight:600;"></div>
 
-    <div id="adminPanelContent" class="adm-grid">
-      <!-- Add / Edit Product Card -->
+    <div id="adminPanelContent">
+      <div class="adm-grid">
+        <!-- Add / Edit Product Card -->
+        <section class="adm-card">
+          <h2 id="productFormHeading">Add New Product</h2>
+          <form id="productForm">
+            <input type="hidden" id="editingDocId" value="" />
+            <input type="hidden" id="editingItemId" value="" />
+
+            <div class="field-group">
+              <label for="prodTitle">Product Title *</label>
+              <input type="text" id="prodTitle" required placeholder="e.g. Air Pod Pro (Black)" />
+            </div>
+
+            <div class="field-group">
+              <label for="prodCategory">Category *</label>
+              <input type="text" id="prodCategory" required placeholder="e.g. Audio & Earbuds" />
+            </div>
+
+            <div class="field-group">
+              <label for="prodPrice">Regular Price (LKR) *</label>
+              <input type="number" id="prodPrice" min="0" step="any" required placeholder="e.g. 4500" />
+            </div>
+
+            <div class="field-group">
+              <label for="prodOfferPrice">Offer Price (LKR) (Optional)</label>
+              <input type="number" id="prodOfferPrice" min="0" step="any" placeholder="Leave empty if no offer, e.g. 999" />
+            </div>
+
+            <div class="field-group">
+              <label for="prodOfferTag">Offer Tag / Label (Optional)</label>
+              <input type="text" id="prodOfferTag" placeholder="e.g. 45% OFF or Special Offer" />
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" id="prodFreeDelivery" />
+              <span>Free Delivery (No delivery fee for this product)</span>
+            </label>
+
+            <div class="field-group">
+              <label for="prodDeliveryFee">Delivery Fee (LKR)</label>
+              <input type="number" id="prodDeliveryFee" min="0" step="any" value="0" />
+            </div>
+
+            <div class="field-group">
+              <label for="prodSalesCount">Sales Count (for Top Sale sort)</label>
+              <input type="number" id="prodSalesCount" min="0" step="1" value="0" />
+            </div>
+
+            <div class="field-group">
+              <label for="prodImage">Image URL or Path</label>
+              <input type="text" id="prodImage" placeholder="https://... or assets/airpod-pro-black.jpg" />
+            </div>
+
+            <div class="field-group">
+              <label for="prodDescription">Description</label>
+              <textarea id="prodDescription" rows="3" placeholder="Product features, warranty, details..."></textarea>
+            </div>
+
+            <div id="prodFormMsg" style="font-size:0.85rem; font-weight:600; margin-bottom:8px;"></div>
+
+            <div class="btn-row">
+              <button type="submit" id="saveProdBtn" class="btn-save">Save Product</button>
+              <button type="button" id="cancelEditProdBtn" class="btn-cancel-edit">Cancel Edit</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- View / Edit / Delete Existing Products Card -->
+        <section class="adm-card">
+          <h2>Existing Products</h2>
+          <div id="existingProductsList">
+            <p style="color:var(--selix-muted); font-size:0.9rem;">Loading products...</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Customer Orders & Status Management -->
       <section class="adm-card">
-        <h2 id="productFormHeading">Add New Product</h2>
-        <form id="productForm">
-          <input type="hidden" id="editingDocId" value="" />
-          <input type="hidden" id="editingItemId" value="" />
-
-          <div class="field-group">
-            <label for="prodTitle">Product Title *</label>
-            <input type="text" id="prodTitle" required placeholder="e.g. Air Pod Pro (Black)" />
+        <div class="orders-toolbar">
+          <h2 style="margin:0;">Customer Orders &amp; Status</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="orderStatusFilter" class="status-select">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button type="button" id="refreshOrdersBtn" class="btn-edit">Refresh</button>
           </div>
+        </div>
 
-          <div class="field-group">
-            <label for="prodCategory">Category *</label>
-            <input type="text" id="prodCategory" required placeholder="e.g. Audio & Earbuds" />
-          </div>
-
-          <div class="field-group">
-            <label for="prodPrice">Regular Price (LKR) *</label>
-            <input type="number" id="prodPrice" min="0" step="any" required placeholder="e.g. 4500" />
-          </div>
-
-          <div class="field-group">
-            <label for="prodOfferPrice">Offer Price (LKR) (Optional)</label>
-            <input type="number" id="prodOfferPrice" min="0" step="any" placeholder="Leave empty if no offer, e.g. 3990" />
-          </div>
-
-          <div class="field-group">
-            <label for="prodOfferTag">Offer Tag / Label (Optional)</label>
-            <input type="text" id="prodOfferTag" placeholder="e.g. 10% OFF or Special Offer" />
-          </div>
-
-          <label class="check-row">
-            <input type="checkbox" id="prodFreeDelivery" />
-            <span>Free Delivery (No delivery fee for this product)</span>
-          </label>
-
-          <div class="field-group">
-            <label for="prodDeliveryFee">Delivery Fee (LKR)</label>
-            <input type="number" id="prodDeliveryFee" min="0" step="any" value="0" />
-          </div>
-
-          <div class="field-group">
-            <label for="prodSalesCount">Sales Count (for Top Sale sort)</label>
-            <input type="number" id="prodSalesCount" min="0" step="1" value="0" />
-          </div>
-
-          <div class="field-group">
-            <label for="prodImage">Image URL or Path</label>
-            <input type="text" id="prodImage" placeholder="https://... or assets/airpod-pro-black.jpg" />
-          </div>
-
-          <div class="field-group">
-            <label for="prodDescription">Description</label>
-            <textarea id="prodDescription" rows="3" placeholder="Product features, warranty, details..."></textarea>
-          </div>
-
-          <div id="prodFormMsg" style="font-size:0.85rem; font-weight:600; margin-bottom:8px;"></div>
-
-          <div class="btn-row">
-            <button type="submit" id="saveProdBtn" class="btn-save">Save Product</button>
-            <button type="button" id="cancelEditProdBtn" class="btn-cancel-edit">Cancel Edit</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- View / Edit / Delete Existing Products Card -->
-      <section class="adm-card">
-        <h2>Existing Products</h2>
-        <div id="existingProductsList">
-          <p style="color:var(--selix-muted); font-size:0.9rem;">Loading products...</p>
+        <div id="orderActionMsg" style="font-size:0.85rem; font-weight:700; margin-bottom:10px;"></div>
+        <div id="adminOrdersList">
+          <p style="color:var(--selix-muted); font-size:0.9rem;">Loading orders...</p>
         </div>
       </section>
     </div>
@@ -362,7 +475,13 @@
       const cancelEditBtn = document.getElementById("cancelEditProdBtn");
       const listEl = document.getElementById("existingProductsList");
 
+      const ordersListEl = document.getElementById("adminOrdersList");
+      const orderFilterEl = document.getElementById("orderStatusFilter");
+      const refreshOrdersBtn = document.getElementById("refreshOrdersBtn");
+      const orderActionMsgEl = document.getElementById("orderActionMsg");
+
       let cachedProducts = [];
+      let cachedOrders = [];
 
       function esc(str) {
         return String(str || "")
@@ -383,6 +502,14 @@
           return off;
         }
         return reg;
+      }
+
+      function getStatusBadgeClass(status) {
+        const s = String(status || "Pending").toLowerCase();
+        if (s === "confirmed") return "status-confirmed";
+        if (s === "delivered") return "status-delivered";
+        if (s === "cancelled") return "status-cancelled";
+        return "status-pending";
       }
 
       freeDelivEl.addEventListener("change", () => {
@@ -634,7 +761,134 @@
         }
       });
 
+      function renderOrders() {
+        if (!ordersListEl) return;
+        const filterVal = orderFilterEl ? orderFilterEl.value : "ALL";
+        const visibleOrders = cachedOrders.filter((ord) => {
+          if (filterVal === "ALL") return true;
+          return String(ord.status || "Pending") === filterVal;
+        });
+
+        if (!visibleOrders.length) {
+          ordersListEl.innerHTML = `<p style="color:var(--selix-muted); font-size:0.9rem;">No orders found for this filter.</p>`;
+          return;
+        }
+
+        const statuses = ["Pending", "Confirmed", "Delivered", "Cancelled"];
+
+        ordersListEl.innerHTML = visibleOrders
+          .map((ord) => {
+            const code = esc(ord.orderId || ord.docId);
+            const curStatus = String(ord.status || "Pending");
+            const badgeCls = getStatusBadgeClass(curStatus);
+            const custName = esc(ord.customerName || "Customer");
+            const custSelix = esc(ord.selixId || "");
+            const phone1 = esc(ord.phone1 || ord.phone || "");
+            const whatsapp = esc(ord.whatsappNo || "");
+            const address = esc(ord.address || "");
+            const payment = esc(ord.paymentMethod || "Cash On Delivery");
+            const totalVal = Number(ord.total ?? ord.totalAmount ?? 0) || 0;
+            const dateStr = ord.createdAt ? new Date(ord.createdAt).toLocaleString("en-LK") : "";
+
+            const itemsList = Array.isArray(ord.items) ? ord.items : [];
+            const itemsSummary = itemsList
+              .map((it) => `${esc(it.name || it.title || "Item")} (${Number(it.qty) || 1})`)
+              .join(", ");
+
+            const optionsHtml = statuses
+              .map((st) => `<option value="${st}" ${curStatus === st ? "selected" : ""}>${st}</option>`)
+              .join("");
+
+            return `
+              <div class="order-card" data-order-doc="${esc(ord.docId)}">
+                <div class="order-top">
+                  <div>
+                    <span class="prod-code">${code}</span>
+                    <strong>${custName}</strong>
+                    ${custSelix ? `<span style="font-size:0.78rem; color:var(--selix-muted); margin-left:6px;">(${custSelix})</span>` : ""}
+                    <span class="status-pill ${badgeCls}" style="margin-left:8px;">${esc(curStatus)}</span>
+                  </div>
+                  <div style="font-weight:800; color:var(--selix-blue);">${formatRs(totalVal)}</div>
+                </div>
+
+                <div style="font-size:0.83rem; color:var(--selix-muted); line-height:1.5;">
+                  <div><strong>Phone:</strong> ${phone1 || "-"} ${whatsapp ? `&bull; <strong>WhatsApp:</strong> ${whatsapp}` : ""}</div>
+                  <div><strong>Address:</strong> ${address || "-"}</div>
+                  <div><strong>Payment:</strong> ${payment} ${dateStr ? `&bull; <strong>Date:</strong> ${esc(dateStr)}` : ""}</div>
+                  <div><strong>Items:</strong> ${itemsSummary || "-"}</div>
+                </div>
+
+                <div class="order-status-controls">
+                  <label style="font-size:0.84rem; font-weight:700;">Change Status:</label>
+                  <select class="status-select order-status-select" data-order-doc="${esc(ord.docId)}">
+                    ${optionsHtml}
+                  </select>
+                  <button type="button" class="btn-update-status update-order-status-btn" data-order-doc="${esc(ord.docId)}">Update Status</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        ordersListEl.querySelectorAll(".update-order-status-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const docId = btn.getAttribute("data-order-doc");
+            const sel = ordersListEl.querySelector(`.order-status-select[data-order-doc="${docId}"]`);
+            if (!docId || !sel || !dbRef) return;
+
+            const nextStatus = sel.value;
+            btn.disabled = true;
+            btn.textContent = "Updating...";
+            orderActionMsgEl.textContent = "";
+
+            try {
+              await dbRef.collection("Orders").doc(docId).update({
+                status: nextStatus,
+                statusUpdatedAt: new Date().toISOString()
+              });
+
+              cachedOrders = cachedOrders.map((o) =>
+                o.docId === docId ? { ...o, status: nextStatus } : o
+              );
+
+              orderActionMsgEl.style.color = "#15803d";
+              orderActionMsgEl.textContent = `Order status updated to "${nextStatus}".`;
+              renderOrders();
+            } catch (err) {
+              console.error("Order status update failed:", err);
+              orderActionMsgEl.style.color = "#dc2626";
+              orderActionMsgEl.textContent = "Failed to update order status. Check Firestore permissions.";
+              btn.disabled = false;
+              btn.textContent = "Update Status";
+            }
+          });
+        });
+      }
+
+      async function loadOrders() {
+        if (!dbRef || !ordersListEl) return;
+        try {
+          const snap = await dbRef.collection("Orders").get();
+          cachedOrders = snap.docs
+            .map((d) => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+          renderOrders();
+        } catch (err) {
+          console.error("Load orders failed:", err);
+          ordersListEl.innerHTML = `<p style="color:#dc2626; font-size:0.9rem;">Could not load orders.</p>`;
+        }
+      }
+
+      if (orderFilterEl) {
+        orderFilterEl.addEventListener("change", renderOrders);
+      }
+      if (refreshOrdersBtn) {
+        refreshOrdersBtn.addEventListener("click", loadOrders);
+      }
+
       loadProducts();
+      loadOrders();
     })();
   </script>
 </body>

@@ -13,6 +13,462 @@ function formatAuthRs(num) {
   return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
 }
 
+function buildSelixBillHtml(orderData, fallbackDocId) {
+  const orderCode = escapeAuthHtml(
+    orderData.orderId || (fallbackDocId ? fallbackDocId.slice(0, 8).toUpperCase() : "ORD001")
+  );
+  const custCode = escapeAuthHtml(orderData.selixId || "S001");
+  const custName = escapeAuthHtml(orderData.customerName || "Customer");
+  const phone1 = escapeAuthHtml(orderData.phone1 || orderData.phone || "—");
+  const phone2 = escapeAuthHtml(orderData.phone2 || "");
+  const whatsapp = escapeAuthHtml(orderData.whatsappNo || "—");
+  const address = escapeAuthHtml(orderData.address || "—");
+  const payment = escapeAuthHtml(orderData.paymentMethod || "Cash On Delivery");
+  const status = escapeAuthHtml(orderData.status || "Pending");
+  const dateStr = escapeAuthHtml(
+    orderData.createdAt
+      ? new Date(orderData.createdAt).toLocaleString("en-LK", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      : new Date().toLocaleString("en-LK")
+  );
+
+  const items = Array.isArray(orderData.items) ? orderData.items : [];
+  let calcSubtotal = 0;
+  let calcDelivery = 0;
+
+  const rowsHtml = items
+    .map((it, idx) => {
+      const itemId = escapeAuthHtml(
+        it.itemId || it.id || "P" + String(idx + 1).padStart(3, "0")
+      );
+      const name = escapeAuthHtml(it.name || it.title || "Untitled Item");
+      const qty = Math.max(1, Number(it.qty) || 1);
+      const unitPrice = Number(it.price ?? it.Price) || 0;
+      const rawDeliv = Number(it.deliveryFee ?? it.DeliveryFee ?? 0) || 0;
+      const isFree = Boolean(it.freeDelivery ?? it.FreeDelivery ?? false) || rawDeliv <= 0;
+      const unitDeliv = isFree ? 0 : Math.max(0, rawDeliv);
+
+      calcSubtotal += qty * unitPrice;
+      calcDelivery += qty * unitDeliv;
+
+      const lineTotal = qty * unitPrice + qty * unitDeliv;
+      const delivBadge = isFree
+        ? `<span class="badge-free">Free</span>`
+        : `<span class="badge-paid">${formatAuthRs(qty * unitDeliv)}</span>`;
+
+      return `
+        <tr>
+          <td><span class="code-chip">${itemId}</span></td>
+          <td>
+            <div class="item-name">${name}</div>
+            <div class="item-sub">Unit: ${formatAuthRs(unitPrice)}</div>
+          </td>
+          <td class="num">${qty}</td>
+          <td class="num">${delivBadge}</td>
+          <td class="num strong">${formatAuthRs(lineTotal)}</td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  const subtotal = Number(orderData.subtotal ?? calcSubtotal) || calcSubtotal;
+  const deliveryFee = Number(orderData.deliveryFee ?? calcDelivery) || calcDelivery;
+  const grandTotal =
+    Number(orderData.total ?? orderData.totalAmount ?? subtotal + deliveryFee) ||
+    subtotal + deliveryFee;
+
+  const reviewSection = orderData.reviewComment
+    ? `
+      <div class="review-box">
+        <div class="review-title">Customer Feedback (${Number(orderData.reviewRating) || 5} ★)</div>
+        <div class="review-text">"${escapeAuthHtml(orderData.reviewComment)}"</div>
+      </div>
+    `
+    : "";
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice ${orderCode} — SELIX.LK</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 14px;
+      background: #eef2f6;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .invoice-card {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+      border: 1px solid #e2e8f0;
+    }
+    .invoice-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 65%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .brand-title span {
+      color: #60a5fa;
+    }
+    .brand-tag {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+    .invoice-meta-right {
+      text-align: right;
+      font-size: 13px;
+    }
+    .invoice-id-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .status-chip {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .invoice-body {
+      padding: 24px 28px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .info-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .info-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #1d4ed8;
+      margin-bottom: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 12px;
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    th.num, td.num {
+      text-align: right;
+    }
+    .item-name {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .item-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .code-chip {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-free {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-paid {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .strong {
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .review-box {
+      flex: 1;
+      min-width: 220px;
+      background: #f8fafc;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+    }
+    .review-title {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .review-text {
+      color: #475569;
+      font-style: italic;
+    }
+    .summary-box {
+      margin-left: auto;
+      width: 100%;
+      max-width: 290px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      color: #334155;
+    }
+    .summary-grand {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 2px solid #0f172a;
+      font-size: 17px;
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+    .footer-note {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .btn-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+    .btn-dark {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    @media (max-width: 640px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .invoice-banner, .invoice-body {
+        padding: 18px;
+      }
+      .invoice-meta-right {
+        text-align: left;
+      }
+      .summary-box {
+        max-width: 100%;
+      }
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .invoice-card {
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+      }
+      .btn-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice-card">
+    <div class="invoice-banner">
+      <div>
+        <div class="brand-title">SELIX<span>.LK</span></div>
+        <div class="brand-tag">Smart Shopping &bull; Order Receipt</div>
+      </div>
+      <div class="invoice-meta-right">
+        <div class="invoice-id-pill">Order ID: ${orderCode}</div>
+        <div><span class="status-chip">${status}</span></div>
+        <div style="margin-top:6px; font-size:12px; color:#e2e8f0;">${dateStr}</div>
+      </div>
+    </div>
+
+    <div class="invoice-body">
+      <div class="info-grid">
+        <div class="info-panel">
+          <div class="info-label">Customer Details</div>
+          <div><strong>Customer ID:</strong> <span class="code-chip">${custCode}</span></div>
+          <div style="margin-top:4px;"><strong>Name:</strong> ${custName}</div>
+          <div><strong>Phone 1:</strong> ${phone1}${phone2 ? ` &bull; <strong>Phone 2:</strong> ${phone2}` : ""}</div>
+          <div><strong>WhatsApp:</strong> ${whatsapp}</div>
+        </div>
+        <div class="info-panel">
+          <div class="info-label">Delivery &amp; Payment</div>
+          <div><strong>Address:</strong> ${address}</div>
+          <div style="margin-top:6px;"><strong>Payment Method:</strong> ${payment}</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Item ID</th>
+            <th>Product</th>
+            <th class="num">Qty</th>
+            <th class="num">Delivery</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <div class="bottom-row">
+        ${reviewSection}
+        <div class="summary-box">
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <span>${formatAuthRs(subtotal)}</span>
+          </div>
+          <div class="summary-line">
+            <span>Delivery Fee</span>
+            <span>${deliveryFee > 0 ? formatAuthRs(deliveryFee) : "Rs. 0 (Free)"}</span>
+          </div>
+          <div class="summary-grand">
+            <span>Grand Total</span>
+            <span>${formatAuthRs(grandTotal)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>Thank you for shopping with <strong>SELIX.LK</strong>!</span>
+        <div class="btn-bar">
+          <button type="button" class="btn btn-primary" onclick="window.print()">Save as PDF / Print</button>
+          <button type="button" class="btn btn-dark" onclick="downloadHtmlBill()">Download Bill (.html)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function downloadHtmlBill() {
+      const html = "<!DOCTYPE html>\\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "SELIX-Bill-${orderCode}.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  <\/script>
+</body>
+</html>`;
+}
+
+function openSelixOrderBill(orderData, fallbackDocId) {
+  const billHtml = buildSelixBillHtml(orderData, fallbackDocId);
+  const win = window.open("", "_blank");
+  if (win) {
+    win.document.open();
+    win.document.write(billHtml);
+    win.document.close();
+  } else {
+    const code = orderData.orderId || (fallbackDocId ? fallbackDocId.slice(0, 8).toUpperCase() : "ORD001");
+    const blob = new Blob([billHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `SELIX-Bill-${code}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+}
+
 function ensureAuthModal() {
   if (document.getElementById("selixAuthModal")) return;
 
@@ -113,7 +569,7 @@ function ensureSelixProfileModal() {
         </div>
       </form>
 
-      <h3 style="margin:0 0 8px; font-size:15px; color:#0F2137;">My Orders (Status &amp; Review)</h3>
+      <h3 style="margin:0 0 8px; font-size:15px; color:#0F2137;">My Orders (Status, Bill &amp; Review)</h3>
       <div id="gMyOrdersList"><p style="font-size:13px; color:#64748b;">Loading orders...</p></div>
     </div>
   `;
@@ -169,7 +625,7 @@ async function renderGlobalMyOrders(uid) {
     }
 
     listEl.innerHTML = docs
-      .map((o) => {
+      .map((o, idx) => {
         const code = escapeAuthHtml(o.orderId || o.docId.slice(0, 8).toUpperCase());
         const status = escapeAuthHtml(o.status || "Pending");
         const totalText = formatAuthRs(o.total ?? o.totalAmount ?? 0);
@@ -177,10 +633,13 @@ async function renderGlobalMyOrders(uid) {
         const commentVal = escapeAuthHtml(o.reviewComment || "");
 
         return `
-          <div class="g-order-card" data-doc-id="${escapeAuthHtml(o.docId)}" style="border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-top:10px; background:#f8fafc; font-size:13px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div class="g-order-card" data-doc-id="${escapeAuthHtml(o.docId)}" data-order-idx="${idx}" style="border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-top:10px; background:#f8fafc; font-size:13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong>Order ${code}</strong>
-              <span style="padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#dbeafe; color:#1d4ed8;">${status}</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#dbeafe; color:#1d4ed8;">${status}</span>
+                <button type="button" class="g-bill-btn" style="padding:4px 9px; border:none; border-radius:6px; background:#0F2137; color:#fff; font-size:11px; font-weight:700; cursor:pointer;">Download Bill</button>
+              </div>
             </div>
             <div style="margin-top:4px; color:#334155;">Total: <strong>${totalText}</strong> &bull; Items: ${(o.items || []).length}</div>
             <div style="margin-top:8px; display:grid; gap:6px;">
@@ -202,6 +661,14 @@ async function renderGlobalMyOrders(uid) {
 
     listEl.querySelectorAll(".g-order-card").forEach((card) => {
       const docId = card.getAttribute("data-doc-id");
+      const orderIdx = Number(card.getAttribute("data-order-idx")) || 0;
+      const orderObj = docs[orderIdx] || {};
+
+      const billBtn = card.querySelector(".g-bill-btn");
+      if (billBtn) {
+        billBtn.addEventListener("click", () => openSelixOrderBill(orderObj, docId));
+      }
+
       const btn = card.querySelector(".g-save-rev-btn");
       btn.addEventListener("click", async () => {
         const rating = Number(card.querySelector(".g-rev-rating").value) || 5;

@@ -322,7 +322,7 @@
         <div class="cart-breakdown">
           <div id="cartItemCountText" style="color:#475569; font-size:0.9rem;"></div>
           <div id="cartSubtotalPrice">Subtotal: Rs. 0</div>
-          <div id="cartDeliveryPrice">Delivery Fee: Free</div>
+          <div id="cartDeliveryPrice">Delivery Fee: Rs. 0 (Free Delivery)</div>
           <div class="cart-total" id="cartTotalPrice">Total: Rs. 0</div>
         </div>
         <div class="cart-actions">
@@ -380,7 +380,7 @@
         return {
           freeDelivery: isFree,
           unitDeliveryFee,
-          label: isFree ? "Free Delivery" : `Delivery: ${formatRs(unitDeliveryFee)}`
+          label: isFree ? "Free Delivery (Rs. 0)" : `Delivery: ${formatRs(unitDeliveryFee)}`
         };
       }
 
@@ -461,7 +461,7 @@
         deliveryEl.textContent =
           totals.deliveryTotal > 0
             ? `Delivery Fee: ${formatRs(totals.deliveryTotal)}`
-            : "Delivery Fee: Free";
+            : "Delivery Fee: Rs. 0 (Free Delivery)";
         totalEl.textContent = `Total: ${formatRs(totals.grandTotal)}`;
 
         container.querySelectorAll(".inc-btn").forEach((btn) => {

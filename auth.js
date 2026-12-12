@@ -68,7 +68,20 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
   const existingDoc = await userRef.get();
 
   if (existingDoc.exists) {
-    return existingDoc.data();
+    const data = existingDoc.data();
+    if (!data.selixId) {
+      const counterRef = db.collection("counters").doc("customerCounter");
+      const assignedId = await db.runTransaction(async (tx) => {
+        const counterDoc = await tx.get(counterRef);
+        const currentNum = counterDoc.exists ? (Number(counterDoc.data().lastNumber) || 0) : 0;
+        const nextNum = currentNum + 1;
+        tx.set(counterRef, { lastNumber: nextNum }, { merge: true });
+        return "S" + String(nextNum).padStart(3, "0");
+      });
+      await userRef.set({ selixId: assignedId }, { merge: true });
+      return { ...data, selixId: assignedId };
+    }
+    return data;
   }
 
   const counterRef = db.collection("counters").doc("customerCounter");
@@ -85,6 +98,10 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
     selixId: newSelixId,
     name: customName || firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split("@")[0] : "Customer"),
     email: firebaseUser.email || "",
+    phone: "",
+    phone2: "",
+    whatsappNo: "",
+    address: "",
     provider: firebaseUser.providerData[0]?.providerId || "password",
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   };

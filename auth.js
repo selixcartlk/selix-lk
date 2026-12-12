@@ -1,6 +1,18 @@
 let currentSelixUser = null;
 let pendingAuthCallback = null;
 
+function escapeAuthHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatAuthRs(num) {
+  return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
+}
+
 function ensureAuthModal() {
   if (document.getElementById("selixAuthModal")) return;
 
@@ -49,6 +61,200 @@ function ensureAuthModal() {
 
   document.getElementById("googleSignInBtn").addEventListener("click", handleGoogleLogin);
   document.getElementById("emailAuthForm").addEventListener("submit", handleEmailLoginOrRegister);
+}
+
+function ensureSelixProfileModal() {
+  if (document.getElementById("selixGlobalProfileModal")) return;
+
+  const modal = document.createElement("div");
+  modal.id = "selixGlobalProfileModal";
+  modal.style.cssText = `
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 33, 55, 0.65);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  `;
+
+  modal.innerHTML = `
+    <div style="background:#fff; width:100%; max-width:520px; border-radius:12px; padding:22px; box-shadow:0 16px 40px rgba(0,0,0,0.25); position:relative; max-height:90vh; overflow-y:auto;">
+      <button type="button" id="closeSelixProfileModalBtn" style="position:absolute; top:12px; right:14px; border:none; background:none; font-size:22px; cursor:pointer; color:#5F6C7B;">&times;</button>
+      <h2 style="color:#0F2137; font-size:19px; margin:0 0 6px;">My Profile &amp; Orders</h2>
+      <div id="selixProfileIdBadge" style="font-size:13px; font-weight:800; color:#1d4ed8; margin-bottom:12px;">Customer ID: —</div>
+
+      <form id="selixGlobalProfileForm" style="display:grid; gap:8px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">Name</label>
+          <input type="text" id="gProfName" required style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">Phone No 1</label>
+          <input type="tel" id="gProfPhone1" required style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">Phone No 2</label>
+          <input type="tel" id="gProfPhone2" style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">WhatsApp No</label>
+          <input type="tel" id="gProfWhatsapp" required style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">Address</label>
+          <textarea id="gProfAddress" rows="2" required style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;"></textarea>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
+          <span id="gProfStatusMsg" style="font-size:12px; font-weight:600;"></span>
+          <button type="submit" id="gProfSaveBtn" style="padding:8px 14px; border:none; border-radius:8px; background:#0F2137; color:#fff; font-weight:600; font-size:13px; cursor:pointer;">Save Profile</button>
+        </div>
+      </form>
+
+      <h3 style="margin:0 0 8px; font-size:15px; color:#0F2137;">My Orders (Status &amp; Review)</h3>
+      <div id="gMyOrdersList"><p style="font-size:13px; color:#64748b;">Loading orders...</p></div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  document.getElementById("closeSelixProfileModalBtn").addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+  });
+
+  document.getElementById("selixGlobalProfileForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fbUser = auth.currentUser;
+    if (!fbUser) return;
+
+    const updated = {
+      selixId: currentSelixUser?.selixId || "S001",
+      name: document.getElementById("gProfName").value.trim(),
+      phone: document.getElementById("gProfPhone1").value.trim(),
+      phone2: document.getElementById("gProfPhone2").value.trim(),
+      whatsappNo: document.getElementById("gProfWhatsapp").value.trim(),
+      address: document.getElementById("gProfAddress").value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+
+    await db.collection("users").doc(fbUser.uid).set(updated, { merge: true });
+    currentSelixUser = { ...(currentSelixUser || {}), ...updated };
+    updateAuthHeaderUI();
+
+    const msgEl = document.getElementById("gProfStatusMsg");
+    msgEl.style.color = "#15803d";
+    msgEl.textContent = "Profile updated!";
+  });
+}
+
+async function renderGlobalMyOrders(uid) {
+  const listEl = document.getElementById("gMyOrdersList");
+  if (!listEl) return;
+  listEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>Loading your orders...</p>";
+
+  try {
+    const snap = await db.collection("Orders").where("userId", "==", uid).get();
+    const docs = snap.docs
+      .map((d) => ({ docId: d.id, ...d.data() }))
+      .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+    if (!docs.length) {
+      listEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>No orders found yet.</p>";
+      return;
+    }
+
+    listEl.innerHTML = docs
+      .map((o) => {
+        const code = escapeAuthHtml(o.orderId || o.docId.slice(0, 8).toUpperCase());
+        const status = escapeAuthHtml(o.status || "Pending");
+        const totalText = formatAuthRs(o.total ?? o.totalAmount ?? 0);
+        const ratingVal = Number(o.reviewRating) || 5;
+        const commentVal = escapeAuthHtml(o.reviewComment || "");
+
+        return `
+          <div class="g-order-card" data-doc-id="${escapeAuthHtml(o.docId)}" style="border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-top:10px; background:#f8fafc; font-size:13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>Order ${code}</strong>
+              <span style="padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#dbeafe; color:#1d4ed8;">${status}</span>
+            </div>
+            <div style="margin-top:4px; color:#334155;">Total: <strong>${totalText}</strong> &bull; Items: ${(o.items || []).length}</div>
+            <div style="margin-top:8px; display:grid; gap:6px;">
+              <label style="font-size:12px; font-weight:600;">Review / Rating:</label>
+              <select class="g-rev-rating" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+                <option value="5" ${ratingVal === 5 ? "selected" : ""}>5 ★ — Excellent</option>
+                <option value="4" ${ratingVal === 4 ? "selected" : ""}>4 ★ — Good</option>
+                <option value="3" ${ratingVal === 3 ? "selected" : ""}>3 ★ — Average</option>
+                <option value="2" ${ratingVal === 2 ? "selected" : ""}>2 ★ — Poor</option>
+                <option value="1" ${ratingVal === 1 ? "selected" : ""}>1 ★ — Bad</option>
+              </select>
+              <input type="text" class="g-rev-comment" value="${commentVal}" placeholder="Write your review..." style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;" />
+              <button type="button" class="g-save-rev-btn" style="align-self:flex-start; padding:6px 12px; border:none; border-radius:6px; background:#1d4ed8; color:#fff; font-size:12px; font-weight:600; cursor:pointer;">Save Review</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll(".g-order-card").forEach((card) => {
+      const docId = card.getAttribute("data-doc-id");
+      const btn = card.querySelector(".g-save-rev-btn");
+      btn.addEventListener("click", async () => {
+        const rating = Number(card.querySelector(".g-rev-rating").value) || 5;
+        const comment = card.querySelector(".g-rev-comment").value.trim();
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+        try {
+          await db.collection("Orders").doc(docId).update({
+            reviewRating: rating,
+            reviewComment: comment,
+            reviewedAt: new Date().toISOString()
+          });
+          btn.textContent = "Saved ✓";
+        } catch (err) {
+          console.error(err);
+          btn.textContent = "Error";
+        } finally {
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = "Save Review";
+          }, 1200);
+        }
+      });
+    });
+  } catch (err) {
+    console.error(err);
+    listEl.innerHTML = "<p style='font-size:13px; color:#dc2626;'>Could not load orders.</p>";
+  }
+}
+
+async function openSelixProfileAndOrdersModal() {
+  ensureSelixProfileModal();
+  const fbUser = auth.currentUser;
+  if (!fbUser) {
+    openAuthModal(async () => {
+      await openSelixProfileAndOrdersModal();
+    });
+    return;
+  }
+
+  const prof = await getOrCreateSelixProfile(fbUser);
+  currentSelixUser = prof;
+
+  document.getElementById("selixProfileIdBadge").textContent = `Customer ID: ${prof.selixId || "S001"}`;
+  document.getElementById("gProfName").value = prof.name || "";
+  document.getElementById("gProfPhone1").value = prof.phone || "";
+  document.getElementById("gProfPhone2").value = prof.phone2 || "";
+  document.getElementById("gProfWhatsapp").value = prof.whatsappNo || "";
+  document.getElementById("gProfAddress").value = prof.address || "";
+  document.getElementById("gProfStatusMsg").textContent = "";
+
+  document.getElementById("selixGlobalProfileModal").style.display = "flex";
+  await renderGlobalMyOrders(fbUser.uid);
 }
 
 function openAuthModal(onSuccess) {
@@ -189,18 +395,26 @@ function updateAuthHeaderUI() {
   if (currentSelixUser) {
     headerArea.innerHTML = `
       <a href="cart.html" class="btn-outline">Cart (<span id="cartCount">${totalQty}</span>)</a>
+      <button type="button" class="btn-outline" id="openMyProfileOrdersHeaderBtn">My Profile &amp; Orders</button>
       <span style="font-size:12px; font-weight:700; color:#0F2137; background:#EAF8FF; padding:6px 10px; border-radius:6px;">
-        ${currentSelixUser.selixId} · ${currentSelixUser.name}
+        ${escapeAuthHtml(currentSelixUser.selixId)} · ${escapeAuthHtml(currentSelixUser.name)}
       </span>
       <button type="button" class="btn-outline" id="logoutHeaderBtn">Sign Out</button>
     `;
+    const profBtn = document.getElementById("openMyProfileOrdersHeaderBtn");
+    if (profBtn) profBtn.addEventListener("click", openSelixProfileAndOrdersModal);
+
     const outBtn = document.getElementById("logoutHeaderBtn");
     if (outBtn) outBtn.addEventListener("click", handleLogout);
   } else {
     headerArea.innerHTML = `
       <a href="cart.html" class="btn-outline">Cart (<span id="cartCount">${totalQty}</span>)</a>
+      <button type="button" class="btn-outline" id="openMyProfileOrdersGuestBtn">My Profile &amp; Orders</button>
       <button type="button" class="btn-primary" id="openAuthBtn">Sign In</button>
     `;
+    const guestProfBtn = document.getElementById("openMyProfileOrdersGuestBtn");
+    if (guestProfBtn) guestProfBtn.addEventListener("click", openSelixProfileAndOrdersModal);
+
     const openBtn = document.getElementById("openAuthBtn");
     if (openBtn) openBtn.addEventListener("click", () => openAuthModal());
   }

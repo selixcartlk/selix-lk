@@ -105,6 +105,21 @@
       box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
     }
 
+    /* Special Cart Pop Animation */
+    @keyframes cartAttentionPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.16); box-shadow: 0 0 0 5px rgba(29, 78, 216, 0.35); }
+      70% { transform: scale(0.96); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+
+    .cart-attention-pop {
+      animation: cartAttentionPop 0.65s ease;
+      background: var(--blue) !important;
+      color: #ffffff !important;
+      border-color: var(--blue) !important;
+    }
+
     .page-container {
       max-width: 1200px;
       margin: 20px auto;
@@ -375,11 +390,12 @@
       cursor: pointer;
     }
 
+    /* Product Detail View Modal */
     .view-modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 33, 55, 0.65);
+      background: rgba(15, 33, 55, 0.7);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -389,12 +405,101 @@
     .view-modal-card {
       background: #ffffff;
       width: 100%;
-      max-width: 520px;
+      max-width: 600px;
       border-radius: 14px;
       padding: 20px;
       border: 1px solid var(--border);
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .detail-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .color-section {
+      margin-bottom: 14px;
+    }
+
+    .color-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .color-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-chip.selected {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: var(--blue);
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      display: inline-block;
+    }
+
+    /* Floating Pop Toast when Item Added */
+    .cart-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #ffffff;
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      max-width: 360px;
+      font-size: 0.86rem;
+    }
+
+    .cart-toast-link {
+      background: var(--blue);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      white-space: nowrap;
     }
 
     .page-footer {
@@ -471,22 +576,44 @@
     </section>
   </main>
 
-  <!-- Product Detail Modal -->
+  <!-- Product Detail View Modal -->
   <div id="productViewModal" class="view-modal-backdrop">
     <div class="view-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h2 id="viewModalTitle" style="margin:0; font-size:1.15rem; color:var(--text);"></h2>
-        <button type="button" id="closeViewModal" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#64748b;">&times;</button>
+        <button type="button" id="closeViewModal" style="background:none; border:none; font-size:1.45rem; cursor:pointer; color:#64748b;">&times;</button>
       </div>
-      <img id="viewModalImg" src="" alt="" style="width:100%; max-height:280px; object-fit:contain; background:#0f2137; border-radius:10px; margin-bottom:12px;" />
+
+      <img id="viewModalImg" src="" alt="" style="width:100%; max-height:290px; object-fit:contain; background:#0f2137; border-radius:10px; margin-bottom:12px;" />
+
       <div id="viewModalCat" style="font-size:0.82rem; font-weight:800; color:var(--blue); margin-bottom:6px;"></div>
       <div id="viewModalPrice" style="margin-bottom:8px;"></div>
       <div id="viewModalDelivery" style="font-size:0.85rem; color:var(--muted); font-weight:600; margin-bottom:12px;"></div>
+
+      <div class="detail-highlights">
+        <div><strong>Item Code:</strong> <span id="viewModalCode">-</span></div>
+        <div><strong>Availability:</strong> In Stock</div>
+        <div><strong>Order Support:</strong> Instant Receipt</div>
+        <div><strong>Selected Color:</strong> <span id="viewModalSelectedColorText">Default</span></div>
+      </div>
+
+      <div class="color-section">
+        <div class="color-label">Select Color:</div>
+        <div id="viewModalColors" class="color-options"></div>
+      </div>
+
       <p id="viewModalDesc" style="font-size:0.9rem; color:#334155; line-height:1.55; white-space:pre-line; margin:0 0 16px;"></p>
+
       <div style="display:flex; justify-content:flex-end; gap:10px;">
-        <button type="button" id="modalAddCartBtn" class="btn-add" style="flex:0 0 auto; padding:10px 18px;">Add to Cart</button>
+        <button type="button" id="modalAddCartBtn" class="btn-add" style="flex:0 0 auto; padding:10px 20px;">Add to Cart</button>
       </div>
     </div>
+  </div>
+
+  <!-- Special Cart Added Toast -->
+  <div id="cartAddedToast" class="cart-toast">
+    <span id="cartAddedToastText">Added to cart</span>
+    <a href="cart.html" class="cart-toast-link">View Cart →</a>
   </div>
 
   <footer class="page-footer">
@@ -515,10 +642,17 @@
       const viewModal = document.getElementById("productViewModal");
       const closeViewBtn = document.getElementById("closeViewModal");
       const modalAddBtn = document.getElementById("modalAddCartBtn");
+      const colorsContainerEl = document.getElementById("viewModalColors");
+      const selectedColorTextEl = document.getElementById("viewModalSelectedColorText");
+
+      const toastEl = document.getElementById("cartAddedToast");
+      const toastTextEl = document.getElementById("cartAddedToastText");
 
       let allProducts = [];
       let selectedCategory = "ALL";
       let activeModalProduct = null;
+      let activeSelectedColor = "";
+      let toastTimer = null;
 
       function esc(str) {
         return String(str || "")
@@ -558,9 +692,71 @@
         };
       }
 
-      function addToCart(prod) {
+      function getAvailableColors(prod) {
+        if (Array.isArray(prod.colors) && prod.colors.length) {
+          return prod.colors.map((c) => String(c).trim()).filter(Boolean);
+        }
+        if (typeof prod.colors === "string" && prod.colors.trim()) {
+          return prod.colors.split(",").map((c) => c.trim()).filter(Boolean);
+        }
+        return ["Black", "White", "Blue"];
+      }
+
+      function getColorSwatchHex(colorName) {
+        const key = String(colorName || "").trim().toLowerCase();
+        const map = {
+          black: "#0f172a",
+          white: "#ffffff",
+          blue: "#1d4ed8",
+          navy: "#0f2137",
+          red: "#dc2626",
+          green: "#16a34a",
+          silver: "#cbd5e1",
+          grey: "#64748b",
+          gray: "#64748b",
+          gold: "#eab308",
+          orange: "#f97316",
+          pink: "#ec4899"
+        };
+        return map[key] || "#3b82f6";
+      }
+
+      function triggerCartPopAndToast(itemName, colorName) {
+        if (typeof updateAuthHeaderUI === "function") {
+          updateAuthHeaderUI();
+        }
+
+        const headerArea = document.getElementById("authHeaderArea");
+        if (headerArea) {
+          const cartTrigger = Array.from(headerArea.querySelectorAll("a, button")).find((el) =>
+            /cart/i.test(el.textContent || "")
+          );
+          if (cartTrigger) {
+            cartTrigger.classList.remove("cart-attention-pop");
+            void cartTrigger.offsetWidth;
+            cartTrigger.classList.add("cart-attention-pop");
+            setTimeout(() => cartTrigger.classList.remove("cart-attention-pop"), 900);
+          }
+        }
+
+        if (toastEl && toastTextEl) {
+          toastTextEl.textContent = colorName
+            ? `Added "${itemName}" (${colorName}) to cart!`
+            : `Added "${itemName}" to cart!`;
+          toastEl.style.display = "flex";
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastEl.style.display = "none";
+          }, 3200);
+        }
+      }
+
+      function addToCart(prod, chosenColor) {
         const pricing = getPricingInfo(prod);
         const deliv = getDeliveryInfo(prod);
+        const colorVal = String(chosenColor || "").trim();
+        const baseName = prod.name || prod.title || "Untitled Item";
+        const displayName = colorVal ? `${baseName} (${colorVal})` : baseName;
 
         let cart = [];
         try {
@@ -571,7 +767,9 @@
         }
 
         const idx = cart.findIndex(
-          (c) => (c.id && prod.docId && c.id === prod.docId) || (c.itemId && prod.itemId && c.itemId === prod.itemId)
+          (c) =>
+            ((c.id && prod.docId && c.id === prod.docId) || (c.itemId && prod.itemId && c.itemId === prod.itemId)) &&
+            String(c.selectedColor || "") === colorVal
         );
 
         if (idx >= 0) {
@@ -580,7 +778,9 @@
           cart.push({
             id: prod.docId || "",
             itemId: prod.itemId || "",
-            name: prod.name || prod.title || "Untitled Item",
+            name: displayName,
+            baseName,
+            selectedColor: colorVal,
             regularPrice: pricing.regularPrice,
             offerPrice: pricing.hasOffer ? pricing.unitPrice : 0,
             hasOffer: pricing.hasOffer,
@@ -594,9 +794,35 @@
         }
 
         localStorage.setItem(CART_KEY, JSON.stringify(cart));
-        if (typeof updateAuthHeaderUI === "function") {
-          updateAuthHeaderUI();
-        }
+        triggerCartPopAndToast(baseName, colorVal);
+      }
+
+      function renderColorChips(prod) {
+        const colors = getAvailableColors(prod);
+        activeSelectedColor = colors[0] || "";
+        selectedColorTextEl.textContent = activeSelectedColor || "Standard";
+
+        colorsContainerEl.innerHTML = colors
+          .map((col, i) => {
+            const isSel = i === 0;
+            const hex = getColorSwatchHex(col);
+            return `
+              <button type="button" class="color-chip ${isSel ? "selected" : ""}" data-color="${esc(col)}">
+                <span class="color-dot" style="background:${esc(hex)};"></span>
+                <span>${esc(col)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        colorsContainerEl.querySelectorAll(".color-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            colorsContainerEl.querySelectorAll(".color-chip").forEach((c) => c.classList.remove("selected"));
+            chip.classList.add("selected");
+            activeSelectedColor = chip.getAttribute("data-color") || "";
+            selectedColorTextEl.textContent = activeSelectedColor || "Standard";
+          });
+        });
       }
 
       function openViewModal(prod) {
@@ -609,6 +835,7 @@
         img.src = prod.image || "assets/logo.png";
         img.alt = prod.name || prod.title || "";
 
+        document.getElementById("viewModalCode").textContent = prod.itemId || "SELIX";
         document.getElementById("viewModalCat").textContent =
           `${prod.itemId ? prod.itemId + " • " : ""}${prod.category || "General"}`;
 
@@ -625,6 +852,7 @@
 
         document.getElementById("viewModalDelivery").textContent = deliv.text;
         document.getElementById("viewModalDesc").textContent = prod.description || "No description provided.";
+        renderColorChips(prod);
         viewModal.style.display = "flex";
       }
 
@@ -636,7 +864,7 @@
       });
       modalAddBtn.addEventListener("click", () => {
         if (!activeModalProduct) return;
-        addToCart(activeModalProduct);
+        addToCart(activeModalProduct, activeSelectedColor);
         modalAddBtn.textContent = "Added ✓";
         setTimeout(() => {
           modalAddBtn.textContent = "Add to Cart";
@@ -741,7 +969,7 @@
 
           if (addBtn) {
             addBtn.addEventListener("click", () => {
-              addToCart(item);
+              addToCart(item, "");
               addBtn.textContent = "Added ✓";
               setTimeout(() => {
                 addBtn.textContent = "Add to Cart";

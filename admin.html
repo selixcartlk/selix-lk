@@ -1,242 +1,316 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel | SELIX.LK</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <title>Admin Panel — SELIX.LK</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .admin-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      gap: 24px;
-      margin-top: 24px;
+    :root {
+      --selix-black: #0f172a;
+      --selix-blue: #1d4ed8;
+      --selix-blue-dark: #1e40af;
+      --selix-white: #ffffff;
+      --selix-bg: #f8fafc;
+      --selix-border: #e2e8f0;
+      --selix-muted: #475569;
     }
-    .admin-card {
-      background: var(--bg-white);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 20px;
-    }
-    .admin-form {
-      display: grid;
-      gap: 10px;
-    }
-    .admin-form label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--navy);
-    }
-    .admin-form input[type="text"],
-    .admin-form input[type="number"],
-    .admin-form select,
-    .admin-form textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border-light);
-      border-radius: 7px;
-      font-size: 13px;
-      box-sizing: border-box;
-    }
-    .delivery-toggle-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border-light);
-      border-radius: 7px;
-      background: var(--bg-soft, #f8fafc);
-    }
-    .delivery-toggle-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-      accent-color: var(--navy, #0f172a);
-    }
-    .delivery-toggle-row label {
+
+    body {
       margin: 0;
-      cursor: pointer;
-      user-select: none;
+      background: var(--selix-bg);
+      color: var(--selix-black);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .admin-item-row {
+
+    .adm-topbar {
+      background: var(--selix-black);
+      color: var(--selix-white);
+      border-bottom: 3px solid var(--selix-blue);
+      padding: 12px 16px;
+    }
+
+    .adm-topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border-light);
       flex-wrap: wrap;
     }
-    .admin-item-meta {
-      flex: 1;
-      min-width: 180px;
+
+    .adm-brand {
+      color: var(--selix-white);
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
     }
-    .admin-actions {
+
+    .adm-brand span {
+      color: #60a5fa;
+    }
+
+    .adm-wrap {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+
+    .adm-heading {
+      border-left: 4px solid var(--selix-blue);
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+
+    .adm-heading h1 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .adm-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .adm-card {
+      background: var(--selix-white);
+      border: 1px solid var(--selix-border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .adm-card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      border-left: 3px solid var(--selix-blue);
+      padding-left: 8px;
+    }
+
+    .field-group {
+      margin-bottom: 11px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--selix-black);
+    }
+
+    .field-group input[type="text"],
+    .field-group input[type="number"],
+    .field-group textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 11px;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-save {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--selix-blue);
+      color: var(--selix-white);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save:hover {
+      background: var(--selix-blue-dark);
+    }
+
+    .btn-cancel-edit {
+      padding: 9px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--selix-black);
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .prod-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--selix-border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      flex-wrap: wrap;
+    }
+
+    .prod-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .prod-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--selix-border);
+      background: #fff;
+    }
+
+    .prod-code {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
+    .prod-actions {
       display: flex;
       gap: 8px;
     }
+
     .btn-edit {
-      padding: 6px 10px;
+      padding: 6px 11px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
       border-radius: 6px;
-      border: 1px solid var(--navy);
-      background: var(--bg-white);
-      color: var(--navy);
-      font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.82rem;
       cursor: pointer;
     }
-    .btn-delete {
-      padding: 6px 10px;
+
+    .btn-del {
+      padding: 6px 11px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
       border-radius: 6px;
-      border: none;
-      background: #D9534F;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.82rem;
       cursor: pointer;
     }
-    .order-box {
-      border: 1px solid var(--border-light);
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 10px;
-      background: var(--bg-soft);
-      font-size: 13px;
-    }
-    #adminProtectedContent {
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-    }
-    #adminGateBox {
-      display: none !important;
-    }
-    .site-header {
-      position: relative;
-      z-index: 10;
-      padding: 10px 0;
-    }
-    .brand-logo img {
-      max-height: 44px;
-      width: auto !important;
-      max-width: 160px;
-      object-fit: contain;
-      transform: none !important;
-    }
-    @media (max-width: 860px) {
-      .admin-grid {
+
+    @media (max-width: 820px) {
+      .adm-grid {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="brand-logo" aria-label="SELIX.LK Home">
-        <img src="assets/logo.png" alt="SELIX.LK" />
-      </a>
-      <div class="header-actions" id="authHeaderArea" style="margin-left:auto;">
-        <a href="index.html" class="btn-outline">Storefront</a>
-        <button type="button" class="btn-primary" id="openAuthBtn">Sign In</button>
-      </div>
+  <header class="adm-topbar">
+    <div class="adm-topbar-inner">
+      <a href="index.html" class="adm-brand">SELIX<span>.LK</span> Admin</a>
+      <div id="authHeaderArea" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"></div>
     </div>
   </header>
 
-  <main class="container">
-    <div id="adminGateBox">
-      <h1 class="section-title" style="margin-bottom:8px;">SELIX.LK Admin Access</h1>
-      <p style="color:var(--text-muted); font-size:14px; margin-bottom:16px;">
-        Sign in with your authorized Admin account to manage products and view customer bills.
-      </p>
-      <button type="button" class="btn-primary" id="adminLoginTriggerBtn">Sign In as Admin</button>
-      <p id="adminGateStatus" style="margin-top:12px; font-size:13px; color:#D9534F;"></p>
+  <main class="adm-wrap">
+    <div class="adm-heading">
+      <h1>Product &amp; Order Management</h1>
     </div>
 
-    <div id="adminProtectedContent">
-      <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h1 class="section-title">Product &amp; Order Management</h1>
-        <a href="index.html" class="btn-outline">View Live Store</a>
-      </div>
+    <div id="adminAccessNotice" style="display:none; background:#fff; border:1px solid #fecaca; color:#dc2626; padding:14px; border-radius:10px; margin-bottom:16px; font-weight:600;"></div>
 
-      <div class="admin-grid">
-        <section class="admin-card">
-          <h2 class="section-title" id="formHeading" style="font-size:17px; margin-bottom:12px;">Add New Product</h2>
-          <form class="admin-form" id="productForm">
-            <input type="hidden" id="editProductId" />
+    <div id="adminPanelContent" class="adm-grid">
+      <!-- Add / Edit Product Card -->
+      <section class="adm-card">
+        <h2 id="productFormHeading">Add New Product</h2>
+        <form id="productForm">
+          <input type="hidden" id="editingDocId" value="" />
+          <input type="hidden" id="editingItemId" value="" />
 
-            <div>
-              <label for="prodTitle">Product Title</label>
-              <input type="text" id="prodTitle" required placeholder="e.g. Wireless Earbuds Pro" />
-            </div>
+          <div class="field-group">
+            <label for="prodTitle">Product Title *</label>
+            <input type="text" id="prodTitle" required placeholder="e.g. Wireless Earbuds Pro" />
+          </div>
 
-            <div>
-              <label for="prodCategory">Category</label>
-              <input type="text" id="prodCategory" list="categoryOptions" required placeholder="e.g. Electronics" />
-              <datalist id="categoryOptions">
-                <option value="Electronics"></option>
-                <option value="Accessories"></option>
-                <option value="Fashion"></option>
-                <option value="Home & Living"></option>
-                <option value="Beauty & Care"></option>
-                <option value="Gadgets"></option>
-              </datalist>
-            </div>
+          <div class="field-group">
+            <label for="prodCategory">Category *</label>
+            <input type="text" id="prodCategory" required placeholder="e.g. Electronics" />
+          </div>
 
-            <div>
-              <label for="prodPrice">Price (LKR)</label>
-              <input type="number" id="prodPrice" min="0" step="1" required placeholder="e.g. 4500" />
-            </div>
+          <div class="field-group">
+            <label for="prodPrice">Price (LKR) *</label>
+            <input type="number" id="prodPrice" min="0" step="any" required placeholder="e.g. 4500" />
+          </div>
 
-            <div class="delivery-toggle-row">
-              <input type="checkbox" id="freeDeliveryToggle" />
-              <label for="freeDeliveryToggle">Free Delivery (No delivery fee for this product)</label>
-            </div>
+          <label class="check-row">
+            <input type="checkbox" id="prodFreeDelivery" />
+            <span>Free Delivery (No delivery fee for this product)</span>
+          </label>
 
-            <div id="deliveryFeeWrap">
-              <label for="prodDeliveryFee">Delivery Fee (LKR)</label>
-              <input type="number" id="prodDeliveryFee" min="0" step="1" value="0" placeholder="e.g. 350" />
-            </div>
+          <div class="field-group">
+            <label for="prodDeliveryFee">Delivery Fee (LKR)</label>
+            <input type="number" id="prodDeliveryFee" min="0" step="any" value="0" />
+          </div>
 
-            <div>
-              <label for="prodSales">Sales Count (for Top Sale sort)</label>
-              <input type="number" id="prodSales" min="0" step="1" value="0" />
-            </div>
+          <div class="field-group">
+            <label for="prodSalesCount">Sales Count (for Top Sale sort)</label>
+            <input type="number" id="prodSalesCount" min="0" step="1" value="0" />
+          </div>
 
-            <div>
-              <label for="prodImage">Image URL or Path</label>
-              <input type="text" id="prodImage" placeholder="https://... or assets/item1.jpg" />
-            </div>
+          <div class="field-group">
+            <label for="prodImage">Image URL or Path</label>
+            <input type="text" id="prodImage" placeholder="https://... or assets/logo.png" />
+          </div>
 
-            <div>
-              <label for="prodDesc">Description</label>
-              <textarea id="prodDesc" rows="3" placeholder="Product features, warranty, specs..."></textarea>
-            </div>
+          <div class="field-group">
+            <label for="prodDescription">Description</label>
+            <textarea id="prodDescription" rows="3" placeholder="Product features, warranty, details..."></textarea>
+          </div>
 
-            <div style="display:flex; gap:10px; margin-top:6px;">
-              <button type="submit" class="btn-primary" id="saveProductBtn">Save Product</button>
-              <button type="button" class="btn-outline" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
-            </div>
-          </form>
-        </section>
+          <div id="prodFormMsg" style="font-size:0.85rem; font-weight:600; margin-bottom:8px;"></div>
 
-        <section class="admin-card">
-          <h2 class="section-title" style="font-size:17px; margin-bottom:10px;">Existing Products</h2>
-          <div id="adminProductsList"><p>Loading products...</p></div>
+          <div class="btn-row">
+            <button type="submit" id="saveProdBtn" class="btn-save">Save Product</button>
+            <button type="button" id="cancelEditProdBtn" class="btn-cancel-edit">Cancel Edit</button>
+          </div>
+        </form>
+      </section>
 
-          <h2 class="section-title" style="font-size:17px; margin-top:24px; margin-bottom:8px;">Recent Customer Orders</h2>
-          <div id="adminOrdersList"><p>Loading orders...</p></div>
-        </section>
-      </div>
+      <!-- View / Edit / Delete Existing Products Card -->
+      <section class="adm-card">
+        <h2>Existing Products</h2>
+        <div id="existingProductsList">
+          <p style="color:var(--selix-muted); font-size:0.9rem;">Loading products...</p>
+        </div>
+      </section>
     </div>
   </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>SELIX.LK — Admin Console</p>
-    </div>
-  </footer>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -245,227 +319,268 @@
   <script src="auth.js"></script>
 
   <script>
-    const ADMIN_EMAIL = "selixcart@gmail.com";
-    let cachedAdminProducts = [];
+    (function () {
+      const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
 
-    function formatLKR(amount) {
-      const num = Number(amount) || 0;
-      return "LKR " + num.toLocaleString("en-US");
-    }
+      const form = document.getElementById("productForm");
+      const headingEl = document.getElementById("productFormHeading");
+      const editingDocIdEl = document.getElementById("editingDocId");
+      const editingItemIdEl = document.getElementById("editingItemId");
+      const titleEl = document.getElementById("prodTitle");
+      const catEl = document.getElementById("prodCategory");
+      const priceEl = document.getElementById("prodPrice");
+      const freeDelivEl = document.getElementById("prodFreeDelivery");
+      const delivFeeEl = document.getElementById("prodDeliveryFee");
+      const salesEl = document.getElementById("prodSalesCount");
+      const imgEl = document.getElementById("prodImage");
+      const descEl = document.getElementById("prodDescription");
+      const msgEl = document.getElementById("prodFormMsg");
+      const saveBtn = document.getElementById("saveProdBtn");
+      const cancelEditBtn = document.getElementById("cancelEditProdBtn");
+      const listEl = document.getElementById("existingProductsList");
 
-    function formatDeliveryLabel(product) {
-      const isFree = Boolean(product.freeDelivery);
-      const fee = Number(product.deliveryFee) || 0;
-      if (isFree || fee <= 0) {
-        return "Free Delivery";
-      }
-      return `Delivery: ${formatLKR(fee)}`;
-    }
+      let cachedProducts = [];
 
-    function syncDeliveryFeeUI() {
-      const isFree = document.getElementById("freeDeliveryToggle").checked;
-      const feeInput = document.getElementById("prodDeliveryFee");
-      const feeWrap = document.getElementById("deliveryFeeWrap");
-
-      if (isFree) {
-        feeInput.value = "0";
-        feeInput.disabled = true;
-        if (feeWrap) feeWrap.style.opacity = "0.55";
-      } else {
-        feeInput.disabled = false;
-        if (feeWrap) feeWrap.style.opacity = "1";
-      }
-    }
-
-    function checkAdminAccess(user) {
-      const gateBox = document.getElementById("adminGateBox");
-      const protectedEl = document.getElementById("adminProtectedContent");
-      const statusEl = document.getElementById("adminGateStatus");
-
-      if (gateBox) gateBox.style.setProperty("display", "none", "important");
-      if (protectedEl) protectedEl.style.setProperty("display", "block", "important");
-      if (statusEl) statusEl.textContent = "";
-
-      try {
-        if (typeof loadAdminProducts === "function") loadAdminProducts();
-      } catch (e) {
-        console.error("loadAdminProducts error:", e);
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      try {
-        if (typeof loadAdminOrders === "function") loadAdminOrders();
-      } catch (e) {
-        console.error("loadAdminOrders error:", e);
+      function formatRs(num) {
+        return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
       }
-    }
 
-    function resetProductForm() {
-      document.getElementById("editProductId").value = "";
-      document.getElementById("prodTitle").value = "";
-      document.getElementById("prodCategory").value = "";
-      document.getElementById("prodPrice").value = "";
-      document.getElementById("freeDeliveryToggle").checked = false;
-      document.getElementById("prodDeliveryFee").value = "0";
-      document.getElementById("prodSales").value = "0";
-      document.getElementById("prodImage").value = "";
-      document.getElementById("prodDesc").value = "";
-      document.getElementById("formHeading").textContent = "Add New Product";
-      document.getElementById("saveProductBtn").textContent = "Save Product";
-      document.getElementById("cancelEditBtn").style.display = "none";
-      syncDeliveryFeeUI();
-    }
-
-    function startEditProduct(productId) {
-      const item = cachedAdminProducts.find((p) => p.id === productId);
-      if (!item) return;
-
-      const fee = Number(item.deliveryFee) || 0;
-      const isFree = Boolean(item.freeDelivery) || fee <= 0;
-
-      document.getElementById("editProductId").value = item.id;
-      document.getElementById("prodTitle").value = item.title || "";
-      document.getElementById("prodCategory").value = item.category || "";
-      document.getElementById("prodPrice").value = item.price || 0;
-      document.getElementById("freeDeliveryToggle").checked = isFree;
-      document.getElementById("prodDeliveryFee").value = isFree ? 0 : fee;
-      document.getElementById("prodSales").value = item.salesCount || 0;
-      document.getElementById("prodImage").value = item.image || "";
-      document.getElementById("prodDesc").value = item.description || "";
-      document.getElementById("formHeading").textContent = "Edit Product";
-      document.getElementById("saveProductBtn").textContent = "Update Product";
-      document.getElementById("cancelEditBtn").style.display = "inline-block";
-      syncDeliveryFeeUI();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    async function deleteProductById(productId) {
-      const ok = confirm("Are you sure you want to delete this item?");
-      if (!ok) return;
-      await db.collection("products").doc(productId).delete();
-      if (document.getElementById("editProductId").value === productId) {
-        resetProductForm();
-      }
-      await loadAdminProducts();
-    }
-
-    async function loadAdminProducts() {
-      const listEl = document.getElementById("adminProductsList");
-      listEl.innerHTML = "<p>Loading products...</p>";
-      try {
-        const snap = await db.collection("products").get();
-        cachedAdminProducts = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-
-        if (!cachedAdminProducts.length) {
-          listEl.innerHTML = "<p>No products in database yet. Use the form on the left to add one.</p>";
-          return;
+      freeDelivEl.addEventListener("change", () => {
+        if (freeDelivEl.checked) {
+          delivFeeEl.value = 0;
+          delivFeeEl.disabled = true;
+        } else {
+          delivFeeEl.disabled = false;
         }
-
-        listEl.innerHTML = "";
-        cachedAdminProducts.forEach((p) => {
-          const row = document.createElement("div");
-          row.className = "admin-item-row";
-          row.innerHTML = `
-            <div class="admin-item-meta">
-              <strong>${p.title || "Untitled"}</strong>
-              <div style="font-size:12px; color:#5F6C7B;">
-                ${p.category || "General"} &bull; ${formatLKR(p.price)} &bull; ${formatDeliveryLabel(p)} &bull; Sales: ${Number(p.salesCount) || 0}
-              </div>
-            </div>
-            <div class="admin-actions">
-              <button type="button" class="btn-edit">Edit</button>
-              <button type="button" class="btn-delete">Delete</button>
-            </div>
-          `;
-          row.querySelector(".btn-edit").addEventListener("click", () => startEditProduct(p.id));
-          row.querySelector(".btn-delete").addEventListener("click", () => deleteProductById(p.id));
-          listEl.appendChild(row);
-        });
-      } catch (err) {
-        console.error(err);
-        listEl.innerHTML = "<p>Error loading products.</p>";
-      }
-    }
-
-    async function loadAdminOrders() {
-      const listEl = document.getElementById("adminOrdersList");
-      listEl.innerHTML = "<p>Loading orders...</p>";
-      try {
-        const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(20).get();
-        if (snap.empty) {
-          listEl.innerHTML = "<p>No customer orders generated yet.</p>";
-          return;
-        }
-
-        listEl.innerHTML = "";
-        snap.forEach((doc) => {
-          const o = doc.data();
-          const itemsSummary = (o.items || [])
-            .map((i) => `${i.title} (x${i.qty || 1})`)
-            .join(", ");
-
-          const box = document.createElement("div");
-          box.className = "order-box";
-          box.innerHTML = `
-            <div style="display:flex; justify-content:space-between; gap:8px;">
-              <strong>Bill #${doc.id.slice(0, 8).toUpperCase()} (${o.selixId || "GUEST"})</strong>
-              <span style="color:#F37021; font-weight:700;">${formatLKR(o.totalAmount)}</span>
-            </div>
-            <div style="margin-top:4px;"><strong>Customer:</strong> ${o.customerName || ""} (${o.phone || ""})</div>
-            <div><strong>Address:</strong> ${o.address || ""}</div>
-            <div><strong>Payment:</strong> ${o.paymentMethod || ""}</div>
-            <div style="margin-top:4px; color:#5F6C7B;"><strong>Items:</strong> ${itemsSummary}</div>
-          `;
-          listEl.appendChild(box);
-        });
-      } catch (err) {
-        console.error(err);
-        listEl.innerHTML = "<p>Could not load orders.</p>";
-      }
-    }
-
-    document.getElementById("freeDeliveryToggle").addEventListener("change", syncDeliveryFeeUI);
-
-    document.getElementById("productForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const editId = document.getElementById("editProductId").value.trim();
-      const freeDelivery = document.getElementById("freeDeliveryToggle").checked;
-      const rawFee = Number(document.getElementById("prodDeliveryFee").value) || 0;
-      const deliveryFee = freeDelivery ? 0 : Math.max(0, rawFee);
-
-      const payload = {
-        title: document.getElementById("prodTitle").value.trim(),
-        category: document.getElementById("prodCategory").value.trim(),
-        price: Number(document.getElementById("prodPrice").value) || 0,
-        freeDelivery,
-        deliveryFee,
-        salesCount: Number(document.getElementById("prodSales").value) || 0,
-        image: document.getElementById("prodImage").value.trim() || "assets/logo.png",
-        description: document.getElementById("prodDesc").value.trim(),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-
-      if (editId) {
-        await db.collection("products").doc(editId).update(payload);
-      } else {
-        payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-        await db.collection("products").add(payload);
-      }
-
-      resetProductForm();
-      await loadAdminProducts();
-    });
-
-    document.getElementById("cancelEditBtn").addEventListener("click", resetProductForm);
-    document.getElementById("adminLoginTriggerBtn").addEventListener("click", () => {
-      openAuthModal((userObj) => {
-        checkAdminAccess(userObj);
       });
-    });
 
-    syncDeliveryFeeUI();
-    auth.onAuthStateChanged((user) => {
-      checkAdminAccess(user);
-    });
+      function resetProductForm() {
+        form.reset();
+        editingDocIdEl.value = "";
+        editingItemIdEl.value = "";
+        delivFeeEl.disabled = false;
+        delivFeeEl.value = 0;
+        salesEl.value = 0;
+        headingEl.textContent = "Add New Product";
+        saveBtn.textContent = "Save Product";
+        cancelEditBtn.style.display = "none";
+      }
+
+      cancelEditBtn.addEventListener("click", () => {
+        msgEl.textContent = "";
+        resetProductForm();
+      });
+
+      async function generateNextProductId() {
+        const counterRef = dbRef.collection("counters").doc("productCounter");
+        return dbRef.runTransaction(async (tx) => {
+          const snap = await tx.get(counterRef);
+          const cur = snap.exists ? (Number(snap.data().lastNumber) || 0) : 0;
+          const next = cur + 1;
+          tx.set(counterRef, { lastNumber: next }, { merge: true });
+          return "P" + String(next).padStart(3, "0");
+        });
+      }
+
+      async function loadProducts() {
+        if (!dbRef || !listEl) return;
+        try {
+          const snap = await dbRef.collection("Products").get();
+          cachedProducts = snap.docs
+            .map((d) => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => String(a.itemId || "").localeCompare(String(b.itemId || "")));
+
+          if (!cachedProducts.length) {
+            listEl.innerHTML = `<p style="color:var(--selix-muted); font-size:0.9rem;">No products in database.</p>`;
+            return;
+          }
+
+          listEl.innerHTML = cachedProducts
+            .map((p, i) => {
+              const code = esc(p.itemId || "P" + String(i + 1).padStart(3, "0"));
+              const name = esc(p.name || p.title || "Untitled");
+              const cat = esc(p.category || "General");
+              const priceText = formatRs(p.price ?? p.Price ?? 0);
+              const feeVal = Number(p.deliveryFee ?? p.DeliveryFee ?? 0) || 0;
+              const isFree = Boolean(p.freeDelivery ?? p.FreeDelivery ?? false) || feeVal <= 0;
+              const delivText = isFree ? "Free Delivery" : `Delivery: ${formatRs(feeVal)}`;
+              const salesVal = Number(p.salesCount) || 0;
+              const imgSrc = esc(p.image || "assets/logo.png");
+
+              return `
+                <div class="prod-list-item" data-doc-id="${esc(p.docId)}">
+                  <div class="prod-left">
+                    <img src="${imgSrc}" alt="${name}" class="prod-thumb" />
+                    <div>
+                      <div><span class="prod-code">${code}</span><strong>${name}</strong></div>
+                      <div style="font-size:0.82rem; color:var(--selix-muted); margin-top:2px;">
+                        ${cat} &bull; <strong>${priceText}</strong> &bull; ${delivText} &bull; Sales: ${salesVal}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="prod-actions">
+                    <button type="button" class="btn-edit edit-prod-btn" data-doc-id="${esc(p.docId)}">Edit</button>
+                    <button type="button" class="btn-del del-prod-btn" data-doc-id="${esc(p.docId)}">Delete</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          listEl.querySelectorAll(".edit-prod-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const docId = btn.getAttribute("data-doc-id");
+              const prod = cachedProducts.find((item) => item.docId === docId);
+              if (!prod) return;
+
+              editingDocIdEl.value = prod.docId;
+              editingItemIdEl.value = prod.itemId || "";
+              titleEl.value = prod.name || prod.title || "";
+              catEl.value = prod.category || "";
+              priceEl.value = Number(prod.price ?? prod.Price ?? 0);
+
+              const feeVal = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
+              const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || feeVal <= 0;
+              freeDelivEl.checked = isFree;
+              delivFeeEl.disabled = isFree;
+              delivFeeEl.value = isFree ? 0 : feeVal;
+
+              salesEl.value = Number(prod.salesCount) || 0;
+              imgEl.value = prod.image || "";
+              descEl.value = prod.description || "";
+
+              headingEl.textContent = `Edit Product (${prod.itemId || "Item"})`;
+              saveBtn.textContent = "Update Item";
+              cancelEditBtn.style.display = "inline-block";
+              msgEl.textContent = "";
+              titleEl.focus();
+            });
+          });
+
+          listEl.querySelectorAll(".del-prod-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const docId = btn.getAttribute("data-doc-id");
+              const prod = cachedProducts.find((item) => item.docId === docId);
+              const label = prod ? `${prod.itemId || ""} - ${prod.name || "Item"}` : "this item";
+              if (!confirm(`Delete ${label}?`)) return;
+
+              btn.disabled = true;
+              btn.textContent = "Deleting...";
+              try {
+                await dbRef.collection("Products").doc(docId).delete();
+                if (editingDocIdEl.value === docId) {
+                  resetProductForm();
+                }
+                msgEl.style.color = "#15803d";
+                msgEl.textContent = "Item deleted.";
+                await loadProducts();
+              } catch (err) {
+                console.error("Delete failed:", err);
+                msgEl.style.color = "#dc2626";
+                msgEl.textContent = "Failed to delete item.";
+                btn.disabled = false;
+                btn.textContent = "Delete";
+              }
+            });
+          });
+        } catch (err) {
+          console.error("Load products failed:", err);
+          listEl.innerHTML = `<p style="color:#dc2626; font-size:0.9rem;">Could not load products.</p>`;
+        }
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!dbRef) {
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "Database connection missing.";
+          return;
+        }
+
+        const name = titleEl.value.trim();
+        const category = catEl.value.trim();
+        const price = Number(priceEl.value) || 0;
+        const isFree = Boolean(freeDelivEl.checked);
+        const deliveryFee = isFree ? 0 : Math.max(0, Number(delivFeeEl.value) || 0);
+        const salesCount = Math.max(0, parseInt(salesEl.value, 10) || 0);
+        const image = imgEl.value.trim() || "assets/logo.png";
+        const description = descEl.value.trim();
+
+        if (!name || !category || price < 0) {
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "Please fill required product fields.";
+          return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+        msgEl.textContent = "";
+
+        try {
+          const existingDocId = editingDocIdEl.value.trim();
+          if (existingDocId) {
+            const itemId = editingItemIdEl.value.trim() || (await generateNextProductId());
+            await dbRef.collection("Products").doc(existingDocId).update({
+              itemId,
+              name,
+              title: name,
+              category,
+              price,
+              freeDelivery: deliveryFee <= 0,
+              deliveryFee,
+              salesCount,
+              image,
+              description,
+              updatedAt: new Date().toISOString()
+            });
+            msgEl.style.color = "#15803d";
+            msgEl.textContent = `Updated ${itemId} (${name}).`;
+            resetProductForm();
+          } else {
+            const itemId = await generateNextProductId();
+            await dbRef.collection("Products").add({
+              itemId,
+              name,
+              title: name,
+              category,
+              price,
+              freeDelivery: deliveryFee <= 0,
+              deliveryFee,
+              salesCount,
+              image,
+              description,
+              createdAt: new Date().toISOString()
+            });
+            msgEl.style.color = "#15803d";
+            msgEl.textContent = `Added ${itemId} (${name}).`;
+            resetProductForm();
+          }
+
+          await loadProducts();
+        } catch (err) {
+          console.error("Save product failed:", err);
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "Failed to save product. Check Firestore rules/console.";
+        } finally {
+          saveBtn.disabled = false;
+          if (!editingDocIdEl.value) {
+            saveBtn.textContent = "Save Product";
+          } else {
+            saveBtn.textContent = "Update Item";
+          }
+        }
+      });
+
+      loadProducts();
+    })();
   </script>
 </body>
 </html>

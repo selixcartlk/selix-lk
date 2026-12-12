@@ -196,6 +196,17 @@
       margin-right: 6px;
     }
 
+    .offer-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
     .prod-actions {
       display: flex;
       gap: 8px;
@@ -255,17 +266,27 @@
 
           <div class="field-group">
             <label for="prodTitle">Product Title *</label>
-            <input type="text" id="prodTitle" required placeholder="e.g. Wireless Earbuds Pro" />
+            <input type="text" id="prodTitle" required placeholder="e.g. Air Pod Pro (Black)" />
           </div>
 
           <div class="field-group">
             <label for="prodCategory">Category *</label>
-            <input type="text" id="prodCategory" required placeholder="e.g. Electronics" />
+            <input type="text" id="prodCategory" required placeholder="e.g. Audio & Earbuds" />
           </div>
 
           <div class="field-group">
-            <label for="prodPrice">Price (LKR) *</label>
+            <label for="prodPrice">Regular Price (LKR) *</label>
             <input type="number" id="prodPrice" min="0" step="any" required placeholder="e.g. 4500" />
+          </div>
+
+          <div class="field-group">
+            <label for="prodOfferPrice">Offer Price (LKR) (Optional)</label>
+            <input type="number" id="prodOfferPrice" min="0" step="any" placeholder="Leave empty if no offer, e.g. 3990" />
+          </div>
+
+          <div class="field-group">
+            <label for="prodOfferTag">Offer Tag / Label (Optional)</label>
+            <input type="text" id="prodOfferTag" placeholder="e.g. 10% OFF or Special Offer" />
           </div>
 
           <label class="check-row">
@@ -285,7 +306,7 @@
 
           <div class="field-group">
             <label for="prodImage">Image URL or Path</label>
-            <input type="text" id="prodImage" placeholder="https://... or assets/logo.png" />
+            <input type="text" id="prodImage" placeholder="https://... or assets/airpod-pro-black.jpg" />
           </div>
 
           <div class="field-group">
@@ -329,6 +350,8 @@
       const titleEl = document.getElementById("prodTitle");
       const catEl = document.getElementById("prodCategory");
       const priceEl = document.getElementById("prodPrice");
+      const offerPriceEl = document.getElementById("prodOfferPrice");
+      const offerTagEl = document.getElementById("prodOfferTag");
       const freeDelivEl = document.getElementById("prodFreeDelivery");
       const delivFeeEl = document.getElementById("prodDeliveryFee");
       const salesEl = document.getElementById("prodSalesCount");
@@ -353,6 +376,15 @@
         return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
       }
 
+      function resolveEffectivePrice(regularPrice, offerPrice) {
+        const reg = Math.max(0, Number(regularPrice) || 0);
+        const off = Number(offerPrice) || 0;
+        if (off > 0 && (reg <= 0 || off < reg)) {
+          return off;
+        }
+        return reg;
+      }
+
       freeDelivEl.addEventListener("change", () => {
         if (freeDelivEl.checked) {
           delivFeeEl.value = 0;
@@ -366,6 +398,8 @@
         form.reset();
         editingDocIdEl.value = "";
         editingItemIdEl.value = "";
+        offerPriceEl.value = "";
+        offerTagEl.value = "";
         delivFeeEl.disabled = false;
         delivFeeEl.value = 0;
         salesEl.value = 0;
@@ -408,7 +442,20 @@
               const code = esc(p.itemId || "P" + String(i + 1).padStart(3, "0"));
               const name = esc(p.name || p.title || "Untitled");
               const cat = esc(p.category || "General");
-              const priceText = formatRs(p.price ?? p.Price ?? 0);
+              const regPrice = Number(p.regularPrice ?? p.price ?? p.Price ?? 0) || 0;
+              const rawOffer = Number(p.offerPrice) || 0;
+              const hasOffer = rawOffer > 0 && (regPrice <= 0 || rawOffer < regPrice);
+              const effPrice = resolveEffectivePrice(regPrice, rawOffer);
+              const tagText = esc(p.offerTag || (hasOffer ? "OFFER" : ""));
+
+              const priceDisplay = hasOffer
+                ? `<span style="text-decoration:line-through; color:#94a3b8; margin-right:4px;">${formatRs(regPrice)}</span><strong>${formatRs(effPrice)}</strong>`
+                : `<strong>${formatRs(effPrice)}</strong>`;
+
+              const offerBadgeHtml = hasOffer
+                ? `<span class="offer-badge">${tagText || "OFFER"}</span>`
+                : "";
+
               const feeVal = Number(p.deliveryFee ?? p.DeliveryFee ?? 0) || 0;
               const isFree = Boolean(p.freeDelivery ?? p.FreeDelivery ?? false) || feeVal <= 0;
               const delivText = isFree ? "Free Delivery" : `Delivery: ${formatRs(feeVal)}`;
@@ -420,9 +467,9 @@
                   <div class="prod-left">
                     <img src="${imgSrc}" alt="${name}" class="prod-thumb" />
                     <div>
-                      <div><span class="prod-code">${code}</span><strong>${name}</strong></div>
+                      <div><span class="prod-code">${code}</span><strong>${name}</strong>${offerBadgeHtml}</div>
                       <div style="font-size:0.82rem; color:var(--selix-muted); margin-top:2px;">
-                        ${cat} &bull; <strong>${priceText}</strong> &bull; ${delivText} &bull; Sales: ${salesVal}
+                        ${cat} &bull; ${priceDisplay} &bull; ${delivText} &bull; Sales: ${salesVal}
                       </div>
                     </div>
                   </div>
@@ -445,7 +492,9 @@
               editingItemIdEl.value = prod.itemId || "";
               titleEl.value = prod.name || prod.title || "";
               catEl.value = prod.category || "";
-              priceEl.value = Number(prod.price ?? prod.Price ?? 0);
+              priceEl.value = Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0);
+              offerPriceEl.value = Number(prod.offerPrice) > 0 ? Number(prod.offerPrice) : "";
+              offerTagEl.value = prod.offerTag || "";
 
               const feeVal = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
               const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || feeVal <= 0;
@@ -507,14 +556,20 @@
 
         const name = titleEl.value.trim();
         const category = catEl.value.trim();
-        const price = Number(priceEl.value) || 0;
+        const regularPrice = Math.max(0, Number(priceEl.value) || 0);
+        const rawOffer = offerPriceEl.value.trim() !== "" ? Math.max(0, Number(offerPriceEl.value) || 0) : 0;
+        const hasOffer = rawOffer > 0 && (regularPrice <= 0 || rawOffer < regularPrice);
+        const offerPrice = hasOffer ? rawOffer : 0;
+        const offerTag = hasOffer ? (offerTagEl.value.trim() || "SPECIAL OFFER") : "";
+        const effectivePrice = resolveEffectivePrice(regularPrice, offerPrice);
+
         const isFree = Boolean(freeDelivEl.checked);
         const deliveryFee = isFree ? 0 : Math.max(0, Number(delivFeeEl.value) || 0);
         const salesCount = Math.max(0, parseInt(salesEl.value, 10) || 0);
         const image = imgEl.value.trim() || "assets/logo.png";
         const description = descEl.value.trim();
 
-        if (!name || !category || price < 0) {
+        if (!name || !category) {
           msgEl.style.color = "#dc2626";
           msgEl.textContent = "Please fill required product fields.";
           return;
@@ -526,19 +581,27 @@
 
         try {
           const existingDocId = editingDocIdEl.value.trim();
+          const payload = {
+            name,
+            title: name,
+            category,
+            regularPrice,
+            offerPrice,
+            hasOffer,
+            offerTag,
+            price: effectivePrice,
+            freeDelivery: deliveryFee <= 0,
+            deliveryFee,
+            salesCount,
+            image,
+            description
+          };
+
           if (existingDocId) {
             const itemId = editingItemIdEl.value.trim() || (await generateNextProductId());
             await dbRef.collection("Products").doc(existingDocId).update({
               itemId,
-              name,
-              title: name,
-              category,
-              price,
-              freeDelivery: deliveryFee <= 0,
-              deliveryFee,
-              salesCount,
-              image,
-              description,
+              ...payload,
               updatedAt: new Date().toISOString()
             });
             msgEl.style.color = "#15803d";
@@ -548,15 +611,7 @@
             const itemId = await generateNextProductId();
             await dbRef.collection("Products").add({
               itemId,
-              name,
-              title: name,
-              category,
-              price,
-              freeDelivery: deliveryFee <= 0,
-              deliveryFee,
-              salesCount,
-              image,
-              description,
+              ...payload,
               createdAt: new Date().toISOString()
             });
             msgEl.style.color = "#15803d";

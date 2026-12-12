@@ -179,7 +179,7 @@ function buildSelixBillHtml(orderData, fallbackDocId) {
         <div class="grand"><span>Grand Total:</span><span>${formatAuthRs(p.grandTotal)}</span></div>
       </div>
       <div class="wa-note">
-        අපේ officer කෙනෙක් ඉක්මනින් WhatsApp හරහා ඔබව සම්බන්ධ කර ගනී.
+        One of our officers will contact you shortly via Whatsapp.
       </div>
       <div class="btns">
         <button type="button" class="b1" onclick="window.print()">Save as PDF / Print</button>

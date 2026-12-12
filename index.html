@@ -30,7 +30,7 @@
     .top-bar {
       background: var(--white);
       color: var(--text);
-      border-bottom: 2px solid var(--border);
+      border-bottom: 2px solid var(--blue);
       box-shadow: 0 2px 8px rgba(15, 23, 55, 0.05);
       padding: 10px 16px;
       position: sticky;
@@ -51,11 +51,11 @@
     .brand-box {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       text-decoration: none;
       font-weight: 900;
       font-size: 1.2rem;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
 
     .brand-box img {
@@ -66,6 +66,12 @@
       border-radius: 6px;
       border: 1px solid var(--border);
       padding: 2px;
+    }
+
+    .brand-name-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0;
     }
 
     .brand-selix {
@@ -87,10 +93,16 @@
       width: 100%;
       padding: 8px 12px;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border: 1.5px solid var(--blue);
       background: #ffffff;
       color: #0f172a;
       font-size: 0.9rem;
+      outline: none;
+    }
+
+    .header-search-input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
     }
 
     .page-container {
@@ -101,7 +113,7 @@
 
     .hero-strip {
       max-width: 960px;
-      margin: 0 auto 22px;
+      margin: 0 auto 20px;
       background: linear-gradient(125deg, #0f2137 0%, #173459 60%, #1e3a8a 100%);
       color: #ffffff;
       padding: 22px 24px;
@@ -173,6 +185,14 @@
       border-radius: 8px;
       font-weight: 700;
       font-size: 0.88rem;
+    }
+
+    .banner-bottom-divider {
+      max-width: 960px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+      margin: 0 auto 20px;
+      border: none;
     }
 
     .controls-row {
@@ -402,7 +422,7 @@
     <div class="top-bar-inner">
       <a href="index.html" class="brand-box">
         <img src="assets/logo.png" alt="SELIX.LK Logo" />
-        <span class="brand-selix">Selix</span><span class="brand-lk">.Lk</span>
+        <span class="brand-name-group"><span class="brand-selix">Selix</span><span class="brand-lk">.Lk</span></span>
       </a>
 
       <div class="header-search-wrap">
@@ -427,6 +447,8 @@
         </div>
       </div>
     </section>
+
+    <div class="banner-bottom-divider"></div>
 
     <div class="controls-row">
       <div id="categoryBar" class="category-bar">

@@ -211,16 +211,27 @@
       return "LKR " + num.toLocaleString("en-US");
     }
 
-    function checkAdminAccess(user) {
-      const gateBox = document.getElementById("adminGateBox");
-      const protectedEl = document.getElementById("adminProtectedContent");
-      const statusEl = document.getElementById("adminGateStatus");
+  function checkAdminAccess(user) {
+  const gateBox = document.getElementById("adminGateBox");
+  const protectedEl = document.getElementById("adminProtectedContent");
+  const statusEl = document.getElementById("adminGateStatus");
 
-      if (gateBox) gateBox.style.display = "none";
-  if (protectedEl) protectedEl.style.display = "block";
-  loadAdminProducts();
-  loadAdminOrders();
-    }
+  if (gateBox) gateBox.style.setProperty("display", "none", "important");
+  if (protectedEl) protectedEl.style.setProperty("display", "block", "important");
+  if (statusEl) statusEl.textContent = "";
+
+  try {
+    if (typeof loadAdminProducts === "function") loadAdminProducts();
+  } catch (e) {
+    console.error("loadAdminProducts error:", e);
+  }
+
+  try {
+    if (typeof loadAdminOrders === "function") loadAdminOrders();
+  } catch (e) {
+    console.error("loadAdminOrders error:", e);
+  }
+}
 
     function resetProductForm() {
       document.getElementById("editProductId").value = "";

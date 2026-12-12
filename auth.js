@@ -389,17 +389,22 @@ function updateAuthHeaderUI() {
   const headerArea = document.getElementById("authHeaderArea");
   if (!headerArea) return;
 
+  headerArea.style.display = "flex";
+  headerArea.style.flexWrap = "wrap";
+  headerArea.style.alignItems = "center";
+  headerArea.style.gap = "8px";
+
   const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
   const totalQty = cart.reduce((sum, entry) => sum + (Number(entry.qty) || 1), 0);
 
   if (currentSelixUser) {
     headerArea.innerHTML = `
-      <a href="cart.html" class="btn-outline">Cart (<span id="cartCount">${totalQty}</span>)</a>
-      <button type="button" class="btn-outline" id="openMyProfileOrdersHeaderBtn">My Profile &amp; Orders</button>
-      <span style="font-size:12px; font-weight:700; color:#0F2137; background:#EAF8FF; padding:6px 10px; border-radius:6px;">
-        ${escapeAuthHtml(currentSelixUser.selixId)} · ${escapeAuthHtml(currentSelixUser.name)}
+      <a href="cart.html" class="btn-outline" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Cart (${totalQty})</a>
+      <button type="button" class="btn-outline" id="openMyProfileOrdersHeaderBtn" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Profile &amp; Orders</button>
+      <span style="font-size:11px; font-weight:700; color:#0F2137; background:#EAF8FF; padding:6px 9px; border-radius:999px; white-space:nowrap;">
+        ${escapeAuthHtml(currentSelixUser.selixId)}
       </span>
-      <button type="button" class="btn-outline" id="logoutHeaderBtn">Sign Out</button>
+      <button type="button" class="btn-outline" id="logoutHeaderBtn" style="padding:7px 10px; font-size:12px; white-space:nowrap;">Sign Out</button>
     `;
     const profBtn = document.getElementById("openMyProfileOrdersHeaderBtn");
     if (profBtn) profBtn.addEventListener("click", openSelixProfileAndOrdersModal);
@@ -408,9 +413,9 @@ function updateAuthHeaderUI() {
     if (outBtn) outBtn.addEventListener("click", handleLogout);
   } else {
     headerArea.innerHTML = `
-      <a href="cart.html" class="btn-outline">Cart (<span id="cartCount">${totalQty}</span>)</a>
-      <button type="button" class="btn-outline" id="openMyProfileOrdersGuestBtn">My Profile &amp; Orders</button>
-      <button type="button" class="btn-primary" id="openAuthBtn">Sign In</button>
+      <a href="cart.html" class="btn-outline" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Cart (${totalQty})</a>
+      <button type="button" class="btn-outline" id="openMyProfileOrdersGuestBtn" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Profile &amp; Orders</button>
+      <button type="button" class="btn-primary" id="openAuthBtn" style="padding:7px 12px; font-size:12px; white-space:nowrap;">Sign In</button>
     `;
     const guestProfBtn = document.getElementById("openMyProfileOrdersGuestBtn");
     if (guestProfBtn) guestProfBtn.addEventListener("click", openSelixProfileAndOrdersModal);

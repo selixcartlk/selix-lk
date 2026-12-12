@@ -248,7 +248,7 @@ function renderSelixBillIntoElement(targetEl, orderData, fallbackDocId) {
         </div>
 
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:8px; padding:10px 12px; font-size:12px; font-weight:600; color:#0f172a; margin-bottom:12px;">
-          අපේ officer කෙනෙක් ඉක්මනින් WhatsApp හරහා ඔබව සම්බන්ධ කර ගනී.
+          One of our officers will contact you shortly via Whatsapp..
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">

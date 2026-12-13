@@ -219,6 +219,38 @@
       cursor: pointer;
     }
 
+    .search-bar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .adm-search-input {
+      flex: 1;
+      min-width: 210px;
+      max-width: 360px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    .adm-search-input:focus {
+      outline: none;
+      border-color: var(--selix-blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .count-hint {
+      font-size: 0.8rem;
+      color: var(--selix-muted);
+      font-weight: 600;
+    }
+
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -316,7 +348,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .status-pill {
@@ -468,7 +500,18 @@
 
         <!-- Products Table Card -->
         <section class="adm-card" style="margin-bottom:0;">
-          <h2>Products Table</h2>
+          <div class="orders-toolbar">
+            <h2 style="margin:0;">Products Table</h2>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span id="productsCountHint" class="count-hint"></span>
+              <button type="button" id="toggleAllProductsBtn" class="btn-edit">Show All</button>
+            </div>
+          </div>
+
+          <div class="search-bar-row">
+            <input type="text" id="productSearchInput" class="adm-search-input" placeholder="Search items by ID (P001), name, category, color..." />
+          </div>
+
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -495,8 +538,17 @@
       <section class="adm-card">
         <div class="orders-toolbar">
           <h2 style="margin:0;">Customers Table (Protected Archive)</h2>
-          <button type="button" id="exportCustomersCsvBtn" class="btn-edit">Export Customers CSV</button>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="customersCountHint" class="count-hint"></span>
+            <button type="button" id="toggleAllCustomersBtn" class="btn-edit">Show All</button>
+            <button type="button" id="exportCustomersCsvBtn" class="btn-edit">Export Customers CSV</button>
+          </div>
         </div>
+
+        <div class="search-bar-row">
+          <input type="text" id="customerSearchInput" class="adm-search-input" placeholder="Search customers by name, Selix ID (S001), phone, WhatsApp, address..." />
+        </div>
+
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -523,6 +575,8 @@
         <div class="orders-toolbar">
           <h2 style="margin:0;">Orders Table (Protected Archive)</h2>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="ordersCountHint" class="count-hint"></span>
+            <button type="button" id="toggleAllOrdersBtn" class="btn-edit">Show All</button>
             <select id="orderStatusFilter" class="status-select">
               <option value="ALL">All Statuses</option>
               <option value="Pending">Pending</option>
@@ -532,7 +586,12 @@
             </select>
             <button type="button" id="refreshOrdersBtn" class="btn-edit">Refresh</button>
             <button type="button" id="exportOrdersCsvBtn" class="btn-edit">Export Orders CSV</button>
+            <button type="button" id="clearActiveOrdersBtn" class="btn-del">Clear Active Table</button>
           </div>
+        </div>
+
+        <div class="search-bar-row">
+          <input type="text" id="orderSearchInput" class="adm-search-input" placeholder="Search orders by Order ID (ORD001), customer, Selix ID, phone, item..." />
         </div>
 
         <div id="orderActionMsg" style="font-size:0.85rem; font-weight:700; margin-bottom:10px;"></div>
@@ -547,7 +606,7 @@
                 <th>Items &amp; Colors</th>
                 <th>Total</th>
                 <th>Status</th>
-                <th>Update Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="adminOrdersList">
@@ -569,6 +628,7 @@
     (function () {
       const ADMIN_PASSCODE = "SELIX2026";
       const PASSCODE_SESSION_KEY = "selix_admin_unlocked";
+      const DEFAULT_PAGE_LIMIT = 10;
 
       // Protected archive collections (delete blocked in Firestore rules)
       const ARCHIVE_PRODUCTS_COL = "ProductsArchive";
@@ -603,19 +663,32 @@
       const saveBtn = document.getElementById("saveProdBtn");
       const cancelEditBtn = document.getElementById("cancelEditProdBtn");
       const listEl = document.getElementById("existingProductsList");
+      const productSearchInputEl = document.getElementById("productSearchInput");
+      const productsCountHintEl = document.getElementById("productsCountHint");
+      const toggleAllProductsBtn = document.getElementById("toggleAllProductsBtn");
 
       const customersTableBodyEl = document.getElementById("adminCustomersTableBody");
+      const customerSearchInputEl = document.getElementById("customerSearchInput");
+      const customersCountHintEl = document.getElementById("customersCountHint");
+      const toggleAllCustomersBtn = document.getElementById("toggleAllCustomersBtn");
       const exportCustomersCsvBtn = document.getElementById("exportCustomersCsvBtn");
 
       const ordersListEl = document.getElementById("adminOrdersList");
+      const orderSearchInputEl = document.getElementById("orderSearchInput");
+      const ordersCountHintEl = document.getElementById("ordersCountHint");
+      const toggleAllOrdersBtn = document.getElementById("toggleAllOrdersBtn");
       const orderFilterEl = document.getElementById("orderStatusFilter");
       const refreshOrdersBtn = document.getElementById("refreshOrdersBtn");
       const exportCsvBtn = document.getElementById("exportOrdersCsvBtn");
+      const clearActiveOrdersBtn = document.getElementById("clearActiveOrdersBtn");
       const orderActionMsgEl = document.getElementById("orderActionMsg");
 
       let cachedProducts = [];
       let cachedOrders = [];
       let derivedCustomers = [];
+      let showAllProducts = false;
+      let showAllCustomers = false;
+      let showAllOrders = false;
       let isUnlocked = false;
 
       function esc(str) {
@@ -746,6 +819,150 @@
         }, { merge: true });
       }
 
+      function renderProductsTable() {
+        if (!listEl) return;
+        const q = (productSearchInputEl ? productSearchInputEl.value : "").trim().toLowerCase();
+
+        const matched = cachedProducts.filter((p) => {
+          if (!q) return true;
+          const haystack = [
+            p.itemId,
+            p.name,
+            p.title,
+            p.category,
+            p.offerTag,
+            parseColorsInput(p.colors).join(" ")
+          ]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+
+        const visible = q || showAllProducts ? matched : matched.slice(0, DEFAULT_PAGE_LIMIT);
+
+        if (productsCountHintEl) {
+          productsCountHintEl.textContent = `Showing ${visible.length} of ${matched.length} item(s)`;
+        }
+        if (toggleAllProductsBtn) {
+          toggleAllProductsBtn.style.display = !q && matched.length > DEFAULT_PAGE_LIMIT ? "inline-block" : "none";
+          toggleAllProductsBtn.textContent = showAllProducts ? "Show Top 10" : `Show All (${matched.length})`;
+        }
+
+        if (!visible.length) {
+          listEl.innerHTML = `<tr><td colspan="8" style="color:var(--selix-muted);">${q ? "No matching items found." : "No products in database."}</td></tr>`;
+          return;
+        }
+
+        listEl.innerHTML = visible
+          .map((p, i) => {
+            const code = esc(p.itemId || "P" + String(i + 1).padStart(3, "0"));
+            const name = esc(p.name || p.title || "Untitled");
+            const cat = esc(p.category || "General");
+            const regPrice = Number(p.regularPrice ?? p.price ?? p.Price ?? 0) || 0;
+            const rawOffer = Number(p.offerPrice) || 0;
+            const hasOffer = rawOffer > 0 && (regPrice <= 0 || rawOffer < regPrice);
+            const effPrice = resolveEffectivePrice(regPrice, rawOffer);
+            const tagText = esc(p.offerTag || (hasOffer ? "OFFER" : ""));
+            const colorsArr = parseColorsInput(p.colors);
+
+            const priceDisplay = hasOffer
+              ? `<span style="text-decoration:line-through; color:#94a3b8; display:block; font-size:0.76rem;">${formatRs(regPrice)}</span><strong>${formatRs(effPrice)}</strong>${tagText ? `<span class="offer-badge">${tagText}</span>` : ""}`
+              : `<strong>${formatRs(effPrice)}</strong>`;
+
+            const colorsHtml = colorsArr.length
+              ? colorsArr.map((c) => `<span class="color-pill-mini">${esc(c)}</span>`).join("")
+              : `<span style="color:#94a3b8;">-</span>`;
+
+            const feeVal = Number(p.deliveryFee ?? p.DeliveryFee ?? 0) || 0;
+            const isFree = Boolean(p.freeDelivery ?? p.FreeDelivery ?? false) || feeVal <= 0;
+            const delivText = isFree ? "Free" : formatRs(feeVal);
+            const imgSrc = esc(p.image || "assets/logo.png");
+
+            return `
+              <tr data-doc-id="${esc(p.docId)}">
+                <td><span class="prod-code">${code}</span></td>
+                <td><img src="${imgSrc}" alt="${name}" class="prod-thumb" /></td>
+                <td><strong>${name}</strong></td>
+                <td>${cat}</td>
+                <td>${priceDisplay}</td>
+                <td>${colorsHtml}</td>
+                <td>${delivText}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn-edit edit-prod-btn" data-doc-id="${esc(p.docId)}">Edit</button>
+                  <button type="button" class="btn-del del-prod-btn" data-doc-id="${esc(p.docId)}">Delete</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll(".edit-prod-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const docId = btn.getAttribute("data-doc-id");
+            const prod = cachedProducts.find((item) => item.docId === docId);
+            if (!prod) return;
+
+            editingDocIdEl.value = prod.docId;
+            editingItemIdEl.value = prod.itemId || "";
+            titleEl.value = prod.name || prod.title || "";
+            catEl.value = prod.category || "";
+            priceEl.value = Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0);
+            offerPriceEl.value = Number(prod.offerPrice) > 0 ? Number(prod.offerPrice) : "";
+            offerTagEl.value = prod.offerTag || "";
+            if (colorsEl) colorsEl.value = parseColorsInput(prod.colors).join(", ");
+
+            const feeVal = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
+            const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || feeVal <= 0;
+            freeDelivEl.checked = isFree;
+            delivFeeEl.disabled = isFree;
+            delivFeeEl.value = isFree ? 0 : feeVal;
+
+            salesEl.value = Number(prod.salesCount) || 0;
+            imgEl.value = prod.image || "";
+            descEl.value = prod.description || "";
+
+            headingEl.textContent = `Edit Product (${prod.itemId || "Item"})`;
+            saveBtn.textContent = "Update Item";
+            cancelEditBtn.style.display = "inline-block";
+            msgEl.textContent = "";
+            titleEl.focus();
+          });
+        });
+
+        listEl.querySelectorAll(".del-prod-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const docId = btn.getAttribute("data-doc-id");
+            const prod = cachedProducts.find((item) => item.docId === docId);
+            const label = prod ? `${prod.itemId || ""} - ${prod.name || "Item"}` : "this item";
+            if (!confirm(`Remove ${label} from active storefront? (Archive record stays protected)`)) return;
+
+            btn.disabled = true;
+            btn.textContent = "Removing...";
+            try {
+              if (prod && prod.itemId) {
+                await saveProductToArchive(prod.itemId, {
+                  name: prod.name || prod.title || "",
+                  category: prod.category || "",
+                  price: Number(prod.price) || 0,
+                  status: "RemovedFromStore"
+                });
+              }
+              await dbRef.collection("Products").doc(docId).delete();
+              if (editingDocIdEl.value === docId) resetProductForm();
+              msgEl.style.color = "#15803d";
+              msgEl.textContent = "Removed from active list (archive kept).";
+              await loadProducts();
+            } catch (err) {
+              console.error("Delete failed:", err);
+              msgEl.style.color = "#dc2626";
+              msgEl.textContent = "Failed to remove item.";
+              btn.disabled = false;
+              btn.textContent = "Delete";
+            }
+          });
+        });
+      }
+
       async function loadProducts() {
         if (!isUnlocked || !dbRef || !listEl) return;
         try {
@@ -754,119 +971,7 @@
             .map((d) => ({ docId: d.id, ...d.data() }))
             .sort((a, b) => String(a.itemId || "").localeCompare(String(b.itemId || "")));
 
-          if (!cachedProducts.length) {
-            listEl.innerHTML = `<tr><td colspan="8" style="color:var(--selix-muted);">No products in database.</td></tr>`;
-            return;
-          }
-
-          listEl.innerHTML = cachedProducts
-            .map((p, i) => {
-              const code = esc(p.itemId || "P" + String(i + 1).padStart(3, "0"));
-              const name = esc(p.name || p.title || "Untitled");
-              const cat = esc(p.category || "General");
-              const regPrice = Number(p.regularPrice ?? p.price ?? p.Price ?? 0) || 0;
-              const rawOffer = Number(p.offerPrice) || 0;
-              const hasOffer = rawOffer > 0 && (regPrice <= 0 || rawOffer < regPrice);
-              const effPrice = resolveEffectivePrice(regPrice, rawOffer);
-              const tagText = esc(p.offerTag || (hasOffer ? "OFFER" : ""));
-              const colorsArr = parseColorsInput(p.colors);
-
-              const priceDisplay = hasOffer
-                ? `<span style="text-decoration:line-through; color:#94a3b8; display:block; font-size:0.76rem;">${formatRs(regPrice)}</span><strong>${formatRs(effPrice)}</strong>${tagText ? `<span class="offer-badge">${tagText}</span>` : ""}`
-                : `<strong>${formatRs(effPrice)}</strong>`;
-
-              const colorsHtml = colorsArr.length
-                ? colorsArr.map((c) => `<span class="color-pill-mini">${esc(c)}</span>`).join("")
-                : `<span style="color:#94a3b8;">-</span>`;
-
-              const feeVal = Number(p.deliveryFee ?? p.DeliveryFee ?? 0) || 0;
-              const isFree = Boolean(p.freeDelivery ?? p.FreeDelivery ?? false) || feeVal <= 0;
-              const delivText = isFree ? "Free" : formatRs(feeVal);
-              const imgSrc = esc(p.image || "assets/logo.png");
-
-              return `
-                <tr data-doc-id="${esc(p.docId)}">
-                  <td><span class="prod-code">${code}</span></td>
-                  <td><img src="${imgSrc}" alt="${name}" class="prod-thumb" /></td>
-                  <td><strong>${name}</strong></td>
-                  <td>${cat}</td>
-                  <td>${priceDisplay}</td>
-                  <td>${colorsHtml}</td>
-                  <td>${delivText}</td>
-                  <td style="white-space:nowrap;">
-                    <button type="button" class="btn-edit edit-prod-btn" data-doc-id="${esc(p.docId)}">Edit</button>
-                    <button type="button" class="btn-del del-prod-btn" data-doc-id="${esc(p.docId)}">Delete</button>
-                  </td>
-                </tr>
-              `;
-            })
-            .join("");
-
-          listEl.querySelectorAll(".edit-prod-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const docId = btn.getAttribute("data-doc-id");
-              const prod = cachedProducts.find((item) => item.docId === docId);
-              if (!prod) return;
-
-              editingDocIdEl.value = prod.docId;
-              editingItemIdEl.value = prod.itemId || "";
-              titleEl.value = prod.name || prod.title || "";
-              catEl.value = prod.category || "";
-              priceEl.value = Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0);
-              offerPriceEl.value = Number(prod.offerPrice) > 0 ? Number(prod.offerPrice) : "";
-              offerTagEl.value = prod.offerTag || "";
-              if (colorsEl) colorsEl.value = parseColorsInput(prod.colors).join(", ");
-
-              const feeVal = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
-              const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || feeVal <= 0;
-              freeDelivEl.checked = isFree;
-              delivFeeEl.disabled = isFree;
-              delivFeeEl.value = isFree ? 0 : feeVal;
-
-              salesEl.value = Number(prod.salesCount) || 0;
-              imgEl.value = prod.image || "";
-              descEl.value = prod.description || "";
-
-              headingEl.textContent = `Edit Product (${prod.itemId || "Item"})`;
-              saveBtn.textContent = "Update Item";
-              cancelEditBtn.style.display = "inline-block";
-              msgEl.textContent = "";
-              titleEl.focus();
-            });
-          });
-
-          listEl.querySelectorAll(".del-prod-btn").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              const docId = btn.getAttribute("data-doc-id");
-              const prod = cachedProducts.find((item) => item.docId === docId);
-              const label = prod ? `${prod.itemId || ""} - ${prod.name || "Item"}` : "this item";
-              if (!confirm(`Remove ${label} from active storefront? (Archive record stays protected)`)) return;
-
-              btn.disabled = true;
-              btn.textContent = "Removing...";
-              try {
-                if (prod && prod.itemId) {
-                  await saveProductToArchive(prod.itemId, {
-                    name: prod.name || prod.title || "",
-                    category: prod.category || "",
-                    price: Number(prod.price) || 0,
-                    status: "RemovedFromStore"
-                  });
-                }
-                await dbRef.collection("Products").doc(docId).delete();
-                if (editingDocIdEl.value === docId) resetProductForm();
-                msgEl.style.color = "#15803d";
-                msgEl.textContent = "Removed from active list (archive kept).";
-                await loadProducts();
-              } catch (err) {
-                console.error("Delete failed:", err);
-                msgEl.style.color = "#dc2626";
-                msgEl.textContent = "Failed to remove item.";
-                btn.disabled = false;
-                btn.textContent = "Delete";
-              }
-            });
-          });
+          renderProductsTable();
         } catch (err) {
           console.error("Load products failed:", err);
           listEl.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Could not load products.</td></tr>`;
@@ -957,46 +1062,32 @@
         }
       });
 
-      function buildAndRenderCustomersTable(orders) {
+      function renderCustomersTable() {
         if (!customersTableBodyEl) return;
-        const map = new Map();
+        const q = (customerSearchInputEl ? customerSearchInputEl.value : "").trim().toLowerCase();
 
-        orders.forEach((ord) => {
-          const phoneKey = String(ord.phone1 || ord.phone || ord.whatsappNo || "").trim();
-          const idKey = String(ord.selixId || "").trim();
-          const nameKey = String(ord.customerName || "Customer").trim();
-          const key = (idKey || phoneKey || nameKey).toLowerCase();
-          if (!key) return;
-
-          const totalVal = Number(ord.total ?? ord.totalAmount ?? 0) || 0;
-          if (!map.has(key)) {
-            map.set(key, {
-              customerName: nameKey || "Customer",
-              selixId: idKey || "-",
-              phone: phoneKey || "-",
-              whatsapp: String(ord.whatsappNo || "-"),
-              address: String(ord.address || "-"),
-              ordersCount: 1,
-              totalSpent: totalVal
-            });
-          } else {
-            const cur = map.get(key);
-            cur.ordersCount += 1;
-            cur.totalSpent += totalVal;
-            if (ord.customerName) cur.customerName = ord.customerName;
-            if (ord.address) cur.address = ord.address;
-            if (ord.whatsappNo) cur.whatsapp = ord.whatsappNo;
-          }
+        const matched = derivedCustomers.filter((c) => {
+          if (!q) return true;
+          const haystack = [c.customerName, c.selixId, c.phone, c.whatsapp, c.address].join(" ").toLowerCase();
+          return haystack.includes(q);
         });
 
-        derivedCustomers = Array.from(map.values()).sort((a, b) => b.totalSpent - a.totalSpent);
+        const visible = q || showAllCustomers ? matched : matched.slice(0, DEFAULT_PAGE_LIMIT);
 
-        if (!derivedCustomers.length) {
-          customersTableBodyEl.innerHTML = `<tr><td colspan="8" style="color:var(--selix-muted);">No customer records yet.</td></tr>`;
+        if (customersCountHintEl) {
+          customersCountHintEl.textContent = `Showing ${visible.length} of ${matched.length} customer(s)`;
+        }
+        if (toggleAllCustomersBtn) {
+          toggleAllCustomersBtn.style.display = !q && matched.length > DEFAULT_PAGE_LIMIT ? "inline-block" : "none";
+          toggleAllCustomersBtn.textContent = showAllCustomers ? "Show Latest 10" : `Show All (${matched.length})`;
+        }
+
+        if (!visible.length) {
+          customersTableBodyEl.innerHTML = `<tr><td colspan="8" style="color:var(--selix-muted);">${q ? "No matching customers found." : "No customer records yet."}</td></tr>`;
           return;
         }
 
-        customersTableBodyEl.innerHTML = derivedCustomers
+        customersTableBodyEl.innerHTML = visible
           .map(
             (c, idx) => `
               <tr>
@@ -1012,6 +1103,51 @@
             `
           )
           .join("");
+      }
+
+      function buildAndRenderCustomersTable(orders) {
+        const map = new Map();
+
+        // Orders are already sorted latest-first so latest customers appear at the top
+        orders.forEach((ord) => {
+          const phoneKey = String(ord.phone1 || ord.phone || ord.whatsappNo || "").trim();
+          const idKey = String(ord.selixId || "").trim();
+          const nameKey = String(ord.customerName || "Customer").trim();
+          const key = (idKey || phoneKey || nameKey).toLowerCase();
+          if (!key) return;
+
+          const totalVal = Number(ord.total ?? ord.totalAmount ?? 0) || 0;
+          const ordDate = String(ord.createdAt || "");
+
+          if (!map.has(key)) {
+            map.set(key, {
+              customerName: nameKey || "Customer",
+              selixId: idKey || "-",
+              phone: phoneKey || "-",
+              whatsapp: String(ord.whatsappNo || "-"),
+              address: String(ord.address || "-"),
+              ordersCount: 1,
+              totalSpent: totalVal,
+              latestOrderAt: ordDate
+            });
+          } else {
+            const cur = map.get(key);
+            cur.ordersCount += 1;
+            cur.totalSpent += totalVal;
+            if (ordDate > cur.latestOrderAt) {
+              cur.latestOrderAt = ordDate;
+              if (ord.customerName) cur.customerName = ord.customerName;
+              if (ord.address) cur.address = ord.address;
+              if (ord.whatsappNo) cur.whatsapp = ord.whatsappNo;
+            }
+          }
+        });
+
+        derivedCustomers = Array.from(map.values()).sort((a, b) =>
+          String(b.latestOrderAt || "").localeCompare(String(a.latestOrderAt || ""))
+        );
+
+        renderCustomersTable();
       }
 
       function downloadCsvFile(filename, headers, rows) {
@@ -1088,13 +1224,40 @@
       function renderOrdersTable() {
         if (!ordersListEl) return;
         const filterVal = orderFilterEl ? orderFilterEl.value : "ALL";
-        const visibleOrders = cachedOrders.filter((ord) => {
-          if (filterVal === "ALL") return true;
-          return String(ord.status || "Pending") === filterVal;
+        const q = (orderSearchInputEl ? orderSearchInputEl.value : "").trim().toLowerCase();
+
+        const matchedOrders = cachedOrders.filter((ord) => {
+          if (filterVal !== "ALL" && String(ord.status || "Pending") !== filterVal) return false;
+          if (!q) return true;
+          const itemsList = Array.isArray(ord.items) ? ord.items : [];
+          const itemsText = itemsList.map((it) => `${it.itemId || ""} ${it.name || it.title || ""}`).join(" ");
+          const haystack = [
+            ord.orderId,
+            ord.customerName,
+            ord.selixId,
+            ord.phone1,
+            ord.phone,
+            ord.whatsappNo,
+            ord.address,
+            itemsText
+          ]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(q);
         });
 
+        const visibleOrders = q || showAllOrders ? matchedOrders : matchedOrders.slice(0, DEFAULT_PAGE_LIMIT);
+
+        if (ordersCountHintEl) {
+          ordersCountHintEl.textContent = `Showing ${visibleOrders.length} of ${matchedOrders.length} order(s)`;
+        }
+        if (toggleAllOrdersBtn) {
+          toggleAllOrdersBtn.style.display = !q && matchedOrders.length > DEFAULT_PAGE_LIMIT ? "inline-block" : "none";
+          toggleAllOrdersBtn.textContent = showAllOrders ? "Show Latest 10" : `Show All (${matchedOrders.length})`;
+        }
+
         if (!visibleOrders.length) {
-          ordersListEl.innerHTML = `<tr><td colspan="7" style="color:var(--selix-muted);">No orders found for this filter.</td></tr>`;
+          ordersListEl.innerHTML = `<tr><td colspan="7" style="color:var(--selix-muted);">No orders found for this filter/search.</td></tr>`;
           return;
         }
 
@@ -1121,6 +1284,10 @@
               .map((st) => `<option value="${st}" ${curStatus === st ? "selected" : ""}>${st}</option>`)
               .join("");
 
+            const delBtnHtml = ord.isActiveOrder
+              ? `<button type="button" class="btn-del del-order-btn" data-order-doc="${esc(ord.docId)}" data-order-code="${code}" style="margin-left:4px;">Delete</button>`
+              : "";
+
             return `
               <tr data-order-doc="${esc(ord.docId)}">
                 <td><span class="prod-code">${code}</span></td>
@@ -1141,6 +1308,7 @@
                     ${optionsHtml}
                   </select>
                   <button type="button" class="btn-update-status update-order-status-btn" data-order-doc="${esc(ord.docId)}">Update</button>
+                  ${delBtnHtml}
                 </td>
               </tr>
             `;
@@ -1160,12 +1328,14 @@
             orderActionMsgEl.textContent = "";
 
             try {
-              await dbRef.collection("Orders").doc(docId).update({
-                status: nextStatus,
-                statusUpdatedAt: new Date().toISOString()
-              });
-
               const ordObj = cachedOrders.find((o) => o.docId === docId);
+              if (ordObj && ordObj.isActiveOrder) {
+                await dbRef.collection("Orders").doc(docId).update({
+                  status: nextStatus,
+                  statusUpdatedAt: new Date().toISOString()
+                });
+              }
+
               if (ordObj) {
                 const archId = String(ordObj.orderId || docId);
                 await dbRef.collection(ARCHIVE_ORDERS_COL).doc(archId).set({
@@ -1188,6 +1358,61 @@
             }
           });
         });
+
+        ordersListEl.querySelectorAll(".del-order-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!isUnlocked || !dbRef) return;
+            const docId = btn.getAttribute("data-order-doc");
+            const code = btn.getAttribute("data-order-code") || docId;
+            if (!confirm(`Delete active order ${code} from Orders table?`)) return;
+
+            btn.disabled = true;
+            btn.textContent = "Deleting...";
+            orderActionMsgEl.textContent = "";
+
+            try {
+              await dbRef.collection("Orders").doc(docId).delete();
+              orderActionMsgEl.style.color = "#15803d";
+              orderActionMsgEl.textContent = `Order ${code} deleted from active Orders.`;
+              await loadOrdersAndCustomers();
+            } catch (err) {
+              console.error("Delete order failed:", err);
+              orderActionMsgEl.style.color = "#dc2626";
+              orderActionMsgEl.textContent = "Failed to delete order (check Firestore delete permission for Orders).";
+              btn.disabled = false;
+              btn.textContent = "Delete";
+            }
+          });
+        });
+      }
+
+      async function clearActiveOrdersTable() {
+        if (!isUnlocked || !dbRef) return;
+        const activeOrders = cachedOrders.filter((o) => o.isActiveOrder);
+        if (!activeOrders.length) {
+          orderActionMsgEl.style.color = "#dc2626";
+          orderActionMsgEl.textContent = "No active orders in Orders collection to clear.";
+          return;
+        }
+        if (!confirm(`Clear all ${activeOrders.length} active order(s) from the Orders collection?`)) return;
+
+        clearActiveOrdersBtn.disabled = true;
+        clearActiveOrdersBtn.textContent = "Clearing...";
+        orderActionMsgEl.textContent = "";
+
+        try {
+          await Promise.all(activeOrders.map((ord) => dbRef.collection("Orders").doc(ord.docId).delete()));
+          orderActionMsgEl.style.color = "#15803d";
+          orderActionMsgEl.textContent = `Cleared ${activeOrders.length} active order(s).`;
+          await loadOrdersAndCustomers();
+        } catch (err) {
+          console.error("Clear active orders failed:", err);
+          orderActionMsgEl.style.color = "#dc2626";
+          orderActionMsgEl.textContent = "Failed to clear active orders (check Firestore delete rule).";
+        } finally {
+          clearActiveOrdersBtn.disabled = false;
+          clearActiveOrdersBtn.textContent = "Clear Active Table";
+        }
       }
 
       async function loadOrdersAndCustomers() {
@@ -1202,12 +1427,12 @@
           (archiveSnap.docs || []).forEach((d) => {
             const data = d.data() || {};
             const key = String(data.orderId || d.id);
-            mergedMap.set(key, { docId: d.id, ...data });
+            mergedMap.set(key, { docId: d.id, isActiveOrder: false, ...data });
           });
           (activeSnap.docs || []).forEach((d) => {
             const data = d.data() || {};
             const key = String(data.orderId || d.id);
-            mergedMap.set(key, { docId: d.id, ...data });
+            mergedMap.set(key, { docId: d.id, isActiveOrder: true, ...data });
           });
 
           cachedOrders = Array.from(mergedMap.values()).sort((a, b) =>
@@ -1224,10 +1449,35 @@
         }
       }
 
+      if (productSearchInputEl) productSearchInputEl.addEventListener("input", renderProductsTable);
+      if (toggleAllProductsBtn) {
+        toggleAllProductsBtn.addEventListener("click", () => {
+          showAllProducts = !showAllProducts;
+          renderProductsTable();
+        });
+      }
+
+      if (customerSearchInputEl) customerSearchInputEl.addEventListener("input", renderCustomersTable);
+      if (toggleAllCustomersBtn) {
+        toggleAllCustomersBtn.addEventListener("click", () => {
+          showAllCustomers = !showAllCustomers;
+          renderCustomersTable();
+        });
+      }
+
+      if (orderSearchInputEl) orderSearchInputEl.addEventListener("input", renderOrdersTable);
+      if (toggleAllOrdersBtn) {
+        toggleAllOrdersBtn.addEventListener("click", () => {
+          showAllOrders = !showAllOrders;
+          renderOrdersTable();
+        });
+      }
+
       if (orderFilterEl) orderFilterEl.addEventListener("change", renderOrdersTable);
       if (refreshOrdersBtn) refreshOrdersBtn.addEventListener("click", loadOrdersAndCustomers);
       if (exportCsvBtn) exportCsvBtn.addEventListener("click", exportOrdersToCsv);
       if (exportCustomersCsvBtn) exportCustomersCsvBtn.addEventListener("click", exportCustomersToCsv);
+      if (clearActiveOrdersBtn) clearActiveOrdersBtn.addEventListener("click", clearActiveOrdersTable);
 
       let alreadyUnlockedInSession = false;
       try {

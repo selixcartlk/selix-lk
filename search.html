@@ -208,7 +208,7 @@
       cursor: pointer;
     }
 
-    /* Results Grid (2 cols on mobile like Daraz, multi-col on desktop) */
+    /* Results Grid */
     .search-main {
       max-width: 1200px;
       margin: 12px auto 48px;
@@ -755,8 +755,11 @@
       }
 
       function renderResults() {
-        const q = currentQuery.trim().toLowerCase();
-        const deliv = null;
+        const tokens = currentQuery
+          .trim()
+          .toLowerCase()
+          .split(/\s+/)
+          .filter(Boolean);
 
         let list = allProducts.filter((p) => {
           const title = String(p.name || p.title || "").toLowerCase();
@@ -764,14 +767,10 @@
           const itemId = String(p.itemId || "").toLowerCase();
           const desc = String(p.description || "").toLowerCase();
           const colorsText = getAvailableColors(p).join(" ").toLowerCase();
+          const haystack = `${title} ${cat.toLowerCase()} ${itemId} ${desc} ${colorsText}`;
 
-          const matchesSearch =
-            !q ||
-            title.includes(q) ||
-            cat.toLowerCase().includes(q) ||
-            itemId.includes(q) ||
-            desc.includes(q) ||
-            colorsText.includes(q);
+          // Every search word must appear in the product's searchable text
+          const matchesSearch = !tokens.length || tokens.every((word) => haystack.includes(word));
 
           const matchesCat = selectedCategory === "ALL" || cat === selectedCategory;
           const delivInfo = getDeliveryInfo(p);
@@ -789,19 +788,35 @@
           list.sort((a, b) => getPricingInfo(a).unitPrice - getPricingInfo(b).unitPrice);
         } else if (currentSort === "PRICE_DESC") {
           list.sort((a, b) => getPricingInfo(b).unitPrice - getPricingInfo(a).unitPrice);
+        } else if (tokens.length) {
+          // Best Match: prioritize products matching more tokens or starting with the first token
+          list.sort((a, b) => {
+            const score = (prod) => {
+              const t = String(prod.name || prod.title || "").toLowerCase();
+              const hay = `${t} ${String(prod.category || "").toLowerCase()} ${String(prod.itemId || "").toLowerCase()} ${String(prod.description || "").toLowerCase()} ${getAvailableColors(prod).join(" ").toLowerCase()}`;
+              let s = 0;
+              if (t.startsWith(tokens[0])) s += 5;
+              tokens.forEach((w) => {
+                if (t.includes(w)) s += 3;
+                else if (hay.includes(w)) s += 1;
+              });
+              return s;
+            };
+            return score(b) - score(a);
+          });
         }
 
         if (countEl) {
-          countEl.textContent = currentQuery
-            ? `${list.length} result(s) for "${currentQuery}"`
+          countEl.textContent = currentQuery.trim()
+            ? `${list.length} result(s) for "${currentQuery.trim()}"`
             : `${list.length} product(s)`;
         }
 
         if (!list.length) {
           gridEl.innerHTML = `
             <div style="grid-column:1/-1; background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:24px; text-align:center;">
-              <p style="margin:0 0 10px; font-weight:700;">No products matched "${esc(currentQuery || "your filters")}".</p>
-              <a href="index.html" style="color:var(--blue); font-weight:700; text-decoration:none;">← Back to All Products</a>
+              <p style="margin:0 0 10px; font-weight:700;">No products matched "${esc(currentQuery.trim() || "your filters")}".</p>
+              <a href="index.html" style="color:var(--blue); font-weight:700; text-decoration:none;">&larr; Back to All Products</a>
             </div>
           `;
           return;

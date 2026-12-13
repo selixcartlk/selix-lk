@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Results — SELIX.LK</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --navy: #0f2137;
+      --blue: #1d4ed8;
+      --blue-dark: #1e40af;
+      --accent-orange: #f97316;
+      --green: #16a34a;
+      --white: #ffffff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Sticky Top Search Header (Daraz-style) */
+    .search-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 250;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .search-header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-home-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 1.25rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .search-form-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      border: 2px solid var(--accent-orange);
+      border-radius: 999px;
+      background: #ffffff;
+      padding: 2px 6px 2px 14px;
+    }
+
+    .search-page-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.92rem;
+      color: var(--text);
+      padding: 6px 4px;
+      min-width: 0;
+    }
+
+    .search-clear-btn {
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-right: 4px;
+    }
+
+    .search-submit-btn {
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .header-auth-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Sort & Filter Bar */
+    .filter-sticky-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .filter-sticky-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .sort-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .sort-tab-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+    }
+
+    .sort-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 2px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+
+    .sort-tab-btn.active {
+      color: var(--accent-orange);
+      border-bottom-color: var(--accent-orange);
+    }
+
+    .result-meta-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chip-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .filter-select-mini {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Results Grid (2 cols on mobile like Daraz, multi-col on desktop) */
+    .search-main {
+      max-width: 1200px;
+      margin: 12px auto 48px;
+      padding: 0 10px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 700px) {
+      .search-main {
+        padding: 0 16px;
+      }
+      .results-grid {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .daraz-card {
+      background: var(--card);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .daraz-img-box {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .daraz-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .daraz-badge-row {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badge-free-deliv {
+      background: #0d9488;
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-offer {
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    .daraz-body {
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .daraz-title {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.25em;
+    }
+
+    .daraz-price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .daraz-price {
+      color: var(--accent-orange);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .daraz-old-price {
+      color: #94a3b8;
+      font-size: 0.75rem;
+      text-decoration: line-through;
+    }
+
+    .daraz-submeta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .daraz-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .d-btn-add {
+      flex: 1;
+      border: none;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 6px;
+      cursor: pointer;
+    }
+
+    .d-btn-add:hover {
+      background: var(--blue-dark);
+    }
+
+    .d-btn-view {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 8px;
+      cursor: pointer;
+    }
+
+    /* Modal & Toast */
+    .view-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 33, 55, 0.72);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .view-modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 580px;
+      border-radius: 14px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .color-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .color-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-chip.selected {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: var(--blue);
+    }
+
+    .cart-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #ffffff;
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(15, 33, 55, 0.28);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      max-width: 360px;
+      font-size: 0.85rem;
+    }
+
+    .cart-toast-link {
+      background: var(--blue);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="search-header">
+    <div class="search-header-inner">
+      <a href="index.html" class="back-home-btn" title="Back to Store">&lsaquo;</a>
+
+      <form id="searchPageForm" class="search-form-box">
+        <input type="search" id="searchPageInput" class="search-page-input" placeholder="Search products..." autocomplete="off" />
+        <button type="button" id="clearSearchBtn" class="search-clear-btn" title="Clear">&times;</button>
+        <button type="submit" class="search-submit-btn">Search</button>
+      </form>
+
+      <div id="authHeaderArea" class="header-auth-mini"></div>
+    </div>
+  </header>
+
+  <div class="filter-sticky-bar">
+    <div class="filter-sticky-inner">
+      <div class="sort-tabs">
+        <div class="sort-tab-group">
+          <button type="button" class="sort-tab-btn active" data-sort="DEFAULT">Best Match</button>
+          <button type="button" class="sort-tab-btn" data-sort="TOP_SALE">Top Sales</button>
+          <button type="button" class="sort-tab-btn" data-sort="PRICE_ASC">Price &uarr;</button>
+          <button type="button" class="sort-tab-btn" data-sort="PRICE_DESC">Price &darr;</button>
+        </div>
+        <div id="searchResultCount" class="result-meta-text">Loading...</div>
+      </div>
+
+      <div class="chip-strip">
+        <select id="categoryFilterSelect" class="filter-select-mini">
+          <option value="ALL">All Categories</option>
+        </select>
+        <button type="button" id="freeDeliveryChip" class="filter-chip">Free Delivery</button>
+        <button type="button" id="offersOnlyChip" class="filter-chip">Special Offers</button>
+        <button type="button" id="resetFiltersChip" class="filter-chip">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="search-main">
+    <div id="searchResultsGrid" class="results-grid">
+      <p style="color:var(--muted); grid-column:1/-1;">Searching products...</p>
+    </div>
+  </main>
+
+  <!-- Product Detail Modal -->
+  <div id="productViewModal" class="view-modal-backdrop">
+    <div class="view-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 id="viewModalTitle" style="margin:0; font-size:1.1rem;"></h2>
+        <button type="button" id="closeViewModal" style="background:none; border:none; font-size:1.45rem; cursor:pointer; color:#64748b;">&times;</button>
+      </div>
+
+      <img id="viewModalImg" src="" alt="" style="width:100%; max-height:270px; object-fit:contain; background:#0f2137; border-radius:10px; margin-bottom:10px;" />
+
+      <div id="viewModalCat" style="font-size:0.8rem; font-weight:800; color:var(--blue); margin-bottom:4px;"></div>
+      <div id="viewModalPrice" style="margin-bottom:6px;"></div>
+      <div id="viewModalDelivery" style="font-size:0.82rem; color:var(--muted); font-weight:600; margin-bottom:10px;"></div>
+
+      <div id="viewModalColorWrap" style="display:none; margin-bottom:12px;">
+        <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Color: <span id="viewModalSelectedColorText"></span></div>
+        <div id="viewModalColors" class="color-options"></div>
+      </div>
+
+      <p id="viewModalDesc" style="font-size:0.88rem; color:#334155; line-height:1.5; white-space:pre-line; margin:0 0 14px;"></p>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="modalAddCartBtn" class="d-btn-add" style="flex:0 0 auto; padding:10px 18px; font-size:0.86rem;">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartAddedToast" class="cart-toast">
+    <span id="cartAddedToastText">Added to cart</span>
+    <a href="cart.html" class="cart-toast-link">View Cart &rarr;</a>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+
+  <script>
+    (function () {
+      const CART_KEY = "selix_cart";
+      const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialQuery = (urlParams.get("q") || "").trim();
+
+      const searchFormEl = document.getElementById("searchPageForm");
+      const searchInputEl = document.getElementById("searchPageInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const countEl = document.getElementById("searchResultCount");
+      const gridEl = document.getElementById("searchResultsGrid");
+      const catSelectEl = document.getElementById("categoryFilterSelect");
+      const freeDelivChip = document.getElementById("freeDeliveryChip");
+      const offersOnlyChip = document.getElementById("offersOnlyChip");
+      const resetFiltersChip = document.getElementById("resetFiltersChip");
+
+      const viewModal = document.getElementById("productViewModal");
+      const closeViewBtn = document.getElementById("closeViewModal");
+      const modalAddBtn = document.getElementById("modalAddCartBtn");
+      const colorsContainerEl = document.getElementById("viewModalColors");
+      const selectedColorTextEl = document.getElementById("viewModalSelectedColorText");
+      const colorWrapEl = document.getElementById("viewModalColorWrap");
+
+      const toastEl = document.getElementById("cartAddedToast");
+      const toastTextEl = document.getElementById("cartAddedToastText");
+
+      let allProducts = [];
+      let currentQuery = initialQuery;
+      let currentSort = "DEFAULT";
+      let selectedCategory = "ALL";
+      let onlyFreeDelivery = false;
+      let onlyOffers = false;
+      let activeModalProduct = null;
+      let activeSelectedColor = "";
+      let toastTimer = null;
+
+      if (searchInputEl) {
+        searchInputEl.value = currentQuery;
+      }
+
+      function toggleClearBtn() {
+        if (!clearSearchBtn || !searchInputEl) return;
+        clearSearchBtn.style.display = searchInputEl.value.trim() ? "inline-flex" : "none";
+      }
+      toggleClearBtn();
+
+      function syncUrlQuery(q) {
+        try {
+          const nextUrl = new URL(window.location.href);
+          if (q) {
+            nextUrl.searchParams.set("q", q);
+          } else {
+            nextUrl.searchParams.delete("q");
+          }
+          window.history.replaceState({}, "", nextUrl.toString());
+        } catch {}
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatRs(num) {
+        return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
+      }
+
+      function getPricingInfo(prod) {
+        const regularPrice = Math.max(0, Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0) || 0);
+        const rawOffer = Number(prod.offerPrice) || 0;
+        const hasOffer = Boolean(prod.hasOffer) || (rawOffer > 0 && (regularPrice <= 0 || rawOffer < regularPrice));
+        const unitPrice = hasOffer && rawOffer > 0 ? rawOffer : regularPrice;
+        const oldPrice = hasOffer && regularPrice > unitPrice ? regularPrice : 0;
+
+        let badgeText = String(prod.offerTag || "").trim();
+        if (hasOffer && !badgeText && oldPrice > 0 && unitPrice > 0) {
+          const pct = Math.round(((oldPrice - unitPrice) / oldPrice) * 100);
+          badgeText = pct > 0 ? `${pct}% OFF` : "OFFER";
+        }
+        return { hasOffer, unitPrice, oldPrice, regularPrice, badgeText };
+      }
+
+      function getDeliveryInfo(prod) {
+        const fee = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
+        const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || fee <= 0;
+        return {
+          isFree,
+          fee: isFree ? 0 : Math.max(0, fee),
+          text: isFree ? "Free Delivery" : `Delivery: ${formatRs(Math.max(0, fee))}`
+        };
+      }
+
+      function getAvailableColors(prod) {
+        if (Array.isArray(prod.colors)) return prod.colors.map((c) => String(c).trim()).filter(Boolean);
+        if (typeof prod.colors === "string" && prod.colors.trim()) {
+          return prod.colors.split(",").map((c) => c.trim()).filter(Boolean);
+        }
+        return [];
+      }
+
+      function showToast(itemName, colorName) {
+        if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
+        if (!toastEl || !toastTextEl) return;
+        toastTextEl.textContent = colorName
+          ? `Added "${itemName}" (${colorName}) to cart!`
+          : `Added "${itemName}" to cart!`;
+        toastEl.style.display = "flex";
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.style.display = "none";
+        }, 3000);
+      }
+
+      function addToCart(prod, chosenColor) {
+        const pricing = getPricingInfo(prod);
+        const deliv = getDeliveryInfo(prod);
+        const colorVal = String(chosenColor || "").trim();
+        const baseName = prod.name || prod.title || "Untitled Item";
+        const displayName = colorVal ? `${baseName} (${colorVal})` : baseName;
+
+        let cart = [];
+        try {
+          cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+          if (!Array.isArray(cart)) cart = [];
+        } catch {
+          cart = [];
+        }
+
+        const idx = cart.findIndex(
+          (c) =>
+            ((c.id && prod.docId && c.id === prod.docId) || (c.itemId && prod.itemId && c.itemId === prod.itemId)) &&
+            String(c.selectedColor || "") === colorVal
+        );
+
+        if (idx >= 0) {
+          cart[idx].qty = (Number(cart[idx].qty) || 1) + 1;
+        } else {
+          cart.push({
+            id: prod.docId || "",
+            itemId: prod.itemId || "",
+            name: displayName,
+            baseName,
+            selectedColor: colorVal,
+            regularPrice: pricing.regularPrice,
+            offerPrice: pricing.hasOffer ? pricing.unitPrice : 0,
+            hasOffer: pricing.hasOffer,
+            offerTag: pricing.badgeText,
+            price: pricing.unitPrice,
+            freeDelivery: deliv.isFree,
+            deliveryFee: deliv.fee,
+            qty: 1,
+            image: prod.image || "assets/logo.png"
+          });
+        }
+
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        showToast(baseName, colorVal);
+      }
+
+      function openViewModal(prod) {
+        activeModalProduct = prod;
+        const pricing = getPricingInfo(prod);
+        const deliv = getDeliveryInfo(prod);
+        const colors = getAvailableColors(prod);
+
+        document.getElementById("viewModalTitle").textContent = prod.name || prod.title || "Untitled Item";
+        const img = document.getElementById("viewModalImg");
+        img.src = prod.image || "assets/logo.png";
+        img.alt = prod.name || prod.title || "";
+
+        document.getElementById("viewModalCat").textContent =
+          `${prod.itemId ? prod.itemId + " • " : ""}${prod.category || "General"}`;
+
+        const priceBox = document.getElementById("viewModalPrice");
+        if (pricing.hasOffer && pricing.oldPrice > 0) {
+          priceBox.innerHTML = `<span style="text-decoration:line-through; color:#94a3b8; font-size:0.9rem;">${formatRs(pricing.oldPrice)}</span> <strong style="color:var(--accent-orange); font-size:1.2rem;">${formatRs(pricing.unitPrice)}</strong>`;
+        } else {
+          priceBox.innerHTML = `<strong style="color:var(--accent-orange); font-size:1.2rem;">${formatRs(pricing.unitPrice)}</strong>`;
+        }
+
+        document.getElementById("viewModalDelivery").textContent = deliv.text;
+        document.getElementById("viewModalDesc").textContent = prod.description || "No description provided.";
+
+        activeSelectedColor = colors[0] || "";
+        selectedColorTextEl.textContent = activeSelectedColor || "Standard";
+        colorWrapEl.style.display = colors.length ? "block" : "none";
+
+        colorsContainerEl.innerHTML = colors
+          .map(
+            (col, i) =>
+              `<button type="button" class="color-chip ${i === 0 ? "selected" : ""}" data-color="${esc(col)}">${esc(col)}</button>`
+          )
+          .join("");
+
+        colorsContainerEl.querySelectorAll(".color-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            colorsContainerEl.querySelectorAll(".color-chip").forEach((c) => c.classList.remove("selected"));
+            chip.classList.add("selected");
+            activeSelectedColor = chip.getAttribute("data-color") || "";
+            selectedColorTextEl.textContent = activeSelectedColor || "Standard";
+          });
+        });
+
+        viewModal.style.display = "flex";
+      }
+
+      closeViewBtn.addEventListener("click", () => { viewModal.style.display = "none"; });
+      viewModal.addEventListener("click", (e) => { if (e.target === viewModal) viewModal.style.display = "none"; });
+      modalAddBtn.addEventListener("click", () => {
+        if (!activeModalProduct) return;
+        addToCart(activeModalProduct, activeSelectedColor);
+        modalAddBtn.textContent = "Added ✓";
+        setTimeout(() => { modalAddBtn.textContent = "Add to Cart"; }, 900);
+      });
+
+      function populateCategories(items) {
+        if (!catSelectEl) return;
+        const cats = Array.from(
+          new Set(items.map((p) => String(p.category || "").trim()).filter(Boolean))
+        ).sort();
+        catSelectEl.innerHTML =
+          `<option value="ALL">All Categories</option>` +
+          cats.map((c) => `<option value="${esc(c)}" ${selectedCategory === c ? "selected" : ""}>${esc(c)}</option>`).join("");
+      }
+
+      function renderResults() {
+        const q = currentQuery.trim().toLowerCase();
+        const deliv = null;
+
+        let list = allProducts.filter((p) => {
+          const title = String(p.name || p.title || "").toLowerCase();
+          const cat = String(p.category || "").trim();
+          const itemId = String(p.itemId || "").toLowerCase();
+          const desc = String(p.description || "").toLowerCase();
+          const colorsText = getAvailableColors(p).join(" ").toLowerCase();
+
+          const matchesSearch =
+            !q ||
+            title.includes(q) ||
+            cat.toLowerCase().includes(q) ||
+            itemId.includes(q) ||
+            desc.includes(q) ||
+            colorsText.includes(q);
+
+          const matchesCat = selectedCategory === "ALL" || cat === selectedCategory;
+          const delivInfo = getDeliveryInfo(p);
+          const pricingInfo = getPricingInfo(p);
+
+          const matchesFree = !onlyFreeDelivery || delivInfo.isFree;
+          const matchesOffer = !onlyOffers || pricingInfo.hasOffer;
+
+          return matchesSearch && matchesCat && matchesFree && matchesOffer;
+        });
+
+        if (currentSort === "TOP_SALE") {
+          list.sort((a, b) => (Number(b.salesCount) || 0) - (Number(a.salesCount) || 0));
+        } else if (currentSort === "PRICE_ASC") {
+          list.sort((a, b) => getPricingInfo(a).unitPrice - getPricingInfo(b).unitPrice);
+        } else if (currentSort === "PRICE_DESC") {
+          list.sort((a, b) => getPricingInfo(b).unitPrice - getPricingInfo(a).unitPrice);
+        }
+
+        if (countEl) {
+          countEl.textContent = currentQuery
+            ? `${list.length} result(s) for "${currentQuery}"`
+            : `${list.length} product(s)`;
+        }
+
+        if (!list.length) {
+          gridEl.innerHTML = `
+            <div style="grid-column:1/-1; background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:24px; text-align:center;">
+              <p style="margin:0 0 10px; font-weight:700;">No products matched "${esc(currentQuery || "your filters")}".</p>
+              <a href="index.html" style="color:var(--blue); font-weight:700; text-decoration:none;">← Back to All Products</a>
+            </div>
+          `;
+          return;
+        }
+
+        gridEl.innerHTML = list
+          .map((p, idx) => {
+            const pricing = getPricingInfo(p);
+            const delivInfo = getDeliveryInfo(p);
+            const title = esc(p.name || p.title || "Untitled Item");
+            const cat = esc(p.category || "General");
+            const imgSrc = esc(p.image || "assets/logo.png");
+
+            const badgesHtml = `
+              <div class="daraz-badge-row">
+                ${delivInfo.isFree ? `<span class="badge-free-deliv">FREE DELIVERY</span>` : ""}
+                ${pricing.hasOffer && pricing.badgeText ? `<span class="badge-offer">${esc(pricing.badgeText)}</span>` : ""}
+              </div>
+            `;
+
+            const oldPriceHtml =
+              pricing.hasOffer && pricing.oldPrice > 0
+                ? `<span class="daraz-old-price">${formatRs(pricing.oldPrice)}</span>`
+                : "";
+
+            return `
+              <article class="daraz-card" data-ridx="${idx}">
+                <div class="daraz-img-box" data-view-idx="${idx}">
+                  <img src="${imgSrc}" alt="${title}" />
+                  ${badgesHtml}
+                </div>
+                <div class="daraz-body">
+                  <h3 class="daraz-title">${title}</h3>
+                  <div class="daraz-price-line">
+                    <span class="daraz-price">${formatRs(pricing.unitPrice)}</span>
+                    ${oldPriceHtml}
+                  </div>
+                  <div class="daraz-submeta">${cat} &bull; ${esc(delivInfo.text)}</div>
+                  <div class="daraz-actions">
+                    <button type="button" class="d-btn-add">Add to Cart</button>
+                    <button type="button" class="d-btn-view">View</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        gridEl.querySelectorAll(".daraz-card").forEach((card, idx) => {
+          const item = list[idx];
+          const addBtn = card.querySelector(".d-btn-add");
+          const viewBtn = card.querySelector(".d-btn-view");
+          const imgBox = card.querySelector(".daraz-img-box");
+
+          if (addBtn) {
+            addBtn.addEventListener("click", () => {
+              addToCart(item, "");
+              addBtn.textContent = "Added ✓";
+              setTimeout(() => { addBtn.textContent = "Add to Cart"; }, 900);
+            });
+          }
+          if (viewBtn) viewBtn.addEventListener("click", () => openViewModal(item));
+          if (imgBox) imgBox.addEventListener("click", () => openViewModal(item));
+        });
+      }
+
+      searchFormEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        currentQuery = (searchInputEl.value || "").trim();
+        syncUrlQuery(currentQuery);
+        toggleClearBtn();
+        renderResults();
+      });
+
+      searchInputEl.addEventListener("input", () => {
+        currentQuery = searchInputEl.value || "";
+        toggleClearBtn();
+        renderResults();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInputEl.value = "";
+        currentQuery = "";
+        syncUrlQuery("");
+        toggleClearBtn();
+        renderResults();
+        searchInputEl.focus();
+      });
+
+      document.querySelectorAll(".sort-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sort-tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentSort = btn.getAttribute("data-sort") || "DEFAULT";
+          renderResults();
+        });
+      });
+
+      catSelectEl.addEventListener("change", () => {
+        selectedCategory = catSelectEl.value || "ALL";
+        renderResults();
+      });
+
+      freeDelivChip.addEventListener("click", () => {
+        onlyFreeDelivery = !onlyFreeDelivery;
+        freeDelivChip.classList.toggle("active", onlyFreeDelivery);
+        renderResults();
+      });
+
+      offersOnlyChip.addEventListener("click", () => {
+        onlyOffers = !onlyOffers;
+        offersOnlyChip.classList.toggle("active", onlyOffers);
+        renderResults();
+      });
+
+      resetFiltersChip.addEventListener("click", () => {
+        selectedCategory = "ALL";
+        onlyFreeDelivery = false;
+        onlyOffers = false;
+        currentSort = "DEFAULT";
+        if (catSelectEl) catSelectEl.value = "ALL";
+        freeDelivChip.classList.remove("active");
+        offersOnlyChip.classList.remove("active");
+        document.querySelectorAll(".sort-tab-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+        renderResults();
+      });
+
+      async function initSearchPage() {
+        if (!dbRef) {
+          gridEl.innerHTML = `<p style="color:#dc2626; grid-column:1/-1;">Database connection not found.</p>`;
+          return;
+        }
+        try {
+          const snap = await dbRef.collection("Products").get();
+          allProducts = snap.docs
+            .map((d) => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => String(a.itemId || "").localeCompare(String(b.itemId || "")));
+
+          populateCategories(allProducts);
+          renderResults();
+        } catch (err) {
+          console.error("Search load error:", err);
+          gridEl.innerHTML = `<p style="color:#dc2626; grid-column:1/-1;">Could not load search results.</p>`;
+        }
+      }
+
+      initSearchPage();
+    })();
+  </script>
+</body>
+</html>

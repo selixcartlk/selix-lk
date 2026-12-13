@@ -751,6 +751,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const openBtn = document.getElementById("openAuthBtn");
   if (openBtn) openBtn.addEventListener("click", () => openAuthModal());
 });
+
 const TELEGRAM_BOT_TOKEN = "9058461732:AAHGQFenM4ZO4vhRpy5tHq5u-By7RpVpMy0";
 const TELEGRAM_CHAT_ID = "8522029061";
 
@@ -767,10 +768,10 @@ async function sendOrderTelegramAlert(orderData, orderDocId) {
       `🛒 NEW ORDER — SELIX.LK\n` +
       `Order ID: ${orderData.orderId || orderDocId || "N/A"}\n` +
       `Customer: ${orderData.customerName || "N/A"}\n` +
-      `Phone: ${orderData.phone || "N/A"}\n` +
+      `Phone: ${orderData.phone1 || orderData.phone || "N/A"}\n` +
       `Address: ${orderData.address || "N/A"}\n` +
       `Payment: ${orderData.paymentMethod || "N/A"}\n` +
-      `Total: ${formatAuthRs(orderData.total || 0)}\n` +
+      `Total: ${formatAuthRs(orderData.total ?? orderData.totalAmount ?? 0)}\n` +
       (itemsList ? `Items:\n${itemsList}` : "");
 
     await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {

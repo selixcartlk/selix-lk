@@ -751,3 +751,37 @@ document.addEventListener("DOMContentLoaded", () => {
   const openBtn = document.getElementById("openAuthBtn");
   if (openBtn) openBtn.addEventListener("click", () => openAuthModal());
 });
+const TELEGRAM_BOT_TOKEN = "9058461732:AAHGQFenM4ZO4vhRpy5tHq5u-By7RpVpMy0";
+const TELEGRAM_CHAT_ID = "8522029061";
+
+async function sendOrderTelegramAlert(orderData, orderDocId) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+  if (TELEGRAM_BOT_TOKEN.startsWith("YOUR_") || TELEGRAM_CHAT_ID.startsWith("YOUR_")) return;
+
+  try {
+    const itemsList = (orderData.items || [])
+      .map((item, idx) => `${idx + 1}. ${item.name || item.title || "Item"} x${item.qty || 1}`)
+      .join("\n");
+
+    const text =
+      `🛒 NEW ORDER — SELIX.LK\n` +
+      `Order ID: ${orderData.orderId || orderDocId || "N/A"}\n` +
+      `Customer: ${orderData.customerName || "N/A"}\n` +
+      `Phone: ${orderData.phone || "N/A"}\n` +
+      `Address: ${orderData.address || "N/A"}\n` +
+      `Payment: ${orderData.paymentMethod || "N/A"}\n` +
+      `Total: ${formatAuthRs(orderData.total || 0)}\n` +
+      (itemsList ? `Items:\n${itemsList}` : "");
+
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text
+      })
+    });
+  } catch (err) {
+    console.warn("Telegram order alert failed:", err);
+  }
+}

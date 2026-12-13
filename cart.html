@@ -20,7 +20,7 @@
       --muted: #64748b;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -252,14 +252,209 @@
       font-weight: 600;
     }
 
+    /* Professional Bill / Receipt Styles */
     .receipt-box {
       display: none;
-      background: #ffffff;
-      border: 2px solid var(--blue);
-      border-radius: 14px;
-      padding: 22px;
-      max-width: 680px;
+      max-width: 480px;
       margin: 0 auto;
+    }
+
+    .slx-bill-card {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #dbe2ea;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .slx-bill-header {
+      background: linear-gradient(135deg, #0f2137 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .slx-bill-brand {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+    }
+
+    .slx-bill-sub {
+      font-size: 0.78rem;
+      color: #dbeafe;
+      margin-top: 2px;
+    }
+
+    .slx-bill-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .slx-bill-meta {
+      background: #f8fafc;
+      padding: 12px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .slx-bill-section {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .slx-bill-section-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .slx-info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .slx-info-row strong {
+      color: #0f172a;
+    }
+
+    .slx-bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .slx-bill-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #64748b;
+      padding: 0 0 8px;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    .slx-bill-table th.num,
+    .slx-bill-table td.num {
+      text-align: right;
+    }
+
+    .slx-bill-table th.center,
+    .slx-bill-table td.center {
+      text-align: center;
+    }
+
+    .slx-bill-table td {
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+
+    .slx-bill-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .slx-item-title {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .slx-item-meta {
+      font-size: 0.76rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .slx-totals-box {
+      padding: 14px 20px 16px;
+      background: #ffffff;
+    }
+
+    .slx-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      margin-bottom: 7px;
+      color: #334155;
+    }
+
+    .slx-total-row.discount {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .slx-grand-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #0f2137;
+    }
+
+    .slx-bill-footer {
+      background: #eff6ff;
+      border-top: 1px solid #bfdbfe;
+      padding: 14px 20px;
+      text-align: center;
+    }
+
+    .slx-agent-note {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin: 0;
+    }
+
+    .slx-bill-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    @media print {
+      .top-bar,
+      .page-title,
+      .slx-bill-actions {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .cart-wrap {
+        margin: 0;
+        padding: 0;
+      }
+      .slx-bill-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
     }
   </style>
 </head>
@@ -348,33 +543,15 @@
       </div>
     </div>
 
-   <!-- Order Receipt -->
-<section id="orderReceiptBox" class="receipt-box">
-  <div id="receiptDetails">
-    <div style="max-width:440px;margin:0 auto;background:#ffffff;color:#111827;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
-      <div style="background:#0f172a;color:#ffffff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:17px;font-weight:800;letter-spacing:0.6px;">SELIX.LK</div>
-          <div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">Order Receipt</div>
-        </div>
-        <div style="font-size:12px;color:#86efac;font-weight:700;">Order Placed</div>
-      </div>
+    <!-- Order Receipt -->
+    <section id="orderReceiptBox" class="receipt-box">
+      <div id="receiptDetails"></div>
 
-      <div id="bill-content-area" style="padding:16px 18px;font-size:13px;line-height:1.55;">
-        <!-- JS එකෙන් order details / items / total මෙතැනට populate කරන්න -->
+      <div class="slx-bill-actions">
+        <button type="button" onclick="window.print()" class="btn-outline">Print / Save Receipt</button>
+        <a href="index.html" class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;">Back to Store</a>
       </div>
-
-      <div style="background:#f8fafc;border-top:1px solid #e5e7eb;padding:12px 18px;text-align:center;font-size:13px;color:#334155;">
-        Our agent will contact you shortly.
-      </div>
-    </div>
-  </div>
-
-  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-    <button type="button" onclick="window.print()" class="btn-outline">Print / Save Receipt</button>
-    <a href="index.html" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;">Back to Store</a>
-  </div>
-</section>
+    </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -429,6 +606,113 @@
           .replace(/"/g, "&quot;");
       }
 
+      function formatReceiptDate(isoStr) {
+        const d = isoStr ? new Date(isoStr) : new Date();
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleString("en-LK", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      function buildProfessionalReceiptHtml(order) {
+        const itemsHtml = (Array.isArray(order.items) ? order.items : [])
+          .map((it) => {
+            const qty = Math.max(1, Number(it.qty) || 1);
+            const unit = Math.max(0, Number(it.price ?? it.regularPrice ?? 0) || 0);
+            const lineTotal = unit * qty;
+            const variantText = it.color || it.variant || it.selectedColor || "";
+
+            return `
+              <tr>
+                <td>
+                  <div class="slx-item-title">${esc(it.name || "Item")}</div>
+                  <div class="slx-item-meta">${formatRs(unit)} each${variantText ? ` • ${esc(variantText)}` : ""}</div>
+                </td>
+                <td class="center">${qty}</td>
+                <td class="num"><strong>${formatRs(lineTotal)}</strong></td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        const discountVal = Number(order.discountAmount) || 0;
+        const deliveryVal = Number(order.deliveryFee) || 0;
+        const promoLineHtml = discountVal > 0
+          ? `<div class="slx-total-row discount">
+               <span>Discount${order.promoCode ? ` (${esc(order.promoCode)})` : ""}</span>
+               <span>- ${formatRs(discountVal)}</span>
+             </div>`
+          : "";
+
+        return `
+          <div class="slx-bill-card">
+            <div class="slx-bill-header">
+              <div>
+                <div class="slx-bill-brand">SELIX.LK</div>
+                <div class="slx-bill-sub">Official Order Receipt</div>
+              </div>
+              <span class="slx-bill-badge">${esc(order.status || "Pending")}</span>
+            </div>
+
+            <div class="slx-bill-meta">
+              <div><strong>Order ID:</strong> ${esc(order.orderId)}</div>
+              <div><strong>Date:</strong> ${esc(formatReceiptDate(order.createdAt))}</div>
+            </div>
+
+            <div class="slx-bill-section">
+              <div class="slx-bill-section-title">Customer &amp; Delivery Details</div>
+              <div class="slx-info-grid">
+                <div class="slx-info-row"><strong>Name:</strong> ${esc(order.customerName)}</div>
+                <div class="slx-info-row"><strong>Phone:</strong> ${esc(order.phone1 || order.phone)}</div>
+                <div class="slx-info-row"><strong>WhatsApp:</strong> ${esc(order.whatsappNo || order.phone1)}</div>
+                <div class="slx-info-row"><strong>Address:</strong> ${esc(order.address)}</div>
+                <div class="slx-info-row"><strong>Payment:</strong> ${esc(order.paymentMethod)}</div>
+              </div>
+            </div>
+
+            <div class="slx-bill-section">
+              <div class="slx-bill-section-title">Order Items</div>
+              <table class="slx-bill-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th class="center">Qty</th>
+                    <th class="num">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${itemsHtml || `<tr><td colspan="3" style="color:#64748b;">No items listed</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="slx-totals-box">
+              <div class="slx-total-row">
+                <span>Subtotal</span>
+                <span>${formatRs(order.subtotal)}</span>
+              </div>
+              <div class="slx-total-row">
+                <span>Delivery Fee</span>
+                <span>${deliveryVal <= 0 ? "Free" : formatRs(deliveryVal)}</span>
+              </div>
+              ${promoLineHtml}
+              <div class="slx-grand-total">
+                <span>Total Amount</span>
+                <span>${formatRs(order.total ?? order.totalAmount)}</span>
+              </div>
+            </div>
+
+            <div class="slx-bill-footer">
+              <p class="slx-agent-note">Our agent will contact you shortly.</p>
+            </div>
+          </div>
+        `;
+      }
+
       function readCart() {
         try {
           const raw = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
@@ -481,12 +765,13 @@
             .map((it, idx) => {
               const qty = Math.max(1, Number(it.qty) || 1);
               const unit = Math.max(0, Number(it.price ?? it.regularPrice ?? 0) || 0);
+              const variantText = it.color || it.variant || it.selectedColor || "";
               return `
                 <div class="cart-item-row">
                   <img src="${esc(it.image || "assets/logo.png")}" alt="${esc(it.name)}" class="cart-thumb" />
                   <div class="cart-item-info">
                     <div class="cart-item-name">${esc(it.name || "Item")}</div>
-                    <div class="cart-item-sub">${formatRs(unit)} each</div>
+                    <div class="cart-item-sub">${formatRs(unit)} each${variantText ? ` • ${esc(variantText)}` : ""}</div>
                     <div class="qty-controls">
                       <button type="button" class="qty-btn dec-btn" data-idx="${idx}">-</button>
                       <span style="font-weight:700; min-width:20px; text-align:center;">${qty}</span>
@@ -693,6 +978,27 @@
           const orderDocRef = dbRef.collection("Orders").doc(orderId);
           const archiveOrderRef = dbRef.collection(ARCHIVE_ORDERS_COL).doc(orderId);
 
+          const orderPayload = {
+            orderId,
+            userId: currentUser.uid,
+            userEmail: currentUser.email || "",
+            customerName,
+            phone1,
+            phone: phone1,
+            whatsappNo,
+            address,
+            paymentMethod,
+            items: cartItems,
+            subtotal,
+            deliveryFee: delivery,
+            promoCode: appliedPromo ? appliedPromo.code : "",
+            discountAmount: discount,
+            total,
+            totalAmount: total,
+            status: "Pending",
+            createdAt: nowIso
+          };
+
           await dbRef.runTransaction(async (tx) => {
             let promoDocRef = null;
             if (appliedPromo && appliedPromo.docId) {
@@ -706,27 +1012,6 @@
                 throw new Error("PROMO_ALREADY_USED");
               }
             }
-
-            const orderPayload = {
-              orderId,
-              userId: currentUser.uid,
-              userEmail: currentUser.email || "",
-              customerName,
-              phone1,
-              phone: phone1,
-              whatsappNo,
-              address,
-              paymentMethod,
-              items: cartItems,
-              subtotal,
-              deliveryFee: delivery,
-              promoCode: appliedPromo ? appliedPromo.code : "",
-              discountAmount: discount,
-              total,
-              totalAmount: total,
-              status: "Pending",
-              createdAt: nowIso
-            };
 
             tx.set(orderDocRef, orderPayload);
             tx.set(archiveOrderRef, orderPayload);
@@ -746,20 +1031,13 @@
           // Clear cart & promo state
           localStorage.removeItem(CART_KEY);
           cartItems = [];
-          const usedCodeSummary = appliedPromo ? `${appliedPromo.code} (-${formatRs(discount)})` : "None";
           appliedPromo = null;
           if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
 
           checkoutSectionEl.style.display = "none";
           receiptBoxEl.style.display = "block";
-          receiptDetailsEl.innerHTML = `
-            <div><strong>Order ID:</strong> ${esc(orderId)}</div>
-            <div><strong>Customer:</strong> ${esc(customerName)} (${esc(phone1)})</div>
-            <div><strong>Address:</strong> ${esc(address)}</div>
-            <div><strong>Payment:</strong> ${esc(paymentMethod)}</div>
-            <div><strong>Promo Code:</strong> ${esc(usedCodeSummary)}</div>
-            <div><strong>Total Paid / Due:</strong> <strong>${formatRs(total)}</strong></div>
-          `;
+          receiptDetailsEl.innerHTML = buildProfessionalReceiptHtml(orderPayload);
+          receiptBoxEl.scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (err) {
           console.error("Order failed:", err);
           checkoutMsgEl.style.color = "var(--red)";

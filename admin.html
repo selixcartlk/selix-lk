@@ -126,6 +126,12 @@
       margin-bottom: 24px;
     }
 
+    .banner-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
     .adm-card {
       background: var(--selix-white);
       border: 1px solid var(--selix-border);
@@ -206,6 +212,16 @@
       font-weight: 600;
       cursor: pointer;
       display: none;
+    }
+
+    .btn-secondary-lite {
+      padding: 9px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--selix-black);
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .btn-lock {
@@ -426,6 +442,51 @@
     </div>
 
     <div id="adminPanelContent" style="display:none;">
+      <!-- Home Page Banner Settings Card -->
+      <section class="adm-card">
+        <h2>Home Page Banner Settings</h2>
+        <form id="homeBannerForm">
+          <div class="banner-fields-grid">
+            <div class="field-group">
+              <label for="bannerImageInput">Banner Image URL or Path</label>
+              <input type="text" id="bannerImageInput" placeholder="e.g. assets/banner-promo.jpg or https://..." />
+            </div>
+
+            <div class="field-group">
+              <label for="bannerKickerInput">Top Badge Text</label>
+              <input type="text" id="bannerKickerInput" placeholder="e.g. SELIX.LK ONLINE STORE" />
+            </div>
+
+            <div class="field-group">
+              <label for="bannerTitleInput">Main Heading</label>
+              <input type="text" id="bannerTitleInput" placeholder="e.g. Smart Shopping Across Sri Lanka" />
+            </div>
+
+            <div class="field-group">
+              <label for="bannerButtonTextInput">Button Text</label>
+              <input type="text" id="bannerButtonTextInput" placeholder="e.g. Browse Products" />
+            </div>
+
+            <div class="field-group">
+              <label for="bannerLinkInput">Banner / Button Link</label>
+              <input type="text" id="bannerLinkInput" placeholder="e.g. #justForYouSection or cart.html" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="bannerSubtitleInput">Banner Description</label>
+            <input type="text" id="bannerSubtitleInput" placeholder="Short description for customers..." />
+          </div>
+
+          <div id="bannerFormMsg" style="font-size:0.85rem; font-weight:700; margin-bottom:8px;"></div>
+
+          <div class="btn-row">
+            <button type="submit" id="saveBannerBtn" class="btn-save">Save Banner</button>
+            <button type="button" id="clearBannerImageBtn" class="btn-secondary-lite">Hide Banner Image</button>
+          </div>
+        </form>
+      </section>
+
       <div class="adm-grid">
         <!-- Add / Edit Product Card -->
         <section class="adm-card" style="margin-bottom:0;">
@@ -628,6 +689,7 @@
     (function () {
       const ADMIN_PASSCODE = "SELIX2026";
       const PASSCODE_SESSION_KEY = "selix_admin_unlocked";
+      const BANNER_CACHE_KEY = "selix_home_banner_cache";
       const DEFAULT_PAGE_LIMIT = 10;
 
       // Protected archive collections (delete blocked in Firestore rules)
@@ -643,6 +705,17 @@
       const passcodeErrorEl = document.getElementById("passcodeErrorMsg");
       const adminPanelEl = document.getElementById("adminPanelContent");
       const lockAdminBtn = document.getElementById("lockAdminBtn");
+
+      const bannerFormEl = document.getElementById("homeBannerForm");
+      const bannerImageInputEl = document.getElementById("bannerImageInput");
+      const bannerKickerInputEl = document.getElementById("bannerKickerInput");
+      const bannerTitleInputEl = document.getElementById("bannerTitleInput");
+      const bannerButtonTextInputEl = document.getElementById("bannerButtonTextInput");
+      const bannerLinkInputEl = document.getElementById("bannerLinkInput");
+      const bannerSubtitleInputEl = document.getElementById("bannerSubtitleInput");
+      const bannerFormMsgEl = document.getElementById("bannerFormMsg");
+      const saveBannerBtnEl = document.getElementById("saveBannerBtn");
+      const clearBannerImageBtnEl = document.getElementById("clearBannerImageBtn");
 
       const form = document.getElementById("productForm");
       const headingEl = document.getElementById("productFormHeading");
@@ -744,11 +817,85 @@
         if (adminPanelEl) adminPanelEl.style.display = isUnlocked ? "block" : "none";
 
         if (isUnlocked) {
+          loadBannerSettingsForAdmin();
           loadProducts();
           loadOrdersAndCustomers();
         } else if (passcodeInputEl) {
           setTimeout(() => passcodeInputEl.focus(), 50);
         }
+      }
+
+      async function loadBannerSettingsForAdmin() {
+        if (!dbRef || !bannerFormEl) return;
+        try {
+          const doc = await dbRef.collection("siteSettings").doc("homeBanner").get();
+          if (!doc.exists) return;
+          const d = doc.data() || {};
+          if (bannerImageInputEl) bannerImageInputEl.value = d.imageUrl || "";
+          if (bannerKickerInputEl) bannerKickerInputEl.value = d.kicker || "";
+          if (bannerTitleInputEl) bannerTitleInputEl.value = d.title || "";
+          if (bannerButtonTextInputEl) bannerButtonTextInputEl.value = d.buttonText || "";
+          if (bannerLinkInputEl) bannerLinkInputEl.value = d.linkUrl || "";
+          if (bannerSubtitleInputEl) bannerSubtitleInputEl.value = d.subtitle || "";
+        } catch (err) {
+          console.warn("Load banner settings failed:", err);
+        }
+      }
+
+      if (bannerFormEl) {
+        bannerFormEl.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!isUnlocked || !dbRef) return;
+
+          if (saveBannerBtnEl) {
+            saveBannerBtnEl.disabled = true;
+            saveBannerBtnEl.textContent = "Saving...";
+          }
+          if (bannerFormMsgEl) bannerFormMsgEl.textContent = "";
+
+          try {
+            const payload = {
+              imageUrl: (bannerImageInputEl ? bannerImageInputEl.value : "").trim(),
+              kicker: (bannerKickerInputEl ? bannerKickerInputEl.value : "").trim(),
+              title: (bannerTitleInputEl ? bannerTitleInputEl.value : "").trim(),
+              buttonText: (bannerButtonTextInputEl ? bannerButtonTextInputEl.value : "").trim(),
+              linkUrl: (bannerLinkInputEl ? bannerLinkInputEl.value : "").trim(),
+              subtitle: (bannerSubtitleInputEl ? bannerSubtitleInputEl.value : "").trim(),
+              updatedAt: new Date().toISOString()
+            };
+
+            await dbRef.collection("siteSettings").doc("homeBanner").set(payload, { merge: true });
+            try {
+              localStorage.setItem(BANNER_CACHE_KEY, JSON.stringify(payload));
+            } catch {}
+
+            if (bannerFormMsgEl) {
+              bannerFormMsgEl.style.color = "#15803d";
+              bannerFormMsgEl.textContent = "Home banner updated! Refresh index.html to see it.";
+            }
+          } catch (err) {
+            console.error("Save banner failed:", err);
+            if (bannerFormMsgEl) {
+              bannerFormMsgEl.style.color = "#dc2626";
+              bannerFormMsgEl.textContent = "Failed to save banner settings.";
+            }
+          } finally {
+            if (saveBannerBtnEl) {
+              saveBannerBtnEl.disabled = false;
+              saveBannerBtnEl.textContent = "Save Banner";
+            }
+          }
+        });
+      }
+
+      if (clearBannerImageBtnEl && bannerImageInputEl) {
+        clearBannerImageBtnEl.addEventListener("click", () => {
+          bannerImageInputEl.value = "";
+          if (bannerFormMsgEl) {
+            bannerFormMsgEl.style.color = "#475569";
+            bannerFormMsgEl.textContent = "Cleared image field. Click 'Save Banner' to hide the banner image.";
+          }
+        });
       }
 
       if (passcodeFormEl) {
@@ -1108,7 +1255,6 @@
       function buildAndRenderCustomersTable(orders) {
         const map = new Map();
 
-        // Orders are already sorted latest-first so latest customers appear at the top
         orders.forEach((ord) => {
           const phoneKey = String(ord.phone1 || ord.phone || ord.whatsappNo || "").trim();
           const idKey = String(ord.selixId || "").trim();

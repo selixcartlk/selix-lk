@@ -3,35 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cart — SELIX.LK</title>
+  <title>Cart &amp; Checkout — SELIX.LK</title>
   <link rel="stylesheet" href="style.css" />
   <style>
     :root {
-      --selix-black: #0f172a;
-      --selix-blue: #1d4ed8;
-      --selix-blue-dark: #1e40af;
-      --selix-white: #ffffff;
-      --selix-bg: #f8fafc;
-      --selix-border: #e2e8f0;
-      --selix-muted: #475569;
+      --navy: #0f2137;
+      --blue: #1d4ed8;
+      --blue-dark: #1e40af;
+      --green: #16a34a;
+      --red: #dc2626;
+      --white: #ffffff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
     }
+
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: var(--selix-bg);
-      color: var(--selix-black);
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .cart-topbar {
-      background: var(--selix-black);
-      color: var(--selix-white);
-      border-bottom: 3px solid var(--selix-blue);
-      padding: 12px 16px;
+    .top-bar {
+      background: var(--white);
+      border-bottom: 2px solid var(--blue);
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 8px rgba(15, 23, 55, 0.05);
     }
 
-    .cart-topbar-inner {
-      max-width: 1080px;
+    .top-bar-inner {
+      max-width: 1160px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -40,447 +49,316 @@
       flex-wrap: wrap;
     }
 
-    .cart-brand {
+    .brand-box {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      color: var(--selix-white);
+      gap: 8px;
       text-decoration: none;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: 0.03em;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--text);
     }
 
-    .cart-brand img {
+    .brand-box img {
       width: 32px;
       height: 32px;
       object-fit: contain;
       border-radius: 6px;
-      background: var(--selix-white);
+      border: 1px solid var(--border);
       padding: 2px;
+      background: #ffffff;
     }
 
-    .cart-top-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .cart-top-link,
-    .profile-open-btn {
-      color: var(--selix-white);
-      background: transparent;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-    }
-
-    .cart-top-link:hover,
-    .profile-open-btn:hover {
-      background: var(--selix-blue);
-      border-color: var(--selix-blue);
-    }
+    .brand-lk { color: var(--blue); }
 
     .cart-wrap {
-      max-width: 1080px;
-      margin: 28px auto;
-      padding: 0 16px 48px;
+      max-width: 1160px;
+      margin: 22px auto 52px;
+      padding: 0 16px;
     }
 
-    .cart-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+    .page-title {
+      margin: 0 0 18px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      border-left: 4px solid var(--blue);
+      padding-left: 10px;
     }
 
-    .cart-header-row h1 {
-      margin: 0;
-      font-size: 1.6rem;
-      color: var(--selix-black);
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
     }
 
-    .cart-box {
-      background: var(--selix-white);
-      border: 1px solid var(--selix-border);
+    @media (max-width: 860px) {
+      .cart-layout { grid-template-columns: 1fr; }
+    }
+
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 10px rgba(15, 33, 55, 0.04);
+      margin-bottom: 18px;
     }
 
-    .cart-item {
-      display: grid;
-      grid-template-columns: 80px 1fr auto;
-      gap: 14px;
+    .card-box h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      border-left: 3px solid var(--blue);
+      padding-left: 8px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
       align-items: center;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--selix-border);
     }
 
-    .cart-item:last-child {
-      border-bottom: none;
-    }
+    .cart-item-row:last-child { border-bottom: none; }
 
     .cart-thumb {
-      width: 80px;
-      height: 80px;
-      object-fit: cover;
+      width: 64px;
+      height: 64px;
       border-radius: 8px;
-      background: var(--selix-bg);
-      border: 1px solid var(--selix-border);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
-    .cart-title {
-      font-weight: 700;
-      color: var(--selix-black);
-      margin: 0 0 4px;
-      font-size: 1rem;
-    }
-
-    .cart-item-id {
-      font-size: 0.78rem;
-      color: var(--selix-muted);
-      margin-bottom: 4px;
-    }
-
-    .cart-price {
-      color: var(--selix-blue);
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .old-price {
-      text-decoration: line-through;
-      color: #94a3b8;
-      font-weight: 500;
-      margin-right: 6px;
-    }
-
-    .offer-pill {
-      display: inline-block;
-      background: #dcfce7;
-      color: #15803d;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      margin-left: 6px;
-    }
-
-    .cart-delivery-badge {
-      display: inline-block;
-      margin-top: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .cart-delivery-free {
-      color: #15803d;
-      background: #dcfce7;
-    }
-
-    .cart-delivery-paid {
-      color: #334155;
-      background: #f1f5f9;
-    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 3px; }
+    .cart-item-sub { font-size: 0.8rem; color: var(--muted); }
 
     .qty-controls {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 6px;
     }
 
     .qty-btn {
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       border-radius: 6px;
       border: 1px solid #cbd5e1;
-      background: var(--selix-bg);
-      color: var(--selix-black);
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .qty-btn:hover {
-      border-color: var(--selix-blue);
-      color: var(--selix-blue);
-    }
-
-    .qty-num {
-      min-width: 24px;
-      text-align: center;
-      font-weight: 700;
-    }
-
-    .line-total {
+      background: #f8fafc;
       font-weight: 800;
-      color: var(--selix-black);
-      margin-bottom: 8px;
+      cursor: pointer;
     }
 
     .remove-btn {
-      background: transparent;
       border: 1px solid #fecaca;
-      color: #dc2626;
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .remove-btn:hover {
       background: #fef2f2;
-    }
-
-    .cart-summary {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 2px solid var(--selix-border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .cart-breakdown {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.94rem;
-      color: var(--selix-muted);
-    }
-
-    .cart-total {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--selix-black);
-      margin-top: 4px;
-    }
-
-    .cart-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-link-back {
-      display: inline-block;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: var(--selix-white);
-      color: var(--selix-black);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-
-    .btn-clear {
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #f1f5f9;
-      color: var(--selix-black);
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-checkout {
-      padding: 9px 16px;
-      border-radius: 8px;
-      border: none;
-      background: var(--selix-blue);
-      color: var(--selix-white);
+      color: var(--red);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-checkout:hover {
-      background: var(--selix-blue-dark);
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    .empty-cart {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--selix-muted);
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .modal-card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 540px;
-      border-radius: 12px;
-      padding: 20px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .confirm-box {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+    .promo-input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
     }
 
-    @media (max-width: 600px) {
-      .cart-item {
-        grid-template-columns: 64px 1fr;
-      }
-      .cart-item-right {
-        grid-column: 1 / -1;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .line-total {
-        margin-bottom: 0;
-      }
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--blue);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+
+    .field-group { margin-bottom: 11px; }
+    .field-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .field-group input,
+    .field-group textarea,
+    .field-group select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .login-notice-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .receipt-box {
+      display: none;
+      background: #ffffff;
+      border: 2px solid var(--blue);
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 680px;
+      margin: 0 auto;
     }
   </style>
 </head>
 <body>
-  <header class="cart-topbar">
-    <div class="cart-topbar-inner">
-      <a href="index.html" class="cart-brand">
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a href="index.html" class="brand-box">
         <img src="assets/logo.png" alt="SELIX.LK Logo" />
-        <span>SELIX.LK</span>
+        <span>Selix<span class="brand-lk">.Lk</span></span>
       </a>
-      <div class="cart-top-actions">
-        <button type="button" id="openProfileOrdersCartBtn" class="profile-open-btn">Profile &amp; Orders</button>
-        <a href="index.html" class="cart-top-link">← Back to Store</a>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <a href="index.html" style="text-decoration:none; font-weight:700; color:var(--text); font-size:0.88rem;">&larr; Store</a>
+        <div id="authHeaderArea" style="display:flex; gap:8px; align-items:center;"></div>
       </div>
     </div>
   </header>
 
   <main class="cart-wrap">
-    <div class="cart-header-row">
-      <h1>Your Cart</h1>
-      <a href="index.html" class="btn-link-back">Continue Shopping</a>
-    </div>
+    <h1 class="page-title">Shopping Cart &amp; Checkout</h1>
 
-    <div class="cart-box">
-      <div id="cartItemsContainer"></div>
-      <div id="cartSummary" class="cart-summary" style="display: none;">
-        <div class="cart-breakdown">
-          <div id="cartItemCountText" style="color:#475569; font-size:0.9rem;"></div>
-          <div id="cartSubtotalPrice">Subtotal: Rs. 0</div>
-          <div id="cartDeliveryPrice">Delivery Fee: Rs. 0 (Free Delivery)</div>
-          <div class="cart-total" id="cartTotalPrice">Total: Rs. 0</div>
-        </div>
-        <div class="cart-actions">
-          <button type="button" id="clearCartBtn" class="btn-clear">Clear Cart</button>
-          <button type="button" id="checkoutBtn" class="btn-checkout">Proceed to Order</button>
-        </div>
+    <div id="checkoutSection" class="cart-layout">
+      <!-- Left: Cart Items + Promo Code -->
+      <div>
+        <section class="card-box">
+          <h2>Your Cart Items</h2>
+          <div id="cartItemsContainer"></div>
+        </section>
+
+        <section class="card-box">
+          <h2>One-Time Promo Code</h2>
+          <div class="promo-row">
+            <input type="text" id="promoCodeInput" class="promo-input" placeholder="Enter promo code (e.g. SELIX10)" />
+            <button type="button" id="applyPromoBtn" class="btn-primary">Apply</button>
+            <button type="button" id="removePromoBtn" class="btn-outline" style="display:none;">Remove</button>
+          </div>
+          <div id="promoStatusMsg" style="font-size:0.84rem; font-weight:700;"></div>
+        </section>
+      </div>
+
+      <!-- Right: Order Summary + Login-Required Checkout -->
+      <div>
+        <section class="card-box">
+          <h2>Order Summary</h2>
+          <div class="summary-line"><span>Subtotal</span><strong id="sumSubtotal">Rs. 0</strong></div>
+          <div class="summary-line"><span>Delivery Fee</span><strong id="sumDelivery">Rs. 0</strong></div>
+          <div class="summary-line" id="discountRow" style="display:none; color:var(--green);">
+            <span>Promo Discount (<span id="appliedPromoLabel"></span>)</span>
+            <strong id="sumDiscount">- Rs. 0</strong>
+          </div>
+          <div class="summary-total"><span>Total</span><span id="sumTotal">Rs. 0</span></div>
+
+          <div id="loginRequiredBanner" class="login-notice-box">
+            Order එක place කරන්න කලින් ඔබේ account එකට <strong>Login</strong> වෙන්න ඕනේ. ඉහළ ඇති Login button එක click කර login වන්න.
+          </div>
+
+          <form id="checkoutOrderForm">
+            <div class="field-group">
+              <label for="custName">Customer Name *</label>
+              <input type="text" id="custName" required placeholder="Full name" />
+            </div>
+            <div class="field-group">
+              <label for="custPhone">Mobile / Phone Number *</label>
+              <input type="tel" id="custPhone" required placeholder="07X XXX XXXX" />
+            </div>
+            <div class="field-group">
+              <label for="custWhatsapp">WhatsApp Number</label>
+              <input type="tel" id="custWhatsapp" placeholder="07X XXX XXXX" />
+            </div>
+            <div class="field-group">
+              <label for="custAddress">Delivery Address *</label>
+              <textarea id="custAddress" rows="3" required placeholder="Street, town, district"></textarea>
+            </div>
+            <div class="field-group">
+              <label for="custPayment">Payment Method</label>
+              <select id="custPayment">
+                <option value="Cash On Delivery">Cash On Delivery</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+
+            <div id="checkoutMsg" style="font-size:0.85rem; font-weight:700; margin-bottom:10px;"></div>
+
+            <button type="submit" id="proceedOrderBtn" class="btn-primary" style="width:100%;">Proceed to Order</button>
+          </form>
+        </section>
       </div>
     </div>
+
+    <!-- Order Receipt -->
+    <section id="orderReceiptBox" class="receipt-box">
+      <h2 style="margin:0 0 8px; color:var(--green);">Order Placed Successfully!</h2>
+      <div id="receiptDetails" style="font-size:0.9rem; line-height:1.6;"></div>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" onclick="window.print()" class="btn-outline">Print / Save Receipt</button>
+        <a href="index.html" class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;">Continue Shopping</a>
+      </div>
+    </section>
   </main>
 
-  <!-- Order Checkout & Inline Bill Modal -->
-  <div id="orderModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 id="orderModalTitle" style="margin:0; font-size:1.2rem; color:#0f172a;">Complete Your Order</h2>
-        <button type="button" id="closeOrderModal" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:#475569;">×</button>
-      </div>
-
-      <div id="checkoutCustomerBadge" style="font-size:0.84rem; font-weight:700; color:#1d4ed8; margin-bottom:10px;"></div>
-
-      <form id="orderForm">
-        <div style="margin-bottom:10px;">
-          <label style="display:block; font-size:0.88rem; font-weight:600; margin-bottom:4px;">1. Name *</label>
-          <input type="text" id="custName" required placeholder="Enter your name" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" />
-        </div>
-
-        <div style="margin-bottom:10px;">
-          <label style="display:block; font-size:0.88rem; font-weight:600; margin-bottom:4px;">2. Phone No 1 *</label>
-          <input type="tel" id="custPhone1" required placeholder="07X XXX XXXX" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" />
-        </div>
-
-        <div style="margin-bottom:10px;">
-          <label style="display:block; font-size:0.88rem; font-weight:600; margin-bottom:4px;">Phone No 2</label>
-          <input type="tel" id="custPhone2" placeholder="Optional second phone number" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" />
-        </div>
-
-        <div style="margin-bottom:10px;">
-          <label style="display:block; font-size:0.88rem; font-weight:600; margin-bottom:4px;">Whatsapp No *</label>
-          <input type="tel" id="custWhatsapp" required placeholder="07X XXX XXXX" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" />
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <label style="display:block; font-size:0.88rem; font-weight:600; margin-bottom:4px;">3. Address *</label>
-          <textarea id="custAddress" rows="2" required placeholder="Street, city, address" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;"></textarea>
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <label style="display:block; font-size:0.88rem; font-weight:600; margin-bottom:6px;">4. Payment Method *</label>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; cursor:pointer;">
-              <input type="radio" name="paymentMethod" value="Cash On Delivery" checked required />
-              <span>Cash On Delivery <strong>(Recommended)</strong></span>
-            </label>
-
-            <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; opacity:0.6; cursor:not-allowed;">
-              <input type="radio" name="paymentMethod" value="Card Payment" disabled />
-              <span>Card Payment (Temporarily Not Available)</span>
-            </label>
-
-            <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; cursor:pointer;">
-              <input type="radio" name="paymentMethod" value="Bank Transfer" required />
-              <span>Bank Transfer</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="confirm-box">
-          <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin:0;">
-            <input type="checkbox" id="confirmDetailsCheck" required style="margin-top:3px;" />
-            <span><strong>මේ තොරතුරු හරිද?</strong> (ඉහත Name, Phone, WhatsApp සහ Address නිවැරදි බව තහවුරු කරමි; order එක සමඟ profile එකත් update වේ.)</span>
-          </label>
-        </div>
-
-        <div id="orderStatusMsg" style="font-size:0.88rem; margin-bottom:10px; color:#dc2626;"></div>
-
-        <div style="display:flex; justify-content:flex-end; gap:10px;">
-          <button type="button" id="cancelOrderBtn" style="padding:9px 16px; border:1px solid #cbd5e1; background:#fff; border-radius:8px; cursor:pointer;">Cancel</button>
-          <button type="submit" id="submitOrderBtn" style="padding:9px 18px; border:none; background:#2563eb; color:#fff; border-radius:8px; font-weight:600; cursor:pointer;">Proceed &amp; Place Order</button>
-        </div>
-      </form>
-
-      <div id="inlineBillContainer" style="display:none; margin-top:8px;"></div>
-    </div>
-  </div>
-
-  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -489,472 +367,400 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "selix_cart";
-      const container = document.getElementById("cartItemsContainer");
-      const summary = document.getElementById("cartSummary");
-      const subtotalEl = document.getElementById("cartSubtotalPrice");
-      const deliveryEl = document.getElementById("cartDeliveryPrice");
-      const totalEl = document.getElementById("cartTotalPrice");
-      const countTextEl = document.getElementById("cartItemCountText");
-      const clearBtn = document.getElementById("clearCartBtn");
-      const checkoutBtn = document.getElementById("checkoutBtn");
+      const CART_KEY = "selix_cart";
+      const PROMO_COL = "PromoCodes";
+      const ARCHIVE_ORDERS_COL = "OrdersArchive";
+      const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
+      const authRef = typeof firebase !== "undefined" && firebase.apps.length ? firebase.auth() : null;
 
-      const orderModal = document.getElementById("orderModal");
-      const orderModalTitle = document.getElementById("orderModalTitle");
-      const closeOrderModal = document.getElementById("closeOrderModal");
-      const cancelOrderBtn = document.getElementById("cancelOrderBtn");
-      const orderForm = document.getElementById("orderForm");
-      const orderStatusMsg = document.getElementById("orderStatusMsg");
-      const inlineBillContainer = document.getElementById("inlineBillContainer");
-      const openProfileOrdersCartBtn = document.getElementById("openProfileOrdersCartBtn");
+      const cartContainer = document.getElementById("cartItemsContainer");
+      const promoInput = document.getElementById("promoCodeInput");
+      const applyPromoBtn = document.getElementById("applyPromoBtn");
+      const removePromoBtn = document.getElementById("removePromoBtn");
+      const promoMsg = document.getElementById("promoStatusMsg");
 
-      let activeUser = null;
-      let activeProfile = null;
+      const sumSubtotalEl = document.getElementById("sumSubtotal");
+      const sumDeliveryEl = document.getElementById("sumDelivery");
+      const discountRowEl = document.getElementById("discountRow");
+      const appliedPromoLabelEl = document.getElementById("appliedPromoLabel");
+      const sumDiscountEl = document.getElementById("sumDiscount");
+      const sumTotalEl = document.getElementById("sumTotal");
 
-      function getDb() {
-        return window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
+      const loginBannerEl = document.getElementById("loginRequiredBanner");
+      const orderFormEl = document.getElementById("checkoutOrderForm");
+      const proceedBtnEl = document.getElementById("proceedOrderBtn");
+      const checkoutMsgEl = document.getElementById("checkoutMsg");
+
+      const checkoutSectionEl = document.getElementById("checkoutSection");
+      const receiptBoxEl = document.getElementById("orderReceiptBox");
+      const receiptDetailsEl = document.getElementById("receiptDetails");
+
+      let cartItems = [];
+      let appliedPromo = null; // { docId, code, discountType, discountValue }
+      let currentUser = null;
+
+      function formatRs(n) {
+        return "Rs. " + (Number(n) || 0).toLocaleString("en-LK");
       }
 
-      function readCart() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-          return Array.isArray(raw) ? raw : [];
-        } catch {
-          return [];
-        }
-      }
-
-      function writeCart(items) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        renderCart();
-      }
-
-      function formatRs(num) {
-        return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
-      }
-
-      function esc(str) {
-        return String(str || "")
+      function esc(s) {
+        return String(s || "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
       }
 
-      function normalizeItemId(rawId, index) {
-        const clean = String(rawId || "").trim();
-        if (/^P\d+$/i.test(clean)) return clean.toUpperCase();
-        return "P" + String(index + 1).padStart(3, "0");
+      function readCart() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+          return Array.isArray(raw) ? raw : [];
+        } catch {
+          return [];
+        }
       }
 
-      function getItemPricingInfo(item) {
-        const regularPrice = Math.max(0, Number(item.regularPrice ?? item.price ?? item.Price ?? 0) || 0);
-        const rawOffer = Number(item.offerPrice) || 0;
-        const hasOffer = rawOffer > 0 && (regularPrice <= 0 || rawOffer < regularPrice);
-        const unitPrice = hasOffer ? rawOffer : regularPrice;
-        const offerTag = hasOffer ? String(item.offerTag || "OFFER").trim() : "";
-
-        return {
-          regularPrice,
-          offerPrice: hasOffer ? rawOffer : 0,
-          hasOffer,
-          offerTag,
-          unitPrice
-        };
+      function saveCart(nextCart) {
+        cartItems = nextCart;
+        localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
+        renderCartAndSummary();
+        if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
       }
 
-      function getItemDeliveryInfo(item) {
-        const rawFee = Number(item.deliveryFee ?? item.DeliveryFee ?? 0) || 0;
-        const explicitFree = Boolean(item.freeDelivery ?? item.FreeDelivery ?? false);
-        const isFree = explicitFree || rawFee <= 0;
-        const unitDeliveryFee = isFree ? 0 : Math.max(0, rawFee);
-
-        return {
-          freeDelivery: isFree,
-          unitDeliveryFee,
-          label: isFree ? "Free Delivery (Rs. 0)" : `Delivery: ${formatRs(unitDeliveryFee)}`
-        };
-      }
-
-      function calculateCartTotals(items) {
-        let totalQty = 0;
+      function calculateTotals() {
         let subtotal = 0;
-        let deliveryTotal = 0;
+        let delivery = 0;
 
-        items.forEach((item) => {
-          const qty = Math.max(1, Number(item.qty) || 1);
-          const pricing = getItemPricingInfo(item);
-          const deliv = getItemDeliveryInfo(item);
-
-          totalQty += qty;
-          subtotal += qty * pricing.unitPrice;
-          deliveryTotal += qty * deliv.unitDeliveryFee;
+        cartItems.forEach((it) => {
+          const qty = Math.max(1, Number(it.qty) || 1);
+          const unit = Math.max(0, Number(it.price ?? it.regularPrice ?? 0) || 0);
+          subtotal += unit * qty;
+          const isFree = Boolean(it.freeDelivery) || (Number(it.deliveryFee) || 0) <= 0;
+          if (!isFree) {
+            delivery += (Number(it.deliveryFee) || 0) * qty;
+          }
         });
 
-        return {
-          totalQty,
-          subtotal,
-          deliveryTotal,
-          grandTotal: subtotal + deliveryTotal
-        };
-      }
-
-      function renderCart() {
-        const items = readCart();
-        if (!items.length) {
-          summary.style.display = "none";
-          container.innerHTML = `
-            <div class="empty-cart">
-              <p>Your cart is currently empty.</p>
-              <a href="index.html" class="btn-link-back" style="margin-top:10px;">Browse Products</a>
-            </div>
-          `;
-          return;
+        let discount = 0;
+        if (appliedPromo && subtotal > 0) {
+          const val = Number(appliedPromo.discountValue) || 0;
+          if (appliedPromo.discountType === "percent") {
+            discount = Math.round((subtotal * Math.min(100, Math.max(0, val))) / 100);
+          } else {
+            discount = Math.min(subtotal, Math.max(0, val));
+          }
         }
 
-        summary.style.display = "flex";
-        const totals = calculateCartTotals(items);
+        const total = Math.max(0, subtotal + delivery - discount);
+        return { subtotal, delivery, discount, total };
+      }
 
-        container.innerHTML = items
-          .map((item, idx) => {
-            const qty = Math.max(1, Number(item.qty) || 1);
-            const pricing = getItemPricingInfo(item);
-            const deliv = getItemDeliveryInfo(item);
-            const lineTotal = qty * pricing.unitPrice + qty * deliv.unitDeliveryFee;
-            const itemCode = normalizeItemId(item.itemId || item.id, idx);
-
-            const imgSrc = esc(item.image || "assets/logo.png");
-            const title = esc(item.name || item.title || "Untitled Item");
-            const badgeClass = deliv.freeDelivery ? "cart-delivery-free" : "cart-delivery-paid";
-
-            const priceHtml = pricing.hasOffer
-              ? `<span class="old-price">${formatRs(pricing.regularPrice)}</span><strong>${formatRs(pricing.unitPrice)}</strong> each<span class="offer-pill">${esc(pricing.offerTag)}</span>`
-              : `${formatRs(pricing.unitPrice)} each`;
-
-            return `
-              <div class="cart-item" data-index="${idx}">
-                <img src="${imgSrc}" alt="${title}" class="cart-thumb" />
-                <div>
-                  <h3 class="cart-title">${title}</h3>
-                  <div class="cart-item-id">Item ID: <strong>${esc(itemCode)}</strong></div>
-                  <div class="cart-price">${priceHtml}</div>
-                  <span class="cart-delivery-badge ${badgeClass}">${esc(deliv.label)}</span>
-                  <div class="qty-controls">
-                    <button type="button" class="qty-btn dec-btn" data-index="${idx}">-</button>
-                    <span class="qty-num">${qty}</span>
-                    <button type="button" class="qty-btn inc-btn" data-index="${idx}">+</button>
+      function renderCartAndSummary() {
+        if (!cartItems.length) {
+          cartContainer.innerHTML = `<p style="color:var(--muted);">Your cart is empty. <a href="index.html" style="color:var(--blue); font-weight:700;">Browse products</a></p>`;
+        } else {
+          cartContainer.innerHTML = cartItems
+            .map((it, idx) => {
+              const qty = Math.max(1, Number(it.qty) || 1);
+              const unit = Math.max(0, Number(it.price ?? it.regularPrice ?? 0) || 0);
+              return `
+                <div class="cart-item-row">
+                  <img src="${esc(it.image || "assets/logo.png")}" alt="${esc(it.name)}" class="cart-thumb" />
+                  <div class="cart-item-info">
+                    <div class="cart-item-name">${esc(it.name || "Item")}</div>
+                    <div class="cart-item-sub">${formatRs(unit)} each</div>
+                    <div class="qty-controls">
+                      <button type="button" class="qty-btn dec-btn" data-idx="${idx}">-</button>
+                      <span style="font-weight:700; min-width:20px; text-align:center;">${qty}</span>
+                      <button type="button" class="qty-btn inc-btn" data-idx="${idx}">+</button>
+                    </div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-weight:800; margin-bottom:6px;">${formatRs(unit * qty)}</div>
+                    <button type="button" class="remove-btn rem-btn" data-idx="${idx}">Remove</button>
                   </div>
                 </div>
-                <div class="cart-item-right" style="text-align:right;">
-                  <div class="line-total">${formatRs(lineTotal)}</div>
-                  <button type="button" class="remove-btn" data-index="${idx}">Remove</button>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+              `;
+            })
+            .join("");
 
-        countTextEl.textContent = `${totals.totalQty} item(s) in cart`;
-        subtotalEl.textContent = `Subtotal: ${formatRs(totals.subtotal)}`;
-        deliveryEl.textContent =
-          totals.deliveryTotal > 0
-            ? `Delivery Fee: ${formatRs(totals.deliveryTotal)}`
-            : "Delivery Fee: Rs. 0 (Free Delivery)";
-        totalEl.textContent = `Total: ${formatRs(totals.grandTotal)}`;
-
-        container.querySelectorAll(".inc-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const i = Number(btn.dataset.index);
-            const next = readCart();
-            if (next[i]) {
-              next[i].qty = (Number(next[i].qty) || 1) + 1;
-              writeCart(next);
-            }
+          cartContainer.querySelectorAll(".dec-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              const i = Number(b.getAttribute("data-idx"));
+              const next = [...cartItems];
+              const curQty = Number(next[i].qty) || 1;
+              if (curQty <= 1) next.splice(i, 1);
+              else next[i] = { ...next[i], qty: curQty - 1 };
+              saveCart(next);
+            });
           });
-        });
 
-        container.querySelectorAll(".dec-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const i = Number(btn.dataset.index);
-            const next = readCart();
-            if (next[i]) {
-              const cur = Number(next[i].qty) || 1;
-              if (cur > 1) {
-                next[i].qty = cur - 1;
-              } else {
-                next.splice(i, 1);
-              }
-              writeCart(next);
-            }
+          cartContainer.querySelectorAll(".inc-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              const i = Number(b.getAttribute("data-idx"));
+              const next = [...cartItems];
+              next[i] = { ...next[i], qty: (Number(next[i].qty) || 1) + 1 };
+              saveCart(next);
+            });
           });
-        });
 
-        container.querySelectorAll(".remove-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const i = Number(btn.dataset.index);
-            const next = readCart();
-            next.splice(i, 1);
-            writeCart(next);
+          cartContainer.querySelectorAll(".rem-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              const i = Number(b.getAttribute("data-idx"));
+              const next = cartItems.filter((_, index) => index !== i);
+              saveCart(next);
+            });
           });
+        }
+
+        const { subtotal, delivery, discount, total } = calculateTotals();
+        sumSubtotalEl.textContent = formatRs(subtotal);
+        sumDeliveryEl.textContent = delivery <= 0 ? "Free" : formatRs(delivery);
+
+        if (appliedPromo && discount > 0) {
+          discountRowEl.style.display = "flex";
+          appliedPromoLabelEl.textContent = appliedPromo.code;
+          sumDiscountEl.textContent = "- " + formatRs(discount);
+        } else {
+          discountRowEl.style.display = "none";
+        }
+
+        sumTotalEl.textContent = formatRs(total);
+      }
+
+      function updateAuthGateUI() {
+        const loggedIn = Boolean(currentUser);
+        if (loginBannerEl) {
+          loginBannerEl.style.display = loggedIn ? "none" : "block";
+        }
+        if (proceedBtnEl) {
+          proceedBtnEl.disabled = !loggedIn;
+          proceedBtnEl.textContent = loggedIn ? "Proceed to Order" : "Login Required to Order";
+        }
+        if (loggedIn && currentUser.displayName && !document.getElementById("custName").value.trim()) {
+          document.getElementById("custName").value = currentUser.displayName;
+        }
+      }
+
+      if (authRef) {
+        authRef.onAuthStateChanged((user) => {
+          currentUser = user || null;
+          updateAuthGateUI();
         });
       }
 
-      async function ensureSignedIn() {
-        if (typeof firebase === "undefined" || !firebase.auth) {
-          alert("Authentication service loaded නැහැ. Page එක refresh කර නැවත උත්සාහ කරන්න.");
-          return null;
-        }
-        let user = firebase.auth().currentUser || activeUser;
-        if (user) {
-          activeUser = user;
-          return user;
-        }
-        try {
-          const provider = new firebase.auth.GoogleAuthProvider();
-          const res = await firebase.auth().signInWithPopup(provider);
-          activeUser = res.user || null;
-          return activeUser;
-        } catch (err) {
-          if (err && err.code !== "auth/popup-closed-by-user") {
-            alert("Sign In වීම අසාර්ථකයි.");
-          }
-          return null;
-        }
-      }
-
-      async function loadCustomerProfile(user) {
-        const db = getDb();
-        if (!db || !user) return null;
-
-        if (typeof getOrCreateSelixProfile === "function") {
-          activeProfile = await getOrCreateSelixProfile(user);
-          return activeProfile;
-        }
-
-        const userRef = db.collection("users").doc(user.uid);
-        const snap = await userRef.get();
-        if (snap.exists && snap.data().selixId) {
-          activeProfile = snap.data();
-          return activeProfile;
-        }
-        return null;
-      }
-
-      function fillCheckoutFromProfile() {
-        const badge = document.getElementById("checkoutCustomerBadge");
-        if (badge) {
-          badge.textContent = activeProfile && activeProfile.selixId
-            ? `Customer ID: ${activeProfile.selixId} — Saved details auto-filled`
-            : "Customer details";
-        }
-        if (!activeProfile) return;
-        if (activeProfile.name) document.getElementById("custName").value = activeProfile.name;
-        if (activeProfile.phone) document.getElementById("custPhone1").value = activeProfile.phone;
-        if (activeProfile.phone2) document.getElementById("custPhone2").value = activeProfile.phone2;
-        if (activeProfile.whatsappNo) document.getElementById("custWhatsapp").value = activeProfile.whatsappNo;
-        if (activeProfile.address) document.getElementById("custAddress").value = activeProfile.address;
-      }
-
-      async function getNextOrderCode() {
-        const db = getDb();
-        const counterRef = db.collection("counters").doc("orderCounter");
-        return db.runTransaction(async (tx) => {
-          const doc = await tx.get(counterRef);
-          const cur = doc.exists ? (Number(doc.data().lastNumber) || 0) : 0;
-          const next = cur + 1;
-          tx.set(counterRef, { lastNumber: next }, { merge: true });
-          return "ORD" + String(next).padStart(3, "0");
-        });
-      }
-
-      async function openCheckoutModal() {
-        if (!readCart().length) return;
-        const user = await ensureSignedIn();
-        if (!user) return;
-        await loadCustomerProfile(user);
-        fillCheckoutFromProfile();
-
-        orderForm.style.display = "block";
-        if (inlineBillContainer) {
-          inlineBillContainer.style.display = "none";
-          inlineBillContainer.innerHTML = "";
-        }
-        if (orderModalTitle) orderModalTitle.textContent = "Complete Your Order";
-
-        const chk = document.getElementById("confirmDetailsCheck");
-        if (chk) chk.checked = false;
-        orderStatusMsg.textContent = "";
-        orderModal.style.display = "flex";
-      }
-
-      function closeCheckoutModal() {
-        orderModal.style.display = "none";
-      }
-
-      clearBtn.addEventListener("click", () => writeCart([]));
-      checkoutBtn.addEventListener("click", openCheckoutModal);
-      closeOrderModal.addEventListener("click", closeCheckoutModal);
-      cancelOrderBtn.addEventListener("click", closeCheckoutModal);
-
-      if (openProfileOrdersCartBtn) {
-        openProfileOrdersCartBtn.addEventListener("click", () => {
-          if (typeof openSelixProfileAndOrdersModal === "function") {
-            openSelixProfileAndOrdersModal();
-          }
-        });
-      }
-
-      orderForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const user = await ensureSignedIn();
-        if (!user) return;
-
-        const confirmed = document.getElementById("confirmDetailsCheck")?.checked;
-        if (!confirmed) {
-          orderStatusMsg.style.color = "#dc2626";
-          orderStatusMsg.textContent = "කරුණාකර 'මේ තොරතුරු හරිද?' checkbox එක tick කර තහවුරු කරන්න.";
+      // Apply single-use promo code
+      applyPromoBtn.addEventListener("click", async () => {
+        promoMsg.textContent = "";
+        if (!currentUser) {
+          promoMsg.style.color = "var(--red)";
+          promoMsg.textContent = "Please login first to apply a promo code.";
           return;
         }
-
-        const items = readCart();
-        if (!items.length) return;
-
-        const dbRef = getDb();
         if (!dbRef) {
-          orderStatusMsg.style.color = "#dc2626";
-          orderStatusMsg.textContent = "Database connection not found.";
+          promoMsg.style.color = "var(--red)";
+          promoMsg.textContent = "Database unavailable.";
+          return;
+        }
+        if (!cartItems.length) {
+          promoMsg.style.color = "var(--red)";
+          promoMsg.textContent = "Add items to cart before applying a promo code.";
           return;
         }
 
-        let subtotalAmount = 0;
-        let deliveryAmount = 0;
-
-        const normalizedItems = items.map((it, idx) => {
-          const qty = Math.max(1, Number(it.qty) || 1);
-          const pricing = getItemPricingInfo(it);
-          const unitDeliv = getItemDeliveryInfo(it).unitDeliveryFee;
-          const isFree = unitDeliv <= 0;
-
-          subtotalAmount += qty * pricing.unitPrice;
-          deliveryAmount += qty * unitDeliv;
-
-          return {
-            itemId: normalizeItemId(it.itemId || it.id, idx),
-            id: it.id || "",
-            name: it.name || it.title || "Untitled Item",
-            regularPrice: pricing.regularPrice,
-            offerPrice: pricing.offerPrice,
-            hasOffer: pricing.hasOffer,
-            offerTag: pricing.offerTag,
-            price: pricing.unitPrice,
-            freeDelivery: isFree,
-            deliveryFee: unitDeliv,
-            qty,
-            image: it.image || "assets/logo.png"
-          };
-        });
-
-        const totalAmount = subtotalAmount + deliveryAmount;
-        const nameVal = document.getElementById("custName").value.trim();
-        const phone1Val = document.getElementById("custPhone1").value.trim();
-        const phone2Val = document.getElementById("custPhone2").value.trim();
-        const whatsappNoVal = document.getElementById("custWhatsapp").value.trim();
-        const addressVal = document.getElementById("custAddress").value.trim();
-        const selectedPaymentVal = document.querySelector('input[name="paymentMethod"]:checked')?.value || "Cash On Delivery";
-
-        if (!whatsappNoVal) {
-          orderStatusMsg.style.color = "#dc2626";
-          orderStatusMsg.textContent = "කරුණාකර Whatsapp No ඇතුළත් කරන්න.";
+        const codeNorm = (promoInput.value || "").trim().toUpperCase();
+        if (!codeNorm) {
+          promoMsg.style.color = "var(--red)";
+          promoMsg.textContent = "Enter a promo code.";
           return;
         }
 
-        const submitBtn = document.getElementById("submitOrderBtn");
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Saving...";
-        }
-        orderStatusMsg.style.color = "#1d4ed8";
-        orderStatusMsg.textContent = "Submitting your order...";
+        applyPromoBtn.disabled = true;
+        applyPromoBtn.textContent = "Checking...";
 
         try {
-          const prof = await loadCustomerProfile(user);
-          const orderCode = await getNextOrderCode();
-
-          const updatedProfile = {
-            selixId: prof.selixId,
-            name: nameVal,
-            phone: phone1Val,
-            phone2: phone2Val,
-            whatsappNo: whatsappNoVal,
-            address: addressVal,
-            updatedAt: new Date().toISOString()
-          };
-
-          await dbRef.collection("users").doc(user.uid).set(updatedProfile, { merge: true });
-          activeProfile = { ...prof, ...updatedProfile };
-
-          const orderPayload = {
-            orderId: orderCode,
-            userId: user.uid,
-            selixId: prof.selixId,
-            customerName: nameVal,
-            phone: phone1Val,
-            phone1: phone1Val,
-            phone2: phone2Val,
-            whatsappNo: whatsappNoVal,
-            address: addressVal,
-            paymentMethod: selectedPaymentVal,
-            items: normalizedItems,
-            subtotal: subtotalAmount,
-            deliveryFee: deliveryAmount,
-            total: totalAmount,
-            totalAmount,
-            status: "Pending",
-            reviewRating: null,
-            reviewComment: "",
-            createdAt: new Date().toISOString()
-          };
-
-          const docRef = await dbRef.collection("Orders").add(orderPayload);
-
-          // Send Telegram order alert after saving order to Firestore
-          if (typeof sendOrderTelegramAlert === "function") {
-            await sendOrderTelegramAlert(orderPayload, docRef.id);
+          const snap = await dbRef.collection(PROMO_COL).where("code", "==", codeNorm).limit(1).get();
+          if (snap.empty) {
+            promoMsg.style.color = "var(--red)";
+            promoMsg.textContent = "Invalid promo code.";
+            appliedPromo = null;
+            renderCartAndSummary();
+            return;
           }
 
-          localStorage.removeItem(STORAGE_KEY);
-          orderForm.reset();
-          orderStatusMsg.textContent = "";
-          renderCart();
+          const doc = snap.docs[0];
+          const data = doc.data() || {};
 
-          orderForm.style.display = "none";
-          if (orderModalTitle) orderModalTitle.textContent = "Order Confirmed — Your Bill";
-          if (inlineBillContainer && typeof renderSelixBillIntoElement === "function") {
-            inlineBillContainer.style.display = "block";
-            renderSelixBillIntoElement(inlineBillContainer, orderPayload, docRef.id);
+          if (data.isUsed === true || data.active === false) {
+            promoMsg.style.color = "var(--red)";
+            promoMsg.textContent = "This promo code has already been used or is inactive.";
+            appliedPromo = null;
+            renderCartAndSummary();
+            return;
           }
+
+          appliedPromo = {
+            docId: doc.id,
+            code: codeNorm,
+            discountType: data.discountType === "percent" ? "percent" : "fixed",
+            discountValue: Number(data.discountValue) || 0
+          };
+
+          removePromoBtn.style.display = "inline-block";
+          promoMsg.style.color = "var(--green)";
+          const label = appliedPromo.discountType === "percent"
+            ? `${appliedPromo.discountValue}% OFF`
+            : `${formatRs(appliedPromo.discountValue)} OFF`;
+          promoMsg.textContent = `Promo ${codeNorm} applied (${label}) — one-time use.`;
+          renderCartAndSummary();
         } catch (err) {
-          console.error("Order save failed:", err);
-          orderStatusMsg.style.color = "#dc2626";
-          orderStatusMsg.textContent = "Failed to save order. Please try again.";
+          console.error("Promo lookup error:", err);
+          promoMsg.style.color = "var(--red)";
+          promoMsg.textContent = "Could not verify promo code.";
         } finally {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Proceed & Place Order";
-          }
+          applyPromoBtn.disabled = false;
+          applyPromoBtn.textContent = "Apply";
         }
       });
 
-      if (typeof firebase !== "undefined" && firebase.auth) {
-        firebase.auth().onAuthStateChanged(async (u) => {
-          activeUser = u || null;
-          if (u) {
-            await loadCustomerProfile(u);
-          }
-        });
-      }
+      removePromoBtn.addEventListener("click", () => {
+        appliedPromo = null;
+        promoInput.value = "";
+        removePromoBtn.style.display = "none";
+        promoMsg.textContent = "";
+        renderCartAndSummary();
+      });
 
-      renderCart();
+      // Place order (requires login + atomically locks single-use promo code)
+      orderFormEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        checkoutMsgEl.textContent = "";
+
+        if (!currentUser) {
+          checkoutMsgEl.style.color = "var(--red)";
+          checkoutMsgEl.textContent = "You must be logged in to place an order.";
+          return;
+        }
+        if (!cartItems.length) {
+          checkoutMsgEl.style.color = "var(--red)";
+          checkoutMsgEl.textContent = "Your cart is empty.";
+          return;
+        }
+        if (!dbRef) {
+          checkoutMsgEl.style.color = "var(--red)";
+          checkoutMsgEl.textContent = "Database connection missing.";
+          return;
+        }
+
+        const customerName = document.getElementById("custName").value.trim();
+        const phone1 = document.getElementById("custPhone").value.trim();
+        const whatsappNo = document.getElementById("custWhatsapp").value.trim() || phone1;
+        const address = document.getElementById("custAddress").value.trim();
+        const paymentMethod = document.getElementById("custPayment").value;
+
+        if (!customerName || !phone1 || !address) {
+          checkoutMsgEl.style.color = "var(--red)";
+          checkoutMsgEl.textContent = "Please fill in Name, Phone, and Address.";
+          return;
+        }
+
+        proceedBtnEl.disabled = true;
+        proceedBtnEl.textContent = "Placing Order...";
+
+        try {
+          const { subtotal, delivery, discount, total } = calculateTotals();
+          const orderId = "ORD" + String(Date.now()).slice(-6);
+          const nowIso = new Date().toISOString();
+
+          const orderDocRef = dbRef.collection("Orders").doc(orderId);
+          const archiveOrderRef = dbRef.collection(ARCHIVE_ORDERS_COL).doc(orderId);
+
+          await dbRef.runTransaction(async (tx) => {
+            let promoDocRef = null;
+            if (appliedPromo && appliedPromo.docId) {
+              promoDocRef = dbRef.collection(PROMO_COL).doc(appliedPromo.docId);
+              const promoSnap = await tx.get(promoDocRef);
+              if (!promoSnap.exists) {
+                throw new Error("PROMO_NOT_FOUND");
+              }
+              const pData = promoSnap.data() || {};
+              if (pData.isUsed === true) {
+                throw new Error("PROMO_ALREADY_USED");
+              }
+            }
+
+            const orderPayload = {
+              orderId,
+              userId: currentUser.uid,
+              userEmail: currentUser.email || "",
+              customerName,
+              phone1,
+              phone: phone1,
+              whatsappNo,
+              address,
+              paymentMethod,
+              items: cartItems,
+              subtotal,
+              deliveryFee: delivery,
+              promoCode: appliedPromo ? appliedPromo.code : "",
+              discountAmount: discount,
+              total,
+              totalAmount: total,
+              status: "Pending",
+              createdAt: nowIso
+            };
+
+            tx.set(orderDocRef, orderPayload);
+            tx.set(archiveOrderRef, orderPayload);
+
+            if (promoDocRef && appliedPromo) {
+              tx.update(promoDocRef, {
+                isUsed: true,
+                active: false,
+                usedByUid: currentUser.uid,
+                usedByEmail: currentUser.email || "",
+                usedByOrderId: orderId,
+                usedAt: nowIso
+              });
+            }
+          });
+
+          // Clear cart & promo state
+          localStorage.removeItem(CART_KEY);
+          cartItems = [];
+          const usedCodeSummary = appliedPromo ? `${appliedPromo.code} (-${formatRs(discount)})` : "None";
+          appliedPromo = null;
+          if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
+
+          checkoutSectionEl.style.display = "none";
+          receiptBoxEl.style.display = "block";
+          receiptDetailsEl.innerHTML = `
+            <div><strong>Order ID:</strong> ${esc(orderId)}</div>
+            <div><strong>Customer:</strong> ${esc(customerName)} (${esc(phone1)})</div>
+            <div><strong>Address:</strong> ${esc(address)}</div>
+            <div><strong>Payment:</strong> ${esc(paymentMethod)}</div>
+            <div><strong>Promo Code:</strong> ${esc(usedCodeSummary)}</div>
+            <div><strong>Total Paid / Due:</strong> <strong>${formatRs(total)}</strong></div>
+          `;
+        } catch (err) {
+          console.error("Order failed:", err);
+          checkoutMsgEl.style.color = "var(--red)";
+          if (err && err.message === "PROMO_ALREADY_USED") {
+            checkoutMsgEl.textContent = "That promo code was just used. Please remove it and try again.";
+            appliedPromo = null;
+            removePromoBtn.style.display = "none";
+            renderCartAndSummary();
+          } else {
+            checkoutMsgEl.textContent = "Could not place order. Check Firestore rules and try again.";
+          }
+          proceedBtnEl.disabled = false;
+          proceedBtnEl.textContent = "Proceed to Order";
+        }
+      });
+
+      cartItems = readCart();
+      renderCartAndSummary();
+      updateAuthGateUI();
     })();
   </script>
 </body>

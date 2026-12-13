@@ -64,8 +64,13 @@
       flex-shrink: 0;
     }
 
-    .search-form-box {
+    .search-form-wrap {
+      position: relative;
       flex: 1;
+      min-width: 0;
+    }
+
+    .search-form-box {
       display: flex;
       align-items: center;
       border: 2px solid var(--accent-orange);
@@ -111,6 +116,55 @@
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    .search-suggestions-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      z-index: 400;
+      display: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+
+    .search-suggestions-dropdown.open {
+      display: block;
+    }
+
+    .suggestion-item-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .suggestion-item-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .suggestion-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: #eff6ff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .header-auth-mini {
@@ -447,11 +501,14 @@
     <div class="search-header-inner">
       <a href="index.html" class="back-home-btn" title="Back to Store">&lsaquo;</a>
 
-      <form id="searchPageForm" class="search-form-box">
-        <input type="search" id="searchPageInput" class="search-page-input" placeholder="Search products..." autocomplete="off" />
-        <button type="button" id="clearSearchBtn" class="search-clear-btn" title="Clear">&times;</button>
-        <button type="submit" class="search-submit-btn">Search</button>
-      </form>
+      <div class="search-form-wrap">
+        <form id="searchPageForm" class="search-form-box">
+          <input type="search" id="searchPageInput" class="search-page-input" placeholder="Search products..." autocomplete="off" />
+          <button type="button" id="clearSearchBtn" class="search-clear-btn" title="Clear">&times;</button>
+          <button type="submit" class="search-submit-btn">Search</button>
+        </form>
+        <div id="searchPageSuggestions" class="search-suggestions-dropdown"></div>
+      </div>
 
       <div id="authHeaderArea" class="header-auth-mini"></div>
     </div>
@@ -535,6 +592,7 @@
       const searchFormEl = document.getElementById("searchPageForm");
       const searchInputEl = document.getElementById("searchPageInput");
       const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const pageSuggestionsEl = document.getElementById("searchPageSuggestions");
       const countEl = document.getElementById("searchResultCount");
       const gridEl = document.getElementById("searchResultsGrid");
       const catSelectEl = document.getElementById("categoryFilterSelect");
@@ -754,6 +812,87 @@
           cats.map((c) => `<option value="${esc(c)}" ${selectedCategory === c ? "selected" : ""}>${esc(c)}</option>`).join("");
       }
 
+      function getSearchSuggestions(rawText) {
+        const q = String(rawText || "").trim().toLowerCase();
+        if (!q || !allProducts.length) return [];
+
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const suggestions = [];
+        const seen = new Set();
+
+        const cats = Array.from(new Set(allProducts.map((p) => String(p.category || "").trim()).filter(Boolean)));
+        cats.forEach((cat) => {
+          const lowCat = cat.toLowerCase();
+          if (tokens.every((w) => lowCat.includes(w))) {
+            const key = "cat:" + lowCat;
+            if (!seen.has(key)) {
+              seen.add(key);
+              suggestions.push({ label: cat, badge: "Category", query: cat });
+            }
+          }
+        });
+
+        allProducts.forEach((p) => {
+          if (suggestions.length >= 7) return;
+          const title = String(p.name || p.title || "").trim();
+          const cat = String(p.category || "").trim();
+          const itemId = String(p.itemId || "").trim();
+          const colorsText = getAvailableColors(p).join(" ");
+          const hay = `${title} ${cat} ${itemId} ${colorsText}`.toLowerCase();
+          if (title && tokens.every((w) => hay.includes(w))) {
+            const key = "prod:" + title.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              const priceNum = getPricingInfo(p).unitPrice;
+              suggestions.push({
+                label: title,
+                badge: priceNum > 0 ? formatRs(priceNum) : "Item",
+                query: title
+              });
+            }
+          }
+        });
+
+        return suggestions.slice(0, 7);
+      }
+
+      function renderPageSuggestions() {
+        if (!pageSuggestionsEl || !searchInputEl) return;
+        const list = getSearchSuggestions(searchInputEl.value);
+        if (!list.length) {
+          pageSuggestionsEl.classList.remove("open");
+          pageSuggestionsEl.innerHTML = "";
+          return;
+        }
+
+        pageSuggestionsEl.innerHTML = list
+          .map(
+            (s, i) => `
+              <button type="button" class="suggestion-item-btn" data-sidx="${i}">
+                <span>${esc(s.label)}</span>
+                <span class="suggestion-tag">${esc(s.badge)}</span>
+              </button>
+            `
+          )
+          .join("");
+
+        pageSuggestionsEl.querySelectorAll(".suggestion-item-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-sidx"));
+            const chosen = list[idx];
+            if (!chosen) return;
+            searchInputEl.value = chosen.query;
+            currentQuery = chosen.query;
+            syncUrlQuery(currentQuery);
+            toggleClearBtn();
+            pageSuggestionsEl.classList.remove("open");
+            renderResults();
+          });
+        });
+
+        pageSuggestionsEl.classList.add("open");
+      }
+
       function renderResults() {
         const tokens = currentQuery
           .trim()
@@ -769,9 +908,7 @@
           const colorsText = getAvailableColors(p).join(" ").toLowerCase();
           const haystack = `${title} ${cat.toLowerCase()} ${itemId} ${desc} ${colorsText}`;
 
-          // Every search word must appear in the product's searchable text
           const matchesSearch = !tokens.length || tokens.every((word) => haystack.includes(word));
-
           const matchesCat = selectedCategory === "ALL" || cat === selectedCategory;
           const delivInfo = getDeliveryInfo(p);
           const pricingInfo = getPricingInfo(p);
@@ -789,7 +926,6 @@
         } else if (currentSort === "PRICE_DESC") {
           list.sort((a, b) => getPricingInfo(b).unitPrice - getPricingInfo(a).unitPrice);
         } else if (tokens.length) {
-          // Best Match: prioritize products matching more tokens or starting with the first token
           list.sort((a, b) => {
             const score = (prod) => {
               const t = String(prod.name || prod.title || "").toLowerCase();
@@ -888,13 +1024,23 @@
         currentQuery = (searchInputEl.value || "").trim();
         syncUrlQuery(currentQuery);
         toggleClearBtn();
+        if (pageSuggestionsEl) pageSuggestionsEl.classList.remove("open");
         renderResults();
       });
 
       searchInputEl.addEventListener("input", () => {
         currentQuery = searchInputEl.value || "";
         toggleClearBtn();
+        renderPageSuggestions();
         renderResults();
+      });
+
+      searchInputEl.addEventListener("focus", renderPageSuggestions);
+
+      document.addEventListener("click", (e) => {
+        if (pageSuggestionsEl && !e.target.closest(".search-form-wrap")) {
+          pageSuggestionsEl.classList.remove("open");
+        }
       });
 
       clearSearchBtn.addEventListener("click", () => {
@@ -902,6 +1048,7 @@
         currentQuery = "";
         syncUrlQuery("");
         toggleClearBtn();
+        if (pageSuggestionsEl) pageSuggestionsEl.classList.remove("open");
         renderResults();
         searchInputEl.focus();
       });

@@ -916,6 +916,12 @@
           };
 
           const docRef = await dbRef.collection("Orders").add(orderPayload);
+
+          // Send Telegram order alert after saving order to Firestore
+          if (typeof sendOrderTelegramAlert === "function") {
+            await sendOrderTelegramAlert(orderPayload, docRef.id);
+          }
+
           localStorage.removeItem(STORAGE_KEY);
           orderForm.reset();
           orderStatusMsg.textContent = "";

@@ -89,8 +89,15 @@
       max-width: 480px;
     }
 
-    .header-search-input {
+    .header-search-form {
+      display: flex;
+      gap: 6px;
       width: 100%;
+    }
+
+    .header-search-input {
+      flex: 1;
+      min-width: 0;
       padding: 8px 12px;
       border-radius: 8px;
       border: 1.5px solid var(--blue);
@@ -105,7 +112,22 @@
       box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
     }
 
-    /* Special Cart Pop Animation */
+    .header-search-btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .header-search-btn:hover {
+      background: var(--blue-dark);
+    }
+
     @keyframes cartAttentionPop {
       0% { transform: scale(1); }
       35% { transform: scale(1.16); box-shadow: 0 0 0 5px rgba(29, 78, 216, 0.35); }
@@ -417,7 +439,6 @@
       cursor: pointer;
     }
 
-    /* Product Detail View Modal */
     .view-modal-backdrop {
       display: none;
       position: fixed;
@@ -499,7 +520,6 @@
       display: inline-block;
     }
 
-    /* Floating Pop Toast when Item Added */
     .cart-toast {
       position: fixed;
       bottom: 20px;
@@ -558,7 +578,10 @@
       </a>
 
       <div class="header-search-wrap">
-        <input type="text" id="searchInput" class="header-search-input" placeholder="Search products..." />
+        <form id="homeSearchForm" action="search.html" method="GET" class="header-search-form">
+          <input type="text" id="searchInput" name="q" class="header-search-input" placeholder="Search products..." />
+          <button type="submit" class="header-search-btn">Search</button>
+        </form>
       </div>
 
       <div id="authHeaderArea" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"></div>
@@ -607,7 +630,6 @@
     </section>
   </main>
 
-  <!-- Product Detail View Modal -->
   <div id="productViewModal" class="view-modal-backdrop">
     <div class="view-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -641,7 +663,6 @@
     </div>
   </div>
 
-  <!-- Special Cart Added Toast -->
   <div id="cartAddedToast" class="cart-toast">
     <span id="cartAddedToastText">Added to cart</span>
     <a href="cart.html" class="cart-toast-link">View Cart →</a>
@@ -667,6 +688,7 @@
       const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
 
       const gridEl = document.getElementById("productsGrid");
+      const homeSearchFormEl = document.getElementById("homeSearchForm");
       const searchEl = document.getElementById("searchInput");
       const sortEl = document.getElementById("sortSelect");
       const catBarEl = document.getElementById("categoryBar");
@@ -693,6 +715,16 @@
       let activeModalProduct = null;
       let activeSelectedColor = "";
       let toastTimer = null;
+
+      if (homeSearchFormEl && searchEl) {
+        homeSearchFormEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const q = (searchEl.value || "").trim();
+          window.location.href = q
+            ? `search.html?q=${encodeURIComponent(q)}`
+            : "search.html";
+        });
+      }
 
       function esc(str) {
         return String(str || "")
@@ -743,9 +775,7 @@
       async function loadHomeBanner() {
         try {
           const cached = localStorage.getItem(BANNER_CACHE_KEY);
-          if (cached) {
-            applyHomeBanner(JSON.parse(cached));
-          }
+          if (cached) applyHomeBanner(JSON.parse(cached));
         } catch {}
 
         if (!dbRef) return;
@@ -790,9 +820,7 @@
       }
 
       function getAvailableColors(prod) {
-        if (Array.isArray(prod.colors)) {
-          return prod.colors.map((c) => String(c).trim()).filter(Boolean);
-        }
+        if (Array.isArray(prod.colors)) return prod.colors.map((c) => String(c).trim()).filter(Boolean);
         if (typeof prod.colors === "string" && prod.colors.trim()) {
           return prod.colors.split(",").map((c) => c.trim()).filter(Boolean);
         }
@@ -802,27 +830,15 @@
       function getColorSwatchHex(colorName) {
         const key = String(colorName || "").trim().toLowerCase();
         const map = {
-          black: "#0f172a",
-          white: "#ffffff",
-          blue: "#1d4ed8",
-          navy: "#0f2137",
-          red: "#dc2626",
-          green: "#16a34a",
-          silver: "#cbd5e1",
-          grey: "#64748b",
-          gray: "#64748b",
-          gold: "#eab308",
-          orange: "#f97316",
-          pink: "#ec4899"
+          black: "#0f172a", white: "#ffffff", blue: "#1d4ed8", navy: "#0f2137",
+          red: "#dc2626", green: "#16a34a", silver: "#cbd5e1", grey: "#64748b",
+          gray: "#64748b", gold: "#eab308", orange: "#f97316", pink: "#ec4899"
         };
         return map[key] || "#3b82f6";
       }
 
       function triggerCartPopAndToast(itemName, colorName) {
-        if (typeof updateAuthHeaderUI === "function") {
-          updateAuthHeaderUI();
-        }
-
+        if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
         const headerArea = document.getElementById("authHeaderArea");
         if (headerArea) {
           const cartTrigger = Array.from(headerArea.querySelectorAll("a, button")).find((el) =>
@@ -835,7 +851,6 @@
             setTimeout(() => cartTrigger.classList.remove("cart-attention-pop"), 900);
           }
         }
-
         if (toastEl && toastTextEl) {
           toastTextEl.textContent = colorName
             ? `Added "${itemName}" (${colorName}) to cart!`
@@ -899,17 +914,13 @@
         const colorSectionEl = document.querySelector(".color-section");
         activeSelectedColor = colors[0] || "";
         selectedColorTextEl.textContent = activeSelectedColor || "Standard";
-
-        if (colorSectionEl) {
-          colorSectionEl.style.display = colors.length ? "block" : "none";
-        }
+        if (colorSectionEl) colorSectionEl.style.display = colors.length ? "block" : "none";
 
         colorsContainerEl.innerHTML = colors
           .map((col, i) => {
-            const isSel = i === 0;
             const hex = getColorSwatchHex(col);
             return `
-              <button type="button" class="color-chip ${isSel ? "selected" : ""}" data-color="${esc(col)}">
+              <button type="button" class="color-chip ${i === 0 ? "selected" : ""}" data-color="${esc(col)}">
                 <span class="color-dot" style="background:${esc(hex)};"></span>
                 <span>${esc(col)}</span>
               </button>
@@ -958,19 +969,13 @@
         viewModal.style.display = "flex";
       }
 
-      closeViewBtn.addEventListener("click", () => {
-        viewModal.style.display = "none";
-      });
-      viewModal.addEventListener("click", (e) => {
-        if (e.target === viewModal) viewModal.style.display = "none";
-      });
+      closeViewBtn.addEventListener("click", () => { viewModal.style.display = "none"; });
+      viewModal.addEventListener("click", (e) => { if (e.target === viewModal) viewModal.style.display = "none"; });
       modalAddBtn.addEventListener("click", () => {
         if (!activeModalProduct) return;
         addToCart(activeModalProduct, activeSelectedColor);
         modalAddBtn.textContent = "Added ✓";
-        setTimeout(() => {
-          modalAddBtn.textContent = "Add to Cart";
-        }, 1000);
+        setTimeout(() => { modalAddBtn.textContent = "Add to Cart"; }, 1000);
       });
 
       function renderCategoryBar(items) {
@@ -1002,16 +1007,11 @@
       }
 
       function renderProducts() {
-        const q = (searchEl.value || "").trim().toLowerCase();
         const sortMode = sortEl.value || "DEFAULT";
 
         let list = allProducts.filter((p) => {
-          const title = String(p.name || p.title || "").toLowerCase();
           const cat = String(p.category || "").trim();
-          const desc = String(p.description || "").toLowerCase();
-          const okSearch = !q || title.includes(q) || cat.toLowerCase().includes(q) || desc.includes(q);
-          const okCat = selectedCategory === "ALL" || cat === selectedCategory;
-          return okSearch && okCat;
+          return selectedCategory === "ALL" || cat === selectedCategory;
         });
 
         if (sortMode === "TOP_SALE") {
@@ -1073,9 +1073,7 @@
             addBtn.addEventListener("click", () => {
               addToCart(item, "");
               addBtn.textContent = "Added ✓";
-              setTimeout(() => {
-                addBtn.textContent = "Add to Cart";
-              }, 1000);
+              setTimeout(() => { addBtn.textContent = "Add to Cart"; }, 1000);
             });
           }
 
@@ -1085,7 +1083,6 @@
         });
       }
 
-      searchEl.addEventListener("input", renderProducts);
       sortEl.addEventListener("change", renderProducts);
 
       async function loadStore() {

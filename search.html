@@ -1113,5 +1113,108 @@
       initSearchPage();
     })();
   </script>
+  <!-- ===== SELIX.LK Footer ===== -->
+<footer class="slx-footer">
+  <div class="slx-footer-inner">
+    <div>
+      <div class="slx-footer-brand">Selix<span>.Lk</span></div>
+      <p class="slx-footer-desc">
+        Quality gadgets, electronics, and everyday essentials delivered island-wide across Sri Lanka with clear pricing and trusted support.
+      </p>
+      <a href="https://www.facebook.com/share/1CiwQdXoK1/" target="_blank" rel="noopener noreferrer" class="slx-fb-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+        </svg>
+        Follow us on Facebook
+      </a>
+    </div>
+
+    <div>
+      <h4>Quick Links</h4>
+      <ul class="slx-footer-links">
+        <li><a href="index.html">Home / Store</a></li>
+        <li><a href="cart.html">Shopping Cart</a></li>
+        <li><a href="https://www.facebook.com/share/1CiwQdXoK1/" target="_blank" rel="noopener noreferrer">Official Facebook Page</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Policies &amp; Support</h4>
+      <ul class="slx-footer-links">
+        <li><button type="button" onclick="openSelixPolicy('privacy')">Privacy Policy</button></li>
+        <li><button type="button" onclick="openSelixPolicy('terms')">Terms &amp; Conditions</button></li>
+        <li><button type="button" onclick="openSelixPolicy('returns')">Return &amp; Refund Policy</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="slx-footer-bottom">
+    &copy; 2026 SELIX.LK. All rights reserved.
+  </div>
+</footer>
+
+<!-- ===== Policy Modal ===== -->
+<div id="slxPolicyOverlay" class="slx-policy-overlay" onclick="if(event.target===this) closeSelixPolicy()">
+  <div class="slx-policy-modal" role="dialog" aria-modal="true" aria-labelledby="slxPolicyTitle">
+    <div class="slx-policy-head">
+      <h3 id="slxPolicyTitle">Policy</h3>
+      <button type="button" class="slx-policy-close" onclick="closeSelixPolicy()" aria-label="Close">&times;</button>
+    </div>
+    <div id="slxPolicyBody" class="slx-policy-body"></div>
+  </div>
+</div>
+
+<script>
+  const SELIX_POLICIES = {
+    privacy: {
+      title: "Privacy Policy — SELIX.LK",
+      html: `
+        <p>At <strong>SELIX.LK</strong>, we respect your privacy and are committed to protecting your personal information.</p>
+        <h4>1. Information We Collect</h4>
+        <p>When you sign in or place an order, we collect your name, email address, phone/WhatsApp number, and delivery address solely to process and deliver your order.</p>
+        <h4>2. How We Use Your Data</h4>
+        <p>Your details are used to confirm orders, arrange courier delivery, provide digital receipts, and contact you regarding your purchase. We never sell or rent your personal data to third parties.</p>
+        <h4>3. Security &amp; Contact</h4>
+        <p>Order records are securely stored using authenticated cloud infrastructure. For privacy inquiries, message us via our official <a href="https://www.facebook.com/share/1CiwQdXoK1/" target="_blank" rel="noopener noreferrer">SELIX.LK Facebook Page</a>.</p>
+      `
+    },
+    terms: {
+      title: "Terms & Conditions — SELIX.LK",
+      html: `
+        <p>By accessing and placing orders on <strong>SELIX.LK</strong>, you agree to the following terms:</p>
+        <h4>1. Orders &amp; Confirmation</h4>
+        <p>All orders placed on the website are subject to stock availability. After placing an order, our agent will contact you via phone or WhatsApp to confirm delivery details.</p>
+        <h4>2. Pricing &amp; Promo Codes</h4>
+        <p>Prices are listed in Sri Lankan Rupees (LKR). Promotional codes are valid for one-time use per eligible order unless stated otherwise.</p>
+        <h4>3. Payments &amp; Delivery</h4>
+        <p>We support Cash on Delivery (COD) and Bank Transfer. Delivery times vary depending on your district across Sri Lanka.</p>
+      `
+    },
+    returns: {
+      title: "Return & Refund Policy — SELIX.LK",
+      html: `
+        <p>Customer satisfaction is important to us at <strong>SELIX.LK</strong>.</p>
+        <h4>1. Eligible Returns / Exchanges</h4>
+        <p>If you receive a damaged, defective, or incorrect item, please contact us within <strong>3 days</strong> of delivery with clear photos or an unboxing video.</p>
+        <h4>2. Conditions</h4>
+        <p>Returned items must be unused, in their original packaging, and include all accessories.</p>
+        <h4>3. How to Request a Return</h4>
+        <p>Reach out to our support team directly on our <a href="https://www.facebook.com/share/1CiwQdXoK1/" target="_blank" rel="noopener noreferrer">SELIX.LK Facebook Page</a> with your Order ID.</p>
+      `
+    }
+  };
+
+  function openSelixPolicy(type) {
+    const item = SELIX_POLICIES[type];
+    if (!item) return;
+    document.getElementById("slxPolicyTitle").textContent = item.title;
+    document.getElementById("slxPolicyBody").innerHTML = item.html;
+    document.getElementById("slxPolicyOverlay").classList.add("open");
+  }
+
+  function closeSelixPolicy() {
+    document.getElementById("slxPolicyOverlay").classList.remove("open");
+  }
+</script>
 </body>
 </html>

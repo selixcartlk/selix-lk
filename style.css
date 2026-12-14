@@ -581,3 +581,188 @@ body {
   background-color: var(--primary);
   border-color: var(--primary);
 }
+/* ===== SELIX.LK Footer & Policy Modal ===== */
+.slx-footer {
+  background: #0f2137;
+  color: #e2e8f0;
+  margin-top: 48px;
+  border-top: 3px solid #1d4ed8;
+  font-size: 0.88rem;
+}
+
+.slx-footer-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 34px 16px 24px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .slx-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.slx-footer-brand {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.slx-footer-brand span {
+  color: #60a5fa;
+}
+
+.slx-footer-desc {
+  color: #cbd5e1;
+  line-height: 1.6;
+  margin: 0 0 14px;
+  max-width: 360px;
+}
+
+.slx-footer h4 {
+  color: #ffffff;
+  font-size: 0.95rem;
+  margin: 0 0 12px;
+  border-left: 3px solid #3b82f6;
+  padding-left: 8px;
+}
+
+.slx-footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.slx-footer-links button,
+.slx-footer-links a {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.slx-footer-links button:hover,
+.slx-footer-links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.slx-fb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1877f2;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-weight: 700;
+  font-size: 0.86rem;
+  padding: 9px 15px;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.slx-fb-btn:hover {
+  background: #166fe5;
+}
+
+.slx-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px 16px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+/* Policy Modal */
+.slx-policy-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  z-index: 9999;
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.slx-policy-overlay.open {
+  display: flex;
+}
+
+.slx-policy-modal {
+  background: #ffffff;
+  color: #0f172a;
+  width: 100%;
+  max-width: 620px;
+  max-height: 84vh;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.slx-policy-head {
+  background: #0f2137;
+  color: #ffffff;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slx-policy-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.slx-policy-close {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.slx-policy-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.slx-policy-body h4 {
+  color: #0f172a;
+  margin: 14px 0 6px;
+  font-size: 0.96rem;
+}
+
+.slx-policy-body p {
+  margin: 0 0 10px;
+}
+
+@media print {
+  .slx-footer,
+  .slx-policy-overlay {
+    display: none !important;
+  }
+}

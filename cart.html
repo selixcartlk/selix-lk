@@ -1033,6 +1033,9 @@
           cartItems = [];
           appliedPromo = null;
           if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
+          if (typeof sendOrderTelegramAlert === "function") {
+            await sendOrderTelegramAlert(orderPayload, orderId);
+          }
 
           checkoutSectionEl.style.display = "none";
           receiptBoxEl.style.display = "block";

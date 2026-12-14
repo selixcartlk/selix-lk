@@ -844,11 +844,43 @@
           document.getElementById("custName").value = currentUser.displayName;
         }
       }
+      function fillCheckoutFromProfile(prof) {
+  if (!prof) return;
+  const nameEl = document.getElementById("custName");
+  const phoneEl = document.getElementById("custPhone");
+  const waEl = document.getElementById("custWhatsapp");
+  const addrEl = document.getElementById("custAddress");
+
+  if (nameEl && !nameEl.value.trim() && prof.name) nameEl.value = prof.name;
+  if (phoneEl && !phoneEl.value.trim() && prof.phone) phoneEl.value = prof.phone;
+  if (waEl && !waEl.value.trim() && (prof.whatsappNo || prof.phone)) {
+    waEl.value = prof.whatsappNo || prof.phone;
+  }
+  if (addrEl && !addrEl.value.trim() && prof.address) addrEl.value = prof.address;
+}
+
+async function loadProfileIntoCheckout(user) {
+  if (!user) return;
+  if (typeof currentSelixUser !== "undefined" && currentSelixUser) {
+    fillCheckoutFromProfile(currentSelixUser);
+  }
+  if (dbRef) {
+    try {
+      const snap = await dbRef.collection("users").doc(user.uid).get();
+      if (snap.exists) {
+        fillCheckoutFromProfile(snap.data());
+      }
+    } catch (err) {
+      console.warn("Could not load profile for checkout:", err);
+    }
+  }
+}
 
       if (authRef) {
         authRef.onAuthStateChanged((user) => {
           currentUser = user || null;
           updateAuthGateUI();
+          if (user) loadProfileIntoCheckout(user);
         });
       }
 

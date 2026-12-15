@@ -845,6 +845,27 @@
           document.getElementById("custName").value = currentUser.displayName;
         }
       }
+      if (proceedBtnEl) {
+  proceedBtnEl.addEventListener("click", (e) => {
+    if (!currentUser) {
+      e.preventDefault();
+
+      if (typeof openAuthModal === "function") {
+        openAuthModal();
+      } else if (typeof openSignInModal === "function") {
+        openSignInModal();
+      } else {
+        const signInBtn =
+          document.getElementById("signInBtn") ||
+          document.getElementById("loginBtn") ||
+          Array.from(document.querySelectorAll("button, a")).find(
+            (el) => el.textContent.trim().toLowerCase() === "sign in"
+          );
+        if (signInBtn) signInBtn.click();
+      }
+    }
+  });
+}
       function fillCheckoutFromProfile(prof) {
   if (!prof) return;
   const nameEl = document.getElementById("custName");

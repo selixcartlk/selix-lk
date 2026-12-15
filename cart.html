@@ -972,11 +972,29 @@ async function loadProfileIntoCheckout(user) {
         e.preventDefault();
         checkoutMsgEl.textContent = "";
 
-        if (!currentUser) {
-          checkoutMsgEl.style.color = "var(--red)";
-          checkoutMsgEl.textContent = "You must be logged in to place an order.";
-          return;
-        }
+      if (!currentUser) {
+    checkoutMsgEl.style.color = "var(--red)";
+    checkoutMsgEl.textContent = "Please Sign In to place an order.";
+
+    if (loginBannerEl) {
+      loginBannerEl.style.display = "block";
+    }
+
+    if (typeof openAuthModal === "function") {
+      openAuthModal();
+    } else if (typeof openSignInModal === "function") {
+      openSignInModal();
+    } else {
+      const signInBtn =
+        document.getElementById("signInBtn") ||
+        document.getElementById("loginBtn") ||
+        Array.from(document.querySelectorAll("button, a")).find(
+          (el) => el.textContent.trim().toLowerCase() === "sign in"
+        );
+      if (signInBtn) signInBtn.click();
+    }
+    return;
+  }
         if (!cartItems.length) {
           checkoutMsgEl.style.color = "var(--red)";
           checkoutMsgEl.textContent = "Your cart is empty.";

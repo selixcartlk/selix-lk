@@ -730,10 +730,10 @@
         if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
       }
 
-      function calculateTotals() {
+     function calculateTotals() {
         const FLAT_DELIVERY_FEE = 450;
         let subtotal = 0;
-        let hasPaidDeliveryItem = false;
+        let paidItemTypesCount = 0;
 
         cartItems.forEach((it) => {
           const qty = Math.max(1, Number(it.qty) || 1);
@@ -741,11 +741,11 @@
           subtotal += unit * qty;
           const isFree = Boolean(it.freeDelivery) || (Number(it.deliveryFee) || 0) <= 0;
           if (!isFree) {
-            hasPaidDeliveryItem = true;
+            paidItemTypesCount += 1;
           }
         });
 
-        const delivery = cartItems.length > 0 && hasPaidDeliveryItem ? FLAT_DELIVERY_FEE : 0;
+        const delivery = paidItemTypesCount * FLAT_DELIVERY_FEE;
 
         let discount = 0;
         if (appliedPromo && subtotal > 0) {

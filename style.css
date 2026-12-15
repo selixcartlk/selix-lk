@@ -117,6 +117,7 @@ body {
 
 .search-box input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   padding: 10px 14px;
@@ -512,14 +513,41 @@ body {
 }
 
 @media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
   .header-main {
     flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .header-actions,
+  #authHeaderArea {
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .auth-btn,
+  #authHeaderArea a,
+  #authHeaderArea button {
+    padding: 7px 10px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   .search-box {
     order: 3;
     max-width: 100%;
     width: 100%;
+    min-width: 0;
+  }
+
+  .search-btn {
+    padding: 9px 14px;
+    flex-shrink: 0;
   }
 
   .promo-banner {
@@ -532,6 +560,7 @@ body {
     gap: 10px;
   }
 }
+
 /* Header Auth Area Styling (Matches SELIX.LK White/Blue/Black Theme) */
 #authHeaderArea {
   display: flex;
@@ -581,6 +610,7 @@ body {
   background-color: var(--primary);
   border-color: var(--primary);
 }
+
 /* ===== SELIX.LK Footer & Policy Modal ===== */
 .slx-footer {
   background: #0f2137;
@@ -764,24 +794,5 @@ body {
   .slx-footer,
   .slx-policy-overlay {
     display: none !important;
-  }
-}
-@media (max-width: 768px) {
-  .top-bar-inner,
-  .header-inner,
-  .search-bar-wrap,
-  .search-row {
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-  }
-
-  .top-bar input[type="search"],
-  .top-bar input[type="text"],
-  .search-input,
-  input[placeholder*="Search"] {
-    flex: 1 1 100% !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    order: 3;
   }
 }

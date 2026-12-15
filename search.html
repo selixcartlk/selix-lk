@@ -527,6 +527,22 @@
         white-space: nowrap;
       }
     }
+    .search-header input[type="search"],
+.search-header input[type="text"],
+.search-header .search-input,
+.search-box input {
+  border: 2px solid #1d4ed8;
+  border-radius: 8px;
+  outline: none;
+}
+
+.search-header input[type="search"]:focus,
+.search-header input[type="text"]:focus,
+.search-header .search-input:focus,
+.search-box input:focus {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.2);
+}
   </style>
 </head>
 <body>

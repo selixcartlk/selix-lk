@@ -766,3 +766,22 @@ body {
     display: none !important;
   }
 }
+@media (max-width: 768px) {
+  .top-bar-inner,
+  .header-inner,
+  .search-bar-wrap,
+  .search-row {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .top-bar input[type="search"],
+  .top-bar input[type="text"],
+  .search-input,
+  input[placeholder*="Search"] {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    order: 3;
+  }
+}

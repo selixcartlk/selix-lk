@@ -838,9 +838,9 @@
           loginBannerEl.style.display = loggedIn ? "none" : "block";
         }
         if (proceedBtnEl) {
-          proceedBtnEl.disabled = !loggedIn;
-          proceedBtnEl.textContent = loggedIn ? "Proceed to Order" : "Login Required to Order";
-        }
+      proceedBtnEl.disabled = false;
+      proceedBtnEl.textContent = loggedIn ? "Proceed to Order" : "Sign In to Order";
+    }
         if (loggedIn && currentUser.displayName && !document.getElementById("custName").value.trim()) {
           document.getElementById("custName").value = currentUser.displayName;
         }

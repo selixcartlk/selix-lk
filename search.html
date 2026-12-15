@@ -495,6 +495,38 @@
       font-size: 0.78rem;
       white-space: nowrap;
     }
+    @media (max-width: 768px) {
+      .search-header > * {
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .search-header form,
+      .search-header .search-bar,
+      .search-header .search-box,
+      .search-header > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .search-header input[type="search"],
+      .search-header input[type="text"],
+      .search-header input {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+        order: 3;
+      }
+
+      .search-header button,
+      .search-header a {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+    }
   </style>
 </head>
 <body>

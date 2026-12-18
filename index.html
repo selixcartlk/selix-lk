@@ -1043,10 +1043,9 @@
             ? `Added "${itemName}" (${colorName}) to cart!`
             : `Added "${itemName}" to cart!`;
           toastEl.style.display = "flex";
-          if (toastTimer) clearTimeout(toastTimer);
-          toastTimer = setTimeout(() => {
-            toastEl.style.display = "none";
-          }, 3200);
+      toastEl.classList.add("sticky-open");
+      document.body.classList.add("has-sticky-cart");
+      if (toastTimer) clearTimeout(toastTimer);
         }
       }
 

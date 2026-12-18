@@ -618,6 +618,41 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    @media (max-width: 768px) {
+      .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+
+      .item-body {
+        padding: 9px !important;
+      }
+
+      .item-title {
+        font-size: 0.85rem !important;
+        line-height: 1.25 !important;
+      }
+
+      .item-now-price {
+        font-size: 0.98rem !important;
+      }
+
+      .item-deliv {
+        font-size: 0.72rem !important;
+        margin-bottom: 8px !important;
+      }
+
+      .item-btns {
+        flex-direction: column !important;
+        gap: 5px !important;
+      }
+
+      .btn-add,
+      .btn-view {
+        padding: 7px 8px !important;
+        font-size: 0.78rem !important;
+      }
+    }
   </style>
 </head>
 <body>

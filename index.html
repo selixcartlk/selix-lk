@@ -367,7 +367,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 18px;
-      <div id="paginationBar" class="pagination-bar"></div>
     }
 
     .item-card {
@@ -655,53 +654,53 @@
       }
     }
     .cart-toast.sticky-open {
-  display: flex !important;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  max-width: none;
-  justify-content: space-between;
-}
+      display: flex !important;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-width: none;
+      justify-content: space-between;
+    }
 
-@media (max-width: 768px) {
-  body.has-sticky-cart {
-    padding-bottom: 76px;
-  }
-}
+    @media (max-width: 768px) {
+      body.has-sticky-cart {
+        padding-bottom: 76px;
+      }
+    }
     .footer-ig-btn {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  text-decoration: none !important;
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: #ffffff !important;
-  background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045) !important;
-}
-      .pagination-bar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin: 24px 0;
-}
+      display: inline-flex !important;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none !important;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045) !important;
+    }
+    .pagination-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+    }
 
-.pagination-bar button {
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #0f172a;
-  font-weight: 600;
-  cursor: pointer;
-}
+    .pagination-bar button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-.pagination-bar button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+    .pagination-bar button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -763,6 +762,7 @@
       <div id="productsGrid" class="items-grid">
         <p style="color:var(--muted);">Loading products...</p>
       </div>
+      <div id="paginationBar" class="pagination-bar"></div>
     </section>
   </main>
 
@@ -816,37 +816,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
-const HOME_PAGE_SIZE = 100;
-let homePage = 1;
-let currentFilteredItems = [];
   <script>
-    function renderPaginationBar(page, totalPages) {
-  const el = document.getElementById("paginationBar");
-  if (!el) return;
-
-  if (totalPages <= 1) {
-    el.innerHTML = "";
-    return;
-  }
-
-  el.innerHTML = `
-    <button type="button" ${page <= 1 ? "disabled" : ""} onclick="goHomePage(${page - 1})">Prev</button>
-    <span>Page ${page} / ${totalPages}</span>
-    <button type="button" ${page >= totalPages ? "disabled" : ""} onclick="goHomePage(${page + 1})">Next</button>
-  `;
-}
-
-function goHomePage(nextPage) {
-  homePage = nextPage;
-  renderHomeProducts(currentFilteredItems);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
     (function () {
       const CART_KEY = "selix_cart";
       const BANNER_CACHE_KEY = "selix_home_banner_cache";
+      const HOME_PAGE_SIZE = 100;
       const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
 
       const gridEl = document.getElementById("productsGrid");
+      const paginationBarEl = document.getElementById("paginationBar");
       const homeSearchFormEl = document.getElementById("homeSearchForm");
       const searchEl = document.getElementById("searchInput");
       const homeSuggestionsEl = document.getElementById("homeSearchSuggestions");
@@ -872,6 +850,7 @@ function goHomePage(nextPage) {
 
       let allProducts = [];
       let selectedCategory = "ALL";
+      let homePage = 1;
       let activeModalProduct = null;
       let activeSelectedColor = "";
       let toastTimer = null;
@@ -886,6 +865,22 @@ function goHomePage(nextPage) {
 
       function formatRs(num) {
         return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
+      }
+
+      function getItemCategories(prod) {
+        if (Array.isArray(prod.categories) && prod.categories.length) {
+          return prod.categories.map((c) => String(c).trim()).filter(Boolean);
+        }
+        if (prod.category) {
+          return [String(prod.category).trim()].filter(Boolean);
+        }
+        return [];
+      }
+
+      function normalizeKeywords(prod) {
+        if (Array.isArray(prod.keywords)) return prod.keywords.join(" ").toLowerCase();
+        if (typeof prod.keywords === "string") return prod.keywords.toLowerCase();
+        return "";
       }
 
       function getPricingInfo(prod) {
@@ -930,7 +925,7 @@ function goHomePage(nextPage) {
         const suggestions = [];
         const seen = new Set();
 
-        const cats = Array.from(new Set(allProducts.map((p) => String(p.category || "").trim()).filter(Boolean)));
+        const cats = Array.from(new Set(allProducts.flatMap((p) => getItemCategories(p))));
         cats.forEach((cat) => {
           const lowCat = cat.toLowerCase();
           if (tokens.every((w) => lowCat.includes(w))) {
@@ -945,10 +940,11 @@ function goHomePage(nextPage) {
         allProducts.forEach((p) => {
           if (suggestions.length >= 7) return;
           const title = String(p.name || p.title || "").trim();
-          const cat = String(p.category || "").trim();
+          const catText = getItemCategories(p).join(" ");
           const itemId = String(p.itemId || "").trim();
           const colorsText = getAvailableColors(p).join(" ");
-          const hay = `${title} ${cat} ${itemId} ${colorsText}`.toLowerCase();
+          const keywordsText = normalizeKeywords(p);
+          const hay = `${title} ${catText} ${itemId} ${colorsText} ${keywordsText}`.toLowerCase();
           if (title && tokens.every((w) => hay.includes(w))) {
             const key = "prod:" + title.toLowerCase();
             if (!seen.has(key)) {
@@ -1101,9 +1097,9 @@ function goHomePage(nextPage) {
             ? `Added "${itemName}" (${colorName}) to cart!`
             : `Added "${itemName}" to cart!`;
           toastEl.style.display = "flex";
-      toastEl.classList.add("sticky-open");
-      document.body.classList.add("has-sticky-cart");
-      if (toastTimer) clearTimeout(toastTimer);
+          toastEl.classList.add("sticky-open");
+          document.body.classList.add("has-sticky-cart");
+          if (toastTimer) clearTimeout(toastTimer);
         }
       }
 
@@ -1186,6 +1182,7 @@ function goHomePage(nextPage) {
         activeModalProduct = prod;
         const pricing = getPricingInfo(prod);
         const deliv = getDeliveryInfo(prod);
+        const catDisplay = getItemCategories(prod).join(", ") || "General";
 
         document.getElementById("viewModalTitle").textContent = prod.name || prod.title || "Untitled Item";
         const img = document.getElementById("viewModalImg");
@@ -1194,7 +1191,7 @@ function goHomePage(nextPage) {
 
         document.getElementById("viewModalCode").textContent = prod.itemId || "SELIX";
         document.getElementById("viewModalCat").textContent =
-          `${prod.itemId ? prod.itemId + " • " : ""}${prod.category || "General"}`;
+          `${prod.itemId ? prod.itemId + " • " : ""}${catDisplay}`;
 
         const priceBox = document.getElementById("viewModalPrice");
         if (pricing.hasOffer && pricing.oldPrice > 0) {
@@ -1222,9 +1219,43 @@ function goHomePage(nextPage) {
         setTimeout(() => { modalAddBtn.textContent = "Add to Cart"; }, 1000);
       });
 
+      function renderPaginationBar(page, totalPages) {
+        if (!paginationBarEl) return;
+        if (totalPages <= 1) {
+          paginationBarEl.innerHTML = "";
+          return;
+        }
+        paginationBarEl.innerHTML = `
+          <button type="button" id="prevPageBtn" ${page <= 1 ? "disabled" : ""}>Prev</button>
+          <span>Page ${page} / ${totalPages}</span>
+          <button type="button" id="nextPageBtn" ${page >= totalPages ? "disabled" : ""}>Next</button>
+        `;
+
+        const prevBtn = document.getElementById("prevPageBtn");
+        const nextBtn = document.getElementById("nextPageBtn");
+        if (prevBtn) {
+          prevBtn.addEventListener("click", () => {
+            if (homePage > 1) {
+              homePage--;
+              renderProducts();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            if (homePage < totalPages) {
+              homePage++;
+              renderProducts();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          });
+        }
+      }
+
       function renderCategoryBar(items) {
         const cats = Array.from(
-          new Set(items.map((p) => String(p.category || "").trim()).filter(Boolean))
+          new Set(items.flatMap((p) => getItemCategories(p)))
         ).sort();
 
         if (!cats.includes(selectedCategory) && selectedCategory !== "ALL") {
@@ -1243,6 +1274,7 @@ function goHomePage(nextPage) {
         catBarEl.querySelectorAll(".cat-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedCategory = btn.getAttribute("data-cat") || "ALL";
+            homePage = 1;
             catBarEl.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
             btn.classList.add("active");
             renderProducts();
@@ -1254,8 +1286,8 @@ function goHomePage(nextPage) {
         const sortMode = sortEl.value || "DEFAULT";
 
         let list = allProducts.filter((p) => {
-          const cat = String(p.category || "").trim();
-          return selectedCategory === "ALL" || cat === selectedCategory;
+          if (selectedCategory === "ALL") return true;
+          return getItemCategories(p).includes(selectedCategory);
         });
 
         if (sortMode === "TOP_SALE") {
@@ -1268,15 +1300,21 @@ function goHomePage(nextPage) {
 
         if (!list.length) {
           gridEl.innerHTML = `<p style="color:var(--muted);">No matching products found.</p>`;
+          renderPaginationBar(1, 1);
           return;
         }
 
-        gridEl.innerHTML = list
+        const totalPages = Math.max(1, Math.ceil(list.length / HOME_PAGE_SIZE));
+        homePage = Math.min(Math.max(1, homePage), totalPages);
+        const start = (homePage - 1) * HOME_PAGE_SIZE;
+        const pageItems = list.slice(start, start + HOME_PAGE_SIZE);
+
+        gridEl.innerHTML = pageItems
           .map((p, i) => {
             const pricing = getPricingInfo(p);
             const deliv = getDeliveryInfo(p);
             const title = esc(p.name || p.title || "Untitled Item");
-            const cat = esc(p.category || "General");
+            const cat = esc(getItemCategories(p).join(", ") || "General");
             const imgSrc = esc(p.image || "assets/logo.png");
 
             const badgeHtml = pricing.hasOffer && pricing.badgeText
@@ -1309,7 +1347,7 @@ function goHomePage(nextPage) {
           .join("");
 
         gridEl.querySelectorAll(".item-card").forEach((card, idx) => {
-          const item = list[idx];
+          const item = pageItems[idx];
           const addBtn = card.querySelector(".btn-add");
           const viewBtn = card.querySelector(".btn-view");
 
@@ -1325,9 +1363,14 @@ function goHomePage(nextPage) {
             viewBtn.addEventListener("click", () => openViewModal(item));
           }
         });
+
+        renderPaginationBar(homePage, totalPages);
       }
 
-      sortEl.addEventListener("change", renderProducts);
+      sortEl.addEventListener("change", () => {
+        homePage = 1;
+        renderProducts();
+      });
 
       async function loadStore() {
         loadHomeBanner();
@@ -1369,8 +1412,8 @@ function goHomePage(nextPage) {
         Follow us on Facebook
       </a>
       <a href="https://www.instagram.com/selix.lk/" target="_blank" rel="noopener noreferrer" class="footer-ig-btn">
-  Follow us on Instagram
-</a>
+        Follow us on Instagram
+      </a>
     </div>
 
     <div>

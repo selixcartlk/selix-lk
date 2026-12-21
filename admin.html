@@ -551,13 +551,14 @@
             </div>
 
             <div class="field-group">
-              <label for="prodCategory">Category *</label>
-              <input type="text" id="prodCategory" required placeholder="e.g. Audio & Earbuds" />
+              <label for="prodCategory">Categories (comma separated) *</label>
+              <input type="text" id="prodCategory" required placeholder="e.g. Fashion, Bags, Trending" />
             </div>
+
             <div class="field-group">
-        <label for="prodKeywords">Search Keywords (Optional – comma separated)</label>
-        <input type="text" id="prodKeywords" placeholder="e.g. sling, backpack, anti-theft, bag" />
-      </div>
+              <label for="prodKeywords">Search Keywords (Optional – comma separated)</label>
+              <input type="text" id="prodKeywords" placeholder="e.g. sling, backpack, anti-theft, bag" />
+            </div>
 
             <div class="field-group">
               <label for="prodPrice">Regular Price (LKR) *</label>
@@ -624,7 +625,7 @@
           </div>
 
           <div class="search-bar-row">
-            <input type="text" id="productSearchInput" class="adm-search-input" placeholder="Search items by ID (P001), name, category, color..." />
+            <input type="text" id="productSearchInput" class="adm-search-input" placeholder="Search items by ID (P001), name, category, keyword, color..." />
           </div>
 
           <div class="table-wrap">
@@ -784,6 +785,7 @@
       const editingItemIdEl = document.getElementById("editingItemId");
       const titleEl = document.getElementById("prodTitle");
       const catEl = document.getElementById("prodCategory");
+      const keywordsEl = document.getElementById("prodKeywords");
       const priceEl = document.getElementById("prodPrice");
       const offerPriceEl = document.getElementById("prodOfferPrice");
       const offerTagEl = document.getElementById("prodOfferTag");
@@ -845,6 +847,32 @@
           .split(",")
           .map((c) => c.trim())
           .filter(Boolean);
+      }
+
+      function parseListInput(val, lowercase = false) {
+        const rawList = Array.isArray(val)
+          ? val
+          : String(val || "").split(",");
+        const seen = new Set();
+        const out = [];
+        rawList.forEach((item) => {
+          const cleaned = lowercase
+            ? String(item || "").trim().toLowerCase()
+            : String(item || "").trim();
+          if (!cleaned) return;
+          const key = cleaned.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(cleaned);
+          }
+        });
+        return out;
+      }
+
+      function getProductCategoriesDisplay(prod) {
+        const arr = parseListInput(prod.categories);
+        if (arr.length) return arr;
+        return prod.category ? [String(prod.category).trim()] : [];
       }
 
       function resolveEffectivePrice(regularPrice, offerPrice) {
@@ -1085,6 +1113,7 @@
         form.reset();
         editingDocIdEl.value = "";
         editingItemIdEl.value = "";
+        if (keywordsEl) keywordsEl.value = "";
         offerPriceEl.value = "";
         offerTagEl.value = "";
         if (colorsEl) colorsEl.value = "";
@@ -1132,6 +1161,8 @@
             p.name,
             p.title,
             p.category,
+            getProductCategoriesDisplay(p).join(" "),
+            parseListInput(p.keywords, true).join(" "),
             p.offerTag,
             parseColorsInput(p.colors).join(" ")
           ]
@@ -1159,7 +1190,7 @@
           .map((p, i) => {
             const code = esc(p.itemId || "P" + String(i + 1).padStart(3, "0"));
             const name = esc(p.name || p.title || "Untitled");
-            const cat = esc(p.category || "General");
+            const cat = esc(getProductCategoriesDisplay(p).join(", ") || "General");
             const regPrice = Number(p.regularPrice ?? p.price ?? p.Price ?? 0) || 0;
             const rawOffer = Number(p.offerPrice) || 0;
             const hasOffer = rawOffer > 0 && (regPrice <= 0 || rawOffer < regPrice);
@@ -1207,7 +1238,8 @@
             editingDocIdEl.value = prod.docId;
             editingItemIdEl.value = prod.itemId || "";
             titleEl.value = prod.name || prod.title || "";
-            catEl.value = prod.category || "";
+            catEl.value = getProductCategoriesDisplay(prod).join(", ");
+            if (keywordsEl) keywordsEl.value = parseListInput(prod.keywords, true).join(", ");
             priceEl.value = Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0);
             offerPriceEl.value = Number(prod.offerPrice) > 0 ? Number(prod.offerPrice) : "";
             offerTagEl.value = prod.offerTag || "";
@@ -1245,6 +1277,8 @@
                 await saveProductToArchive(prod.itemId, {
                   name: prod.name || prod.title || "",
                   category: prod.category || "",
+                  categories: getProductCategoriesDisplay(prod),
+                  keywords: parseListInput(prod.keywords, true),
                   price: Number(prod.price) || 0,
                   status: "RemovedFromStore"
                 });
@@ -1285,7 +1319,9 @@
         if (!isUnlocked || !dbRef) return;
 
         const name = titleEl.value.trim();
-        const category = catEl.value.trim();
+        const categories = parseListInput(catEl.value);
+        const category = categories[0] || "General";
+        const keywords = parseListInput(keywordsEl ? keywordsEl.value : "", true);
         const regularPrice = Math.max(0, Number(priceEl.value) || 0);
         const rawOffer = offerPriceEl.value.trim() !== "" ? Math.max(0, Number(offerPriceEl.value) || 0) : 0;
         const hasOffer = rawOffer > 0 && (regularPrice <= 0 || rawOffer < regularPrice);
@@ -1300,7 +1336,7 @@
         const image = imgEl.value.trim() || "assets/logo.png";
         const description = descEl.value.trim();
 
-        if (!name || !category) {
+        if (!name || !categories.length) {
           msgEl.style.color = "#dc2626";
           msgEl.textContent = "Please fill required product fields.";
           return;
@@ -1316,6 +1352,8 @@
             name,
             title: name,
             category,
+            categories,
+            keywords,
             regularPrice,
             offerPrice,
             hasOffer,

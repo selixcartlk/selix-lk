@@ -816,7 +816,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
-
+const HOME_PAGE_SIZE = 100;
+let homePage = 1;
+let currentFilteredItems = [];
   <script>
     (function () {
       const CART_KEY = "selix_cart";

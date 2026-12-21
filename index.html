@@ -680,6 +680,28 @@
   color: #ffffff !important;
   background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045) !important;
 }
+      .pagination-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.pagination-bar button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagination-bar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
   </style>
 </head>
 <body>

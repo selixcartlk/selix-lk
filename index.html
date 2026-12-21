@@ -820,6 +820,27 @@ const HOME_PAGE_SIZE = 100;
 let homePage = 1;
 let currentFilteredItems = [];
   <script>
+    function renderPaginationBar(page, totalPages) {
+  const el = document.getElementById("paginationBar");
+  if (!el) return;
+
+  if (totalPages <= 1) {
+    el.innerHTML = "";
+    return;
+  }
+
+  el.innerHTML = `
+    <button type="button" ${page <= 1 ? "disabled" : ""} onclick="goHomePage(${page - 1})">Prev</button>
+    <span>Page ${page} / ${totalPages}</span>
+    <button type="button" ${page >= totalPages ? "disabled" : ""} onclick="goHomePage(${page + 1})">Next</button>
+  `;
+}
+
+function goHomePage(nextPage) {
+  homePage = nextPage;
+  renderHomeProducts(currentFilteredItems);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
     (function () {
       const CART_KEY = "selix_cart";
       const BANNER_CACHE_KEY = "selix_home_banner_cache";

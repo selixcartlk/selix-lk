@@ -1,6 +1,23 @@
 let currentSelixUser = null;
 let pendingAuthCallback = null;
 
+function getSelixAuth() {
+  if (typeof auth !== "undefined" && auth) return auth;
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+    return firebase.auth();
+  }
+  return null;
+}
+
+function getSelixDb() {
+  if (typeof db !== "undefined" && db) return db;
+  if (typeof window !== "undefined" && window.db) return window.db;
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+    return firebase.firestore();
+  }
+  return null;
+}
+
 function escapeAuthHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -248,7 +265,7 @@ function renderSelixBillIntoElement(targetEl, orderData, fallbackDocId) {
         </div>
 
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:8px; padding:10px 12px; font-size:12px; font-weight:600; color:#0f172a; margin-bottom:12px;">
-          One of our officers will contact you shortly via Whatsapp..
+          One of our officers will contact you shortly via Whatsapp.
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -423,8 +440,10 @@ function ensureSelixProfileModal() {
 
   document.getElementById("selixGlobalProfileForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const fbUser = auth.currentUser;
-    if (!fbUser) return;
+    const authInstance = getSelixAuth();
+    const dbInstance = getSelixDb();
+    const fbUser = authInstance && authInstance.currentUser;
+    if (!fbUser || !dbInstance) return;
 
     const updated = {
       selixId: currentSelixUser?.selixId || "S001",
@@ -436,7 +455,7 @@ function ensureSelixProfileModal() {
       updatedAt: new Date().toISOString()
     };
 
-    await db.collection("users").doc(fbUser.uid).set(updated, { merge: true });
+    await dbInstance.collection("users").doc(fbUser.uid).set(updated, { merge: true });
     currentSelixUser = { ...(currentSelixUser || {}), ...updated };
     updateAuthHeaderUI();
 
@@ -448,11 +467,12 @@ function ensureSelixProfileModal() {
 
 async function renderGlobalMyOrders(uid) {
   const listEl = document.getElementById("gMyOrdersList");
-  if (!listEl) return;
+  const dbInstance = getSelixDb();
+  if (!listEl || !dbInstance) return;
   listEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>Loading your orders...</p>";
 
   try {
-    const snap = await db.collection("Orders").where("userId", "==", uid).get();
+    const snap = await dbInstance.collection("Orders").where("userId", "==", uid).get();
     const docs = snap.docs
       .map((d) => ({ docId: d.id, ...d.data() }))
       .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
@@ -514,7 +534,7 @@ async function renderGlobalMyOrders(uid) {
         btn.disabled = true;
         btn.textContent = "Saving...";
         try {
-          await db.collection("Orders").doc(docId).update({
+          await dbInstance.collection("Orders").doc(docId).update({
             reviewRating: rating,
             reviewComment: comment,
             reviewedAt: new Date().toISOString()
@@ -539,7 +559,8 @@ async function renderGlobalMyOrders(uid) {
 
 async function openSelixProfileAndOrdersModal() {
   ensureSelixProfileModal();
-  const fbUser = auth.currentUser;
+  const authInstance = getSelixAuth();
+  const fbUser = authInstance && authInstance.currentUser;
   if (!fbUser) {
     openAuthModal(async () => {
       await openSelixProfileAndOrdersModal();
@@ -575,14 +596,27 @@ function closeAuthModal() {
 }
 
 async function getOrCreateSelixProfile(firebaseUser, customName) {
-  const userRef = db.collection("users").doc(firebaseUser.uid);
+  const dbInstance = getSelixDb();
+  const fallback = {
+    uid: firebaseUser.uid,
+    selixId: "S001",
+    name: customName || firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split("@")[0] : "Customer"),
+    email: firebaseUser.email || "",
+    phone: "",
+    phone2: "",
+    whatsappNo: "",
+    address: ""
+  };
+  if (!dbInstance) return fallback;
+
+  const userRef = dbInstance.collection("users").doc(firebaseUser.uid);
   const existingDoc = await userRef.get();
 
   if (existingDoc.exists) {
     const data = existingDoc.data();
     if (!data.selixId) {
-      const counterRef = db.collection("counters").doc("customerCounter");
-      const assignedId = await db.runTransaction(async (tx) => {
+      const counterRef = dbInstance.collection("counters").doc("customerCounter");
+      const assignedId = await dbInstance.runTransaction(async (tx) => {
         const counterDoc = await tx.get(counterRef);
         const currentNum = counterDoc.exists ? (Number(counterDoc.data().lastNumber) || 0) : 0;
         const nextNum = currentNum + 1;
@@ -595,8 +629,8 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
     return data;
   }
 
-  const counterRef = db.collection("counters").doc("customerCounter");
-  const newSelixId = await db.runTransaction(async (tx) => {
+  const counterRef = dbInstance.collection("counters").doc("customerCounter");
+  const newSelixId = await dbInstance.runTransaction(async (tx) => {
     const counterDoc = await tx.get(counterRef);
     const currentNum = counterDoc.exists ? (Number(counterDoc.data().lastNumber) || 0) : 0;
     const nextNum = currentNum + 1;
@@ -605,14 +639,8 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
   });
 
   const profileData = {
-    uid: firebaseUser.uid,
+    ...fallback,
     selixId: newSelixId,
-    name: customName || firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split("@")[0] : "Customer"),
-    email: firebaseUser.email || "",
-    phone: "",
-    phone2: "",
-    whatsappNo: "",
-    address: "",
     provider: firebaseUser.providerData[0]?.providerId || "password",
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   };
@@ -623,10 +651,15 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
 
 async function handleGoogleLogin() {
   const statusEl = document.getElementById("authStatusMsg");
+  const authInstance = getSelixAuth();
+  if (!authInstance) {
+    statusEl.textContent = "Firebase Auth unavailable.";
+    return;
+  }
   statusEl.textContent = "Signing in with Google...";
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
-    const cred = await auth.signInWithPopup(provider);
+    const cred = await authInstance.signInWithPopup(provider);
     currentSelixUser = await getOrCreateSelixProfile(cred.user);
     updateAuthHeaderUI();
     closeAuthModal();
@@ -647,6 +680,11 @@ async function handleGoogleLogin() {
 async function handleEmailLoginOrRegister(e) {
   e.preventDefault();
   const statusEl = document.getElementById("authStatusMsg");
+  const authInstance = getSelixAuth();
+  if (!authInstance) {
+    statusEl.textContent = "Firebase Auth unavailable.";
+    return;
+  }
   const nameVal = document.getElementById("authNameInput").value.trim();
   const emailVal = document.getElementById("authEmailInput").value.trim();
   const passVal = document.getElementById("authPasswordInput").value;
@@ -655,10 +693,10 @@ async function handleEmailLoginOrRegister(e) {
   try {
     let cred;
     try {
-      cred = await auth.signInWithEmailAndPassword(emailVal, passVal);
+      cred = await authInstance.signInWithEmailAndPassword(emailVal, passVal);
     } catch (signInErr) {
       if (signInErr.code === "auth/user-not-found" || signInErr.code === "auth/invalid-credential") {
-        cred = await auth.createUserWithEmailAndPassword(emailVal, passVal);
+        cred = await authInstance.createUserWithEmailAndPassword(emailVal, passVal);
       } else {
         throw signInErr;
       }
@@ -682,7 +720,8 @@ async function handleEmailLoginOrRegister(e) {
 }
 
 async function handleLogout() {
-  await auth.signOut();
+  const authInstance = getSelixAuth();
+  if (authInstance) await authInstance.signOut();
   currentSelixUser = null;
   updateAuthHeaderUI();
   if (typeof checkAdminAccess === "function") {
@@ -730,22 +769,25 @@ function updateAuthHeaderUI() {
   }
 }
 
-auth.onAuthStateChanged(async (user) => {
-  if (user) {
-    try {
-      currentSelixUser = await getOrCreateSelixProfile(user);
-    } catch (err) {
-      console.error(err);
+const selixAuthInstance = getSelixAuth();
+if (selixAuthInstance) {
+  selixAuthInstance.onAuthStateChanged(async (user) => {
+    if (user) {
+      try {
+        currentSelixUser = await getOrCreateSelixProfile(user);
+      } catch (err) {
+        console.error(err);
+        currentSelixUser = null;
+      }
+    } else {
       currentSelixUser = null;
     }
-  } else {
-    currentSelixUser = null;
-  }
-  updateAuthHeaderUI();
-  if (typeof checkAdminAccess === "function") {
-    checkAdminAccess(user);
-  }
-});
+    updateAuthHeaderUI();
+    if (typeof checkAdminAccess === "function") {
+      checkAdminAccess(user);
+    }
+  });
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const openBtn = document.getElementById("openAuthBtn");

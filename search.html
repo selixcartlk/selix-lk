@@ -7,48 +7,598 @@
   <title>Search Results — SELIX.LK</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    :root { --navy: #0f2137; --blue: #1d4ed8; --blue-dark: #1e40af; --border: #e2e8f0; --muted: #64748b; }
-    .search-header { background: #fff; border-bottom: 1px solid var(--border); padding: 10px 12px; position: sticky; top: 0; z-index: 250; }
-    .search-header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
-    .back-home-btn { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--navy); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1.25rem; font-weight: 700; }
-    .search-form-wrap { position: relative; flex: 1; min-width: 0; }
-    .search-form-box { display: flex; align-items: center; border: 2px solid var(--blue); border-radius: 999px; background: #fff; padding: 2px 6px 2px 14px; }
-    .search-page-input { flex: 1; border: none; outline: none; font-size: 0.92rem; padding: 6px 4px; min-width: 0; }
-    .search-submit-btn { border: none; background: var(--blue); color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-    .filter-sticky-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 8px 12px; }
-    .filter-sticky-inner { max-width: 1200px; margin: 0 auto; }
-    .sort-tabs { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-    .sort-tab-group { display: flex; gap: 16px; overflow-x: auto; }
-    .sort-tab-btn { border: none; background: transparent; padding: 6px 2px; font-size: 0.88rem; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
-    .sort-tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
-    .chip-strip { display: flex; align-items: center; gap: 8px; overflow-x: auto; }
-    .filter-chip, .filter-select-mini { border: 1px solid #cbd5e1; background: #f8fafc; color: var(--navy); border-radius: 6px; padding: 5px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .filter-chip.active { background: #eff6ff; border-color: var(--blue); color: var(--blue); }
-    .search-main { max-width: 1200px; margin: 14px auto 48px; padding: 0 12px; }
-    .results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (min-width: 700px) { .results-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; } }
-    .daraz-card { background: #fff; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; }
-    .daraz-img-box { aspect-ratio: 1 / 1; background: #fff; overflow: hidden; cursor: pointer; }
-    .daraz-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .daraz-body { padding: 10px; display: flex; flex-direction: column; flex: 1; }
-    .daraz-title { font-size: 0.86rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
-    .daraz-price { color: var(--blue); font-size: 1rem; font-weight: 800; margin-bottom: 8px; }
-    .daraz-actions { margin-top: auto; display: flex; gap: 6px; }
-    .d-btn-add { flex: 1; border: none; border-radius: 6px; background: var(--blue); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 7px; cursor: pointer; }
-    .d-btn-view { border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: var(--navy); font-size: 0.78rem; font-weight: 700; padding: 7px 10px; text-decoration: none; }
+    :root {
+      --navy: #0f2137;
+      --blue: #1d4ed8;
+      --blue-dark: #1e40af;
+      --accent-navy blue: #1d4ed8;
+      --green: #16a34a;
+      --white: #ffffff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Sticky Top Search Header (Daraz-style) */
+    .search-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 250;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .search-header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-home-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 1.25rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .search-form-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-form-box {
+      display: flex;
+      align-items: center;
+      border: 2px solid var(--accent-orange);
+      border-radius: 999px;
+      background: #ffffff;
+      padding: 2px 6px 2px 14px;
+    }
+
+    .search-page-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.92rem;
+      color: var(--text);
+      padding: 6px 4px;
+      min-width: 0;
+    }
+
+    .search-clear-btn {
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-right: 4px;
+    }
+
+    .search-submit-btn {
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .search-suggestions-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      z-index: 400;
+      display: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+
+    .search-suggestions-dropdown.open {
+      display: block;
+    }
+
+    .suggestion-item-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .suggestion-item-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .suggestion-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: #eff6ff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .header-auth-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Sort & Filter Bar */
+    .filter-sticky-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .filter-sticky-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .sort-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .sort-tab-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+    }
+
+    .sort-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 2px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+
+    .sort-tab-btn.active {
+      color: var(--accent-orange);
+      border-bottom-color: var(--accent-orange);
+    }
+
+    .result-meta-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chip-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .filter-select-mini {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Results Grid */
+    .search-main {
+      max-width: 1200px;
+      margin: 12px auto 48px;
+      padding: 0 10px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 700px) {
+      .search-main {
+        padding: 0 16px;
+      }
+      .results-grid {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .daraz-card {
+      background: var(--card);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .daraz-img-box {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .daraz-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .daraz-badge-row {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badge-free-deliv {
+      background: #0d9488;
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-offer {
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    .daraz-body {
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .daraz-title {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.25em;
+    }
+
+    .daraz-price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .daraz-price {
+      color: var(--accent-orange);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .daraz-old-price {
+      color: #94a3b8;
+      font-size: 0.75rem;
+      text-decoration: line-through;
+    }
+
+    .daraz-submeta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .daraz-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .d-btn-add {
+      flex: 1;
+      border: none;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 6px;
+      cursor: pointer;
+    }
+
+    .d-btn-add:hover {
+      background: var(--blue-dark);
+    }
+
+    .d-btn-view {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 8px;
+      cursor: pointer;
+    }
+
+    /* Modal & Toast */
+    .view-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 33, 55, 0.72);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .view-modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 580px;
+      border-radius: 14px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .color-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .color-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-chip.selected {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: var(--blue);
+    }
+
+    .cart-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #ffffff;
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(15, 33, 55, 0.28);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      max-width: 360px;
+      font-size: 0.85rem;
+    }
+
+    .cart-toast-link {
+      background: var(--blue);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    @media (max-width: 768px) {
+      .search-header > * {
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .search-header form,
+      .search-header .search-bar,
+      .search-header .search-box,
+      .search-header > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .search-header input[type="search"],
+      .search-header input[type="text"],
+      .search-header input {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+        order: 3;
+      }
+
+      .search-header button,
+      .search-header a {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+    }
+    .search-header input[type="search"],
+.search-header input[type="text"],
+.search-header .search-input,
+.search-box input {
+  border: 2px solid #1d4ed8;
+  border-radius: 8px;
+  outline: none;
+}
+
+.search-header input[type="search"]:focus,
+.search-header input[type="text"]:focus,
+.search-header .search-input:focus,
+.search-box input:focus {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.2);
+}
+    @media (max-width: 768px) {
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .product-thumb {
+    aspect-ratio: 4 / 3 !important;
+    max-height: 120px !important;
+    width: 100% !important;
+    object-fit: cover !important;
+  }
+
+  .product-body {
+    padding: 8px !important;
+    gap: 4px !important;
+  }
+
+  .product-title {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    min-height: 30px !important;
+  }
+
+  .product-price {
+    font-size: 13px !important;
+  }
+
+  .product-actions {
+    padding: 0 8px 8px !important;
+    gap: 6px !important;
+  }
+
+  .btn-primary-sm,
+  .btn-outline-sm {
+    padding: 6px 8px !important;
+    font-size: 11px !important;
+  }
+}
   </style>
 </head>
 <body>
   <header class="search-header">
     <div class="search-header-inner">
-      <a href="index.html" class="back-home-btn">&lsaquo;</a>
+      <a href="index.html" class="back-home-btn" title="Back to Store">&lsaquo;</a>
+
       <div class="search-form-wrap">
         <form id="searchPageForm" class="search-form-box">
           <input type="search" id="searchPageInput" class="search-page-input" placeholder="Search products..." autocomplete="off" />
+          <button type="button" id="clearSearchBtn" class="search-clear-btn" title="Clear">&times;</button>
           <button type="submit" class="search-submit-btn">Search</button>
         </form>
+        <div id="searchPageSuggestions" class="search-suggestions-dropdown"></div>
       </div>
-      <div id="authHeaderArea"></div>
+
+      <div id="authHeaderArea" class="header-auth-mini"></div>
     </div>
   </header>
 
@@ -61,131 +611,698 @@
           <button type="button" class="sort-tab-btn" data-sort="PRICE_ASC">Price &uarr;</button>
           <button type="button" class="sort-tab-btn" data-sort="PRICE_DESC">Price &darr;</button>
         </div>
-        <div id="searchResultCount" style="font-size:0.8rem; color:var(--muted); font-weight:700;">Loading...</div>
+        <div id="searchResultCount" class="result-meta-text">Loading...</div>
       </div>
+
       <div class="chip-strip">
-        <select id="categoryFilterSelect" class="filter-select-mini"><option value="ALL">All Categories</option></select>
+        <select id="categoryFilterSelect" class="filter-select-mini">
+          <option value="ALL">All Categories</option>
+        </select>
         <button type="button" id="freeDeliveryChip" class="filter-chip">Free Delivery</button>
+        <button type="button" id="offersOnlyChip" class="filter-chip">Special Offers</button>
         <button type="button" id="resetFiltersChip" class="filter-chip">Reset</button>
       </div>
     </div>
   </div>
 
   <main class="search-main">
-    <div id="searchResultsGrid" class="results-grid">Loading...</div>
+    <div id="searchResultsGrid" class="results-grid">
+      <p style="color:var(--muted); grid-column:1/-1;">Searching products...</p>
+    </div>
   </main>
+
+  <!-- Product Detail Modal -->
+  <div id="productViewModal" class="view-modal-backdrop">
+    <div class="view-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 id="viewModalTitle" style="margin:0; font-size:1.1rem;"></h2>
+        <button type="button" id="closeViewModal" style="background:none; border:none; font-size:1.45rem; cursor:pointer; color:#64748b;">&times;</button>
+      </div>
+
+      <img id="viewModalImg" src="" alt="" style="width:100%; max-height:270px; object-fit:contain; background:#0f2137; border-radius:10px; margin-bottom:10px;" />
+
+      <div id="viewModalCat" style="font-size:0.8rem; font-weight:800; color:var(--blue); margin-bottom:4px;"></div>
+      <div id="viewModalPrice" style="margin-bottom:6px;"></div>
+      <div id="viewModalDelivery" style="font-size:0.82rem; color:var(--muted); font-weight:600; margin-bottom:10px;"></div>
+
+      <div id="viewModalColorWrap" style="display:none; margin-bottom:12px;">
+        <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Color: <span id="viewModalSelectedColorText"></span></div>
+        <div id="viewModalColors" class="color-options"></div>
+      </div>
+
+      <p id="viewModalDesc" style="font-size:0.88rem; color:#334155; line-height:1.5; white-space:pre-line; margin:0 0 14px;"></p>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="modalAddCartBtn" class="d-btn-add" style="flex:0 0 auto; padding:10px 18px; font-size:0.86rem;">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartAddedToast" class="cart-toast">
+    <span id="cartAddedToastText">Added to cart</span>
+    <a href="cart.html" class="cart-toast-link">View Cart &rarr;</a>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
+
   <script>
     (function () {
-      const dbRef = getSelixDb();
-      const params = new URLSearchParams(window.location.search);
-      let query = (params.get("q") || "").trim();
-      let sort = "DEFAULT";
-      let category = "ALL";
-      let freeOnly = false;
-      let products = [];
+      const CART_KEY = "selix_cart";
+      const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
 
-      const inputEl = document.getElementById("searchPageInput");
-      const gridEl = document.getElementById("searchResultsGrid");
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialQuery = (urlParams.get("q") || "").trim();
+
+      const searchFormEl = document.getElementById("searchPageForm");
+      const searchInputEl = document.getElementById("searchPageInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const pageSuggestionsEl = document.getElementById("searchPageSuggestions");
       const countEl = document.getElementById("searchResultCount");
-      const catEl = document.getElementById("categoryFilterSelect");
-      inputEl.value = query;
+      const gridEl = document.getElementById("searchResultsGrid");
+      const catSelectEl = document.getElementById("categoryFilterSelect");
+      const freeDelivChip = document.getElementById("freeDeliveryChip");
+      const offersOnlyChip = document.getElementById("offersOnlyChip");
+      const resetFiltersChip = document.getElementById("resetFiltersChip");
 
-      function getPrice(p) {
-        const reg = Number(p.regularPrice ?? p.price ?? p.Price ?? 0) || 0;
-        const off = Number(p.offerPrice) || 0;
-        const hasOff = Boolean(p.hasOffer) || (off > 0 && (reg <= 0 || off < reg));
-        return hasOff && off > 0 ? off : reg;
+      const viewModal = document.getElementById("productViewModal");
+      const closeViewBtn = document.getElementById("closeViewModal");
+      const modalAddBtn = document.getElementById("modalAddCartBtn");
+      const colorsContainerEl = document.getElementById("viewModalColors");
+      const selectedColorTextEl = document.getElementById("viewModalSelectedColorText");
+      const colorWrapEl = document.getElementById("viewModalColorWrap");
+
+      const toastEl = document.getElementById("cartAddedToast");
+      const toastTextEl = document.getElementById("cartAddedToastText");
+
+      let allProducts = [];
+      let currentQuery = initialQuery;
+      let currentSort = "DEFAULT";
+      let selectedCategory = "ALL";
+      let onlyFreeDelivery = false;
+      let onlyOffers = false;
+      let activeModalProduct = null;
+      let activeSelectedColor = "";
+      let toastTimer = null;
+
+      if (searchInputEl) {
+        searchInputEl.value = currentQuery;
       }
 
-      function addToCart(p) {
-        const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
-        const price = getPrice(p);
-        const idx = cart.findIndex((c) => c.id === p.docId);
-        if (idx >= 0) cart[idx].qty = (Number(cart[idx].qty) || 1) + 1;
-        else cart.push({ id: p.docId, itemId: p.itemId || "", name: p.name || p.title || "Item", price, freeDelivery: Boolean(p.freeDelivery), deliveryFee: Number(p.deliveryFee) || 0, image: p.image || "assets/logo.png", qty: 1 });
-        localStorage.setItem("selix_cart", JSON.stringify(cart));
-        updateAuthHeaderUI();
+      function toggleClearBtn() {
+        if (!clearSearchBtn || !searchInputEl) return;
+        clearSearchBtn.style.display = searchInputEl.value.trim() ? "inline-flex" : "none";
+      }
+      toggleClearBtn();
+
+      function syncUrlQuery(q) {
+        try {
+          const nextUrl = new URL(window.location.href);
+          if (q) {
+            nextUrl.searchParams.set("q", q);
+          } else {
+            nextUrl.searchParams.delete("q");
+          }
+          window.history.replaceState({}, "", nextUrl.toString());
+        } catch {}
       }
 
-      function render() {
-        const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
-        let list = products.filter((p) => {
-          const kwText = Array.isArray(p.keywords) ? p.keywords.join(" ") : String(p.keywords || "");
-          const hay = `${p.name || p.title || ""} ${p.category || ""} ${p.itemId || ""} ${kwText} ${p.description || ""}`.toLowerCase();
-          const okQ = !tokens.length || tokens.every((t) => hay.includes(t));
-          const okC = category === "ALL" || String(p.category || "") === category;
-          const okF = !freeOnly || Boolean(p.freeDelivery) || (Number(p.deliveryFee) || 0) <= 0;
-          return okQ && okC && okF;
-        });
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
-        if (sort === "TOP_SALE") list.sort((a, b) => (Number(b.salesCount) || 0) - (Number(a.salesCount) || 0));
-        if (sort === "PRICE_ASC") list.sort((a, b) => getPrice(a) - getPrice(b));
-        if (sort === "PRICE_DESC") list.sort((a, b) => getPrice(b) - getPrice(a));
+      function formatRs(num) {
+        return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
+      }
 
-        countEl.textContent = `${list.length} result(s)`;
-        if (!list.length) { gridEl.innerHTML = `<p style="grid-column:1/-1;">No matching products found.</p>`; return; }
+      function getPricingInfo(prod) {
+        const regularPrice = Math.max(0, Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0) || 0);
+        const rawOffer = Number(prod.offerPrice) || 0;
+        const hasOffer = Boolean(prod.hasOffer) || (rawOffer > 0 && (regularPrice <= 0 || rawOffer < regularPrice));
+        const unitPrice = hasOffer && rawOffer > 0 ? rawOffer : regularPrice;
+        const oldPrice = hasOffer && regularPrice > unitPrice ? regularPrice : 0;
 
-        gridEl.innerHTML = list.map((p, i) => {
-          const reg = Number(p.regularPrice ?? p.price ?? 0) || 0;
-          const current = getPrice(p);
-          const showStrike = reg > current && current > 0;
-          const pct = showStrike ? (Number(p.discountPercent) || Math.round(((reg - current) / reg) * 100)) : 0;
+        let badgeText = String(prod.offerTag || "").trim();
+        if (hasOffer && !badgeText && oldPrice > 0 && unitPrice > 0) {
+          const pct = Math.round(((oldPrice - unitPrice) / oldPrice) * 100);
+          badgeText = pct > 0 ? `${pct}% OFF` : "OFFER";
+        }
+        return { hasOffer, unitPrice, oldPrice, regularPrice, badgeText };
+      }
 
-          return `
-            <article class="daraz-card">
-              <a class="daraz-img-box" href="product.html?id=${encodeURIComponent(p.docId)}">
-                <img src="${escapeAuthHtml(p.image || "assets/logo.png")}" alt="${escapeAuthHtml(p.name || p.title || "Item")}" />
-              </a>
-              <div class="daraz-body">
-                <div class="daraz-title">${escapeAuthHtml(p.name || p.title || "Item")}</div>
-                <div class="daraz-price">
-                  ${formatAuthRs(current)}
-                  ${showStrike ? `<span style="font-size:12px; color:#64748b; text-decoration:line-through; margin-left:6px; font-weight:600;">${formatAuthRs(reg)}</span>` : ""}
-                  ${pct > 0 ? `<span style="font-size:11px; background:#fee2e2; color:#dc2626; padding:2px 6px; border-radius:4px; margin-left:6px;">-${pct}%</span>` : ""}
-                </div>
-                <div class="daraz-actions">
-                  <button type="button" class="d-btn-add" data-i="${i}">Add to Cart</button>
-                  <a class="d-btn-view" href="product.html?id=${encodeURIComponent(p.docId)}">View</a>
-                </div>
-              </div>
-            </article>
-          `;
-        }).join("");
+      function getDeliveryInfo(prod) {
+        const fee = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
+        const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || fee <= 0;
+        return {
+          isFree,
+          fee: isFree ? 0 : Math.max(0, fee),
+          text: isFree ? "Free Delivery" : `Delivery: ${formatRs(Math.max(0, fee))}`
+        };
+      }
 
-        gridEl.querySelectorAll(".d-btn-add").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            addToCart(list[Number(btn.dataset.i)]);
-            btn.textContent = "Added ✓";
-            setTimeout(() => { btn.textContent = "Add to Cart"; }, 900);
+      function getAvailableColors(prod) {
+        if (Array.isArray(prod.colors)) return prod.colors.map((c) => String(c).trim()).filter(Boolean);
+        if (typeof prod.colors === "string" && prod.colors.trim()) {
+          return prod.colors.split(",").map((c) => c.trim()).filter(Boolean);
+        }
+        return [];
+      }
+
+      function showToast(itemName, colorName) {
+        if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
+        if (!toastEl || !toastTextEl) return;
+        toastTextEl.textContent = colorName
+          ? `Added "${itemName}" (${colorName}) to cart!`
+          : `Added "${itemName}" to cart!`;
+        toastEl.style.display = "flex";
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.style.display = "none";
+        }, 3000);
+      }
+
+      function addToCart(prod, chosenColor) {
+        const pricing = getPricingInfo(prod);
+        const deliv = getDeliveryInfo(prod);
+        const colorVal = String(chosenColor || "").trim();
+        const baseName = prod.name || prod.title || "Untitled Item";
+        const displayName = colorVal ? `${baseName} (${colorVal})` : baseName;
+
+        let cart = [];
+        try {
+          cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+          if (!Array.isArray(cart)) cart = [];
+        } catch {
+          cart = [];
+        }
+
+        const idx = cart.findIndex(
+          (c) =>
+            ((c.id && prod.docId && c.id === prod.docId) || (c.itemId && prod.itemId && c.itemId === prod.itemId)) &&
+            String(c.selectedColor || "") === colorVal
+        );
+
+        if (idx >= 0) {
+          cart[idx].qty = (Number(cart[idx].qty) || 1) + 1;
+        } else {
+          cart.push({
+            id: prod.docId || "",
+            itemId: prod.itemId || "",
+            name: displayName,
+            baseName,
+            selectedColor: colorVal,
+            regularPrice: pricing.regularPrice,
+            offerPrice: pricing.hasOffer ? pricing.unitPrice : 0,
+            hasOffer: pricing.hasOffer,
+            offerTag: pricing.badgeText,
+            price: pricing.unitPrice,
+            freeDelivery: deliv.isFree,
+            deliveryFee: deliv.fee,
+            qty: 1,
+            image: prod.image || "assets/logo.png"
+          });
+        }
+
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        showToast(baseName, colorVal);
+      }
+
+      function openViewModal(prod) {
+        activeModalProduct = prod;
+        const pricing = getPricingInfo(prod);
+        const deliv = getDeliveryInfo(prod);
+        const colors = getAvailableColors(prod);
+
+        document.getElementById("viewModalTitle").textContent = prod.name || prod.title || "Untitled Item";
+        const img = document.getElementById("viewModalImg");
+        img.src = prod.image || "assets/logo.png";
+        img.alt = prod.name || prod.title || "";
+
+        document.getElementById("viewModalCat").textContent =
+          `${prod.itemId ? prod.itemId + " • " : ""}${prod.category || "General"}`;
+
+        const priceBox = document.getElementById("viewModalPrice");
+        if (pricing.hasOffer && pricing.oldPrice > 0) {
+          priceBox.innerHTML = `<span style="text-decoration:line-through; color:#94a3b8; font-size:0.9rem;">${formatRs(pricing.oldPrice)}</span> <strong style="color:var(--accent-orange); font-size:1.2rem;">${formatRs(pricing.unitPrice)}</strong>`;
+        } else {
+          priceBox.innerHTML = `<strong style="color:var(--accent-orange); font-size:1.2rem;">${formatRs(pricing.unitPrice)}</strong>`;
+        }
+
+        document.getElementById("viewModalDelivery").textContent = deliv.text;
+        document.getElementById("viewModalDesc").textContent = prod.description || "No description provided.";
+
+        activeSelectedColor = colors[0] || "";
+        selectedColorTextEl.textContent = activeSelectedColor || "Standard";
+        colorWrapEl.style.display = colors.length ? "block" : "none";
+
+        colorsContainerEl.innerHTML = colors
+          .map(
+            (col, i) =>
+              `<button type="button" class="color-chip ${i === 0 ? "selected" : ""}" data-color="${esc(col)}">${esc(col)}</button>`
+          )
+          .join("");
+
+        colorsContainerEl.querySelectorAll(".color-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            colorsContainerEl.querySelectorAll(".color-chip").forEach((c) => c.classList.remove("selected"));
+            chip.classList.add("selected");
+            activeSelectedColor = chip.getAttribute("data-color") || "";
+            selectedColorTextEl.textContent = activeSelectedColor || "Standard";
           });
         });
+
+        viewModal.style.display = "flex";
       }
 
-      document.getElementById("searchPageForm").addEventListener("submit", (e) => { e.preventDefault(); query = inputEl.value.trim(); render(); });
-      inputEl.addEventListener("input", () => { query = inputEl.value.trim(); render(); });
-      document.querySelectorAll(".sort-tab-btn").forEach((b) => b.addEventListener("click", () => {
-        document.querySelectorAll(".sort-tab-btn").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active"); sort = b.dataset.sort; render();
-      }));
-      catEl.addEventListener("change", () => { category = catEl.value; render(); });
-      document.getElementById("freeDeliveryChip").addEventListener("click", (e) => { freeOnly = !freeOnly; e.target.classList.toggle("active", freeOnly); render(); });
-      document.getElementById("resetFiltersChip").addEventListener("click", () => { query = ""; inputEl.value = ""; category = "ALL"; catEl.value = "ALL"; freeOnly = false; sort = "DEFAULT"; render(); });
+      closeViewBtn.addEventListener("click", () => { viewModal.style.display = "none"; });
+      viewModal.addEventListener("click", (e) => { if (e.target === viewModal) viewModal.style.display = "none"; });
+      modalAddBtn.addEventListener("click", () => {
+        if (!activeModalProduct) return;
+        addToCart(activeModalProduct, activeSelectedColor);
+        modalAddBtn.textContent = "Added ✓";
+        setTimeout(() => { modalAddBtn.textContent = "Add to Cart"; }, 900);
+      });
 
-      (async () => {
-        if (!dbRef) return;
-        const snap = await dbRef.collection("Products").get();
-        products = snap.docs.map((d) => ({ docId: d.id, ...d.data() }));
-        const cats = [...new Set(products.map((p) => String(p.category || "").trim()).filter(Boolean))].sort();
-        catEl.innerHTML = `<option value="ALL">All Categories</option>` + cats.map((c) => `<option value="${escapeAuthHtml(c)}">${escapeAuthHtml(c)}</option>`).join("");
-        render();
-      })();
+      function populateCategories(items) {
+        if (!catSelectEl) return;
+        const cats = Array.from(
+          new Set(items.map((p) => String(p.category || "").trim()).filter(Boolean))
+        ).sort();
+        catSelectEl.innerHTML =
+          `<option value="ALL">All Categories</option>` +
+          cats.map((c) => `<option value="${esc(c)}" ${selectedCategory === c ? "selected" : ""}>${esc(c)}</option>`).join("");
+      }
+
+      function getSearchSuggestions(rawText) {
+        const q = String(rawText || "").trim().toLowerCase();
+        if (!q || !allProducts.length) return [];
+
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const suggestions = [];
+        const seen = new Set();
+
+        const cats = Array.from(new Set(allProducts.map((p) => String(p.category || "").trim()).filter(Boolean)));
+        cats.forEach((cat) => {
+          const lowCat = cat.toLowerCase();
+          if (tokens.every((w) => lowCat.includes(w))) {
+            const key = "cat:" + lowCat;
+            if (!seen.has(key)) {
+              seen.add(key);
+              suggestions.push({ label: cat, badge: "Category", query: cat });
+            }
+          }
+        });
+
+        allProducts.forEach((p) => {
+          if (suggestions.length >= 7) return;
+          const title = String(p.name || p.title || "").trim();
+          const cat = String(p.category || "").trim();
+          const itemId = String(p.itemId || "").trim();
+          const colorsText = getAvailableColors(p).join(" ");
+          const hay = `${title} ${cat} ${itemId} ${colorsText}`.toLowerCase();
+          if (title && tokens.every((w) => hay.includes(w))) {
+            const key = "prod:" + title.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              const priceNum = getPricingInfo(p).unitPrice;
+              suggestions.push({
+                label: title,
+                badge: priceNum > 0 ? formatRs(priceNum) : "Item",
+                query: title
+              });
+            }
+          }
+        });
+
+        return suggestions.slice(0, 7);
+      }
+
+      function renderPageSuggestions() {
+        if (!pageSuggestionsEl || !searchInputEl) return;
+        const list = getSearchSuggestions(searchInputEl.value);
+        if (!list.length) {
+          pageSuggestionsEl.classList.remove("open");
+          pageSuggestionsEl.innerHTML = "";
+          return;
+        }
+
+        pageSuggestionsEl.innerHTML = list
+          .map(
+            (s, i) => `
+              <button type="button" class="suggestion-item-btn" data-sidx="${i}">
+                <span>${esc(s.label)}</span>
+                <span class="suggestion-tag">${esc(s.badge)}</span>
+              </button>
+            `
+          )
+          .join("");
+
+        pageSuggestionsEl.querySelectorAll(".suggestion-item-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-sidx"));
+            const chosen = list[idx];
+            if (!chosen) return;
+            searchInputEl.value = chosen.query;
+            currentQuery = chosen.query;
+            syncUrlQuery(currentQuery);
+            toggleClearBtn();
+            pageSuggestionsEl.classList.remove("open");
+            renderResults();
+          });
+        });
+
+        pageSuggestionsEl.classList.add("open");
+      }
+
+      function renderResults() {
+        const tokens = currentQuery
+          .trim()
+          .toLowerCase()
+          .split(/\s+/)
+          .filter(Boolean);
+
+        let list = allProducts.filter((p) => {
+          const title = String(p.name || p.title || "").toLowerCase();
+          const cat = String(p.category || "").trim();
+          const itemId = String(p.itemId || "").toLowerCase();
+          const desc = String(p.description || "").toLowerCase();
+          const colorsText = getAvailableColors(p).join(" ").toLowerCase();
+          const haystack = `${title} ${cat.toLowerCase()} ${itemId} ${desc} ${colorsText}`;
+
+          const matchesSearch = !tokens.length || tokens.every((word) => haystack.includes(word));
+          const matchesCat = selectedCategory === "ALL" || cat === selectedCategory;
+          const delivInfo = getDeliveryInfo(p);
+          const pricingInfo = getPricingInfo(p);
+
+          const matchesFree = !onlyFreeDelivery || delivInfo.isFree;
+          const matchesOffer = !onlyOffers || pricingInfo.hasOffer;
+
+          return matchesSearch && matchesCat && matchesFree && matchesOffer;
+        });
+
+        if (currentSort === "TOP_SALE") {
+          list.sort((a, b) => (Number(b.salesCount) || 0) - (Number(a.salesCount) || 0));
+        } else if (currentSort === "PRICE_ASC") {
+          list.sort((a, b) => getPricingInfo(a).unitPrice - getPricingInfo(b).unitPrice);
+        } else if (currentSort === "PRICE_DESC") {
+          list.sort((a, b) => getPricingInfo(b).unitPrice - getPricingInfo(a).unitPrice);
+        } else if (tokens.length) {
+          list.sort((a, b) => {
+            const score = (prod) => {
+              const t = String(prod.name || prod.title || "").toLowerCase();
+              const hay = `${t} ${String(prod.category || "").toLowerCase()} ${String(prod.itemId || "").toLowerCase()} ${String(prod.description || "").toLowerCase()} ${getAvailableColors(prod).join(" ").toLowerCase()}`;
+              let s = 0;
+              if (t.startsWith(tokens[0])) s += 5;
+              tokens.forEach((w) => {
+                if (t.includes(w)) s += 3;
+                else if (hay.includes(w)) s += 1;
+              });
+              return s;
+            };
+            return score(b) - score(a);
+          });
+        }
+
+        if (countEl) {
+          countEl.textContent = currentQuery.trim()
+            ? `${list.length} result(s) for "${currentQuery.trim()}"`
+            : `${list.length} product(s)`;
+        }
+
+        if (!list.length) {
+          gridEl.innerHTML = `
+            <div style="grid-column:1/-1; background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:24px; text-align:center;">
+              <p style="margin:0 0 10px; font-weight:700;">No products matched "${esc(currentQuery.trim() || "your filters")}".</p>
+              <a href="index.html" style="color:var(--blue); font-weight:700; text-decoration:none;">&larr; Back to All Products</a>
+            </div>
+          `;
+          return;
+        }
+
+        gridEl.innerHTML = list
+          .map((p, idx) => {
+            const pricing = getPricingInfo(p);
+            const delivInfo = getDeliveryInfo(p);
+            const title = esc(p.name || p.title || "Untitled Item");
+            const cat = esc(p.category || "General");
+            const imgSrc = esc(p.image || "assets/logo.png");
+
+            const badgesHtml = `
+              <div class="daraz-badge-row">
+                ${delivInfo.isFree ? `<span class="badge-free-deliv">FREE DELIVERY</span>` : ""}
+                ${pricing.hasOffer && pricing.badgeText ? `<span class="badge-offer">${esc(pricing.badgeText)}</span>` : ""}
+              </div>
+            `;
+
+            const oldPriceHtml =
+              pricing.hasOffer && pricing.oldPrice > 0
+                ? `<span class="daraz-old-price">${formatRs(pricing.oldPrice)}</span>`
+                : "";
+
+            return `
+              <article class="daraz-card" data-ridx="${idx}">
+                <div class="daraz-img-box" data-view-idx="${idx}">
+                  <img src="${imgSrc}" alt="${title}" />
+                  ${badgesHtml}
+                </div>
+                <div class="daraz-body">
+                  <h3 class="daraz-title">${title}</h3>
+                  <div class="daraz-price-line">
+                    <span class="daraz-price">${formatRs(pricing.unitPrice)}</span>
+                    ${oldPriceHtml}
+                  </div>
+                  <div class="daraz-submeta">${cat} &bull; ${esc(delivInfo.text)}</div>
+                  <div class="daraz-actions">
+                    <button type="button" class="d-btn-add">Add to Cart</button>
+                    <button type="button" class="d-btn-view">View</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        gridEl.querySelectorAll(".daraz-card").forEach((card, idx) => {
+          const item = list[idx];
+          const addBtn = card.querySelector(".d-btn-add");
+          const viewBtn = card.querySelector(".d-btn-view");
+          const imgBox = card.querySelector(".daraz-img-box");
+
+          if (addBtn) {
+            addBtn.addEventListener("click", () => {
+              addToCart(item, "");
+              addBtn.textContent = "Added ✓";
+              setTimeout(() => { addBtn.textContent = "Add to Cart"; }, 900);
+            });
+          }
+          if (viewBtn) viewBtn.addEventListener("click", () => openViewModal(item));
+          if (imgBox) imgBox.addEventListener("click", () => openViewModal(item));
+        });
+      }
+
+      searchFormEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        currentQuery = (searchInputEl.value || "").trim();
+        syncUrlQuery(currentQuery);
+        toggleClearBtn();
+        if (pageSuggestionsEl) pageSuggestionsEl.classList.remove("open");
+        renderResults();
+      });
+
+      searchInputEl.addEventListener("input", () => {
+        currentQuery = searchInputEl.value || "";
+        toggleClearBtn();
+        renderPageSuggestions();
+        renderResults();
+      });
+
+      searchInputEl.addEventListener("focus", renderPageSuggestions);
+
+      document.addEventListener("click", (e) => {
+        if (pageSuggestionsEl && !e.target.closest(".search-form-wrap")) {
+          pageSuggestionsEl.classList.remove("open");
+        }
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInputEl.value = "";
+        currentQuery = "";
+        syncUrlQuery("");
+        toggleClearBtn();
+        if (pageSuggestionsEl) pageSuggestionsEl.classList.remove("open");
+        renderResults();
+        searchInputEl.focus();
+      });
+
+      document.querySelectorAll(".sort-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sort-tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentSort = btn.getAttribute("data-sort") || "DEFAULT";
+          renderResults();
+        });
+      });
+
+      catSelectEl.addEventListener("change", () => {
+        selectedCategory = catSelectEl.value || "ALL";
+        renderResults();
+      });
+
+      freeDelivChip.addEventListener("click", () => {
+        onlyFreeDelivery = !onlyFreeDelivery;
+        freeDelivChip.classList.toggle("active", onlyFreeDelivery);
+        renderResults();
+      });
+
+      offersOnlyChip.addEventListener("click", () => {
+        onlyOffers = !onlyOffers;
+        offersOnlyChip.classList.toggle("active", onlyOffers);
+        renderResults();
+      });
+
+      resetFiltersChip.addEventListener("click", () => {
+        selectedCategory = "ALL";
+        onlyFreeDelivery = false;
+        onlyOffers = false;
+        currentSort = "DEFAULT";
+        if (catSelectEl) catSelectEl.value = "ALL";
+        freeDelivChip.classList.remove("active");
+        offersOnlyChip.classList.remove("active");
+        document.querySelectorAll(".sort-tab-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+        renderResults();
+      });
+
+      async function initSearchPage() {
+        if (!dbRef) {
+          gridEl.innerHTML = `<p style="color:#dc2626; grid-column:1/-1;">Database connection not found.</p>`;
+          return;
+        }
+        try {
+          const snap = await dbRef.collection("Products").get();
+          allProducts = snap.docs
+            .map((d) => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => String(a.itemId || "").localeCompare(String(b.itemId || "")));
+
+          populateCategories(allProducts);
+          renderResults();
+        } catch (err) {
+          console.error("Search load error:", err);
+          gridEl.innerHTML = `<p style="color:#dc2626; grid-column:1/-1;">Could not load search results.</p>`;
+        }
+      }
+
+      initSearchPage();
     })();
   </script>
+  <!-- ===== SELIX.LK Footer ===== -->
+<footer class="slx-footer">
+  <div class="slx-footer-inner">
+    <div>
+      <div class="slx-footer-brand">Selix<span>.Lk</span></div>
+      <p class="slx-footer-desc">
+        Quality gadgets, electronics, and everyday essentials delivered island-wide across Sri Lanka with clear pricing and trusted support.
+      </p>
+      <a href="https://www.facebook.com/share/1CiwQdXoK1/" target="_blank" rel="noopener noreferrer" class="slx-fb-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+        </svg>
+        Follow us on Facebook
+      </a>
+    </div>
+
+    <div>
+      <h4>Quick Links</h4>
+      <ul class="slx-footer-links">
+        <li><a href="index.html">Home / Store</a></li>
+        <li><a href="cart.html">Shopping Cart</a></li>
+        <li><a href="https://www.facebook.com/share/1CiwQdXoK1/" target="_blank" rel="noopener noreferrer">Official Facebook Page</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Policies &amp; Support</h4>
+      <ul class="slx-footer-links">
+        <li><button type="button" onclick="openSelixPolicy('privacy')">Privacy Policy</button></li>
+        <li><button type="button" onclick="openSelixPolicy('terms')">Terms &amp; Conditions</button></li>
+        <li><button type="button" onclick="openSelixPolicy('returns')">Return &amp; Refund Policy</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="slx-footer-bottom">
+    &copy; 2026 SELIX.LK. All rights reserved.
+  </div>
+</footer>
+
+<!-- ===== Policy Modal ===== -->
+<div id="slxPolicyOverlay" class="slx-policy-overlay" onclick="if(event.target===this) closeSelixPolicy()">
+  <div class="slx-policy-modal" role="dialog" aria-modal="true" aria-labelledby="slxPolicyTitle">
+    <div class="slx-policy-head">
+      <h3 id="slxPolicyTitle">Policy</h3>
+      <button type="button" class="slx-policy-close" onclick="closeSelixPolicy()" aria-label="Close">&times;</button>
+    </div>
+    <div id="slxPolicyBody" class="slx-policy-body"></div>
+  </div>
+</div>
+
+<script>
+  const SELIX_POLICIES = {
+    privacy: {
+      title: "Privacy Policy — SELIX.LK",
+      html: `
+        <p>At <strong>SELIX.LK</strong>, we respect your privacy and are committed to protecting your personal information.</p>
+        <h4>1. Information We Collect</h4>
+        <p>When you sign in or place an order, we collect your name, email address, phone/WhatsApp number, and delivery address solely to process and deliver your order.</p>
+        <h4>2. How We Use Your Data</h4>
+        <p>Your details are used to confirm orders, arrange courier delivery, provide digital receipts, and contact you regarding your purchase. We never sell or rent your personal data to third parties.</p>
+        <h4>3. Security &amp; Contact</h4>
+        <p>Order records are securely stored using authenticated cloud infrastructure. For privacy inquiries, message us via our official <a href="https://www.facebook.com/share/1CiwQdXoK1/" target="_blank" rel="noopener noreferrer">SELIX.LK Facebook Page</a>.</p>
+      `
+    },
+    terms: {
+      title: "Terms & Conditions — SELIX.LK",
+      html: `
+        <p>By accessing and placing orders on <strong>SELIX.LK</strong>, you agree to the following terms:</p>
+        <h4>1. Orders &amp; Confirmation</h4>
+        <p>All orders placed on the website are subject to stock availability. After placing an order, our agent will contact you via phone or WhatsApp to confirm delivery details.</p>
+        <h4>2. Pricing &amp; Promo Codes</h4>
+        <p>Prices are listed in Sri Lankan Rupees (LKR). Promotional codes are valid for one-time use per eligible order unless stated otherwise.</p>
+        <h4>3. Payments &amp; Delivery</h4>
+        <p>We support Cash on Delivery (COD) and Bank Transfer. Delivery times vary depending on your district across Sri Lanka.</p>
+      `
+    },
+    returns: {
+      title: "Return & Refund Policy — SELIX.LK",
+      html: `
+        <p>Customer satisfaction is important to us at <strong>SELIX.LK</strong>.</p>
+        <h4>1. Eligible Returns / Exchanges</h4>
+        <p>If you receive a damaged, defective, or incorrect item, please contact us within <strong>3 days</strong> of delivery with clear photos or an unboxing video.</p>
+        <h4>2. Conditions</h4>
+        <p>Returned items must be unused, in their original packaging, and include all accessories.</p>
+        <h4>3. How to Request a Return</h4>
+        <p>Reach out to our support team directly on our <a href="https://www.facebook.com/share/1CiwQdXoK1/" target="_blank" rel="noopener noreferrer">SELIX.LK Facebook Page</a> with your Order ID.</p>
+      `
+    }
+  };
+
+  function openSelixPolicy(type) {
+    const item = SELIX_POLICIES[type];
+    if (!item) return;
+    document.getElementById("slxPolicyTitle").textContent = item.title;
+    document.getElementById("slxPolicyBody").innerHTML = item.html;
+    document.getElementById("slxPolicyOverlay").classList.add("open");
+  }
+
+  function closeSelixPolicy() {
+    document.getElementById("slxPolicyOverlay").classList.remove("open");
+  }
+</script>
 </body>
 </html>

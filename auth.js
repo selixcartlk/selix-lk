@@ -39,6 +39,7 @@ function getBillDataParts(orderData, fallbackDocId) {
   const address = escapeAuthHtml(d.address || "—");
   const payment = escapeAuthHtml(d.paymentMethod || "Cash On Delivery");
   const status = escapeAuthHtml(d.status || "Pending");
+  const trackingNo = escapeAuthHtml(d.trackingNumber || "");
   const dateStr = escapeAuthHtml(
     d.createdAt
       ? new Date(d.createdAt).toLocaleString("en-LK", {
@@ -70,21 +71,19 @@ function getBillDataParts(orderData, fallbackDocId) {
       calcSubtotal += qty * unitPrice;
       calcDelivery += qty * unitDeliv;
 
-      const lineTotal = qty * unitPrice + qty * unitDeliv;
-      const delivBadge = isFree
-        ? `<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">Free</span>`
-        : `<span style="background:#f1f5f9; color:#334155; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600;">${formatAuthRs(qty * unitDeliv)}</span>`;
+      const lineAmount = qty * unitPrice;
+      const delivText = isFree ? "Free delivery" : `Delivery: ${formatAuthRs(qty * unitDeliv)}`;
 
       return `
         <tr>
-          <td style="padding:8px; border-bottom:1px solid #e2e8f0;"><span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 6px; border-radius:6px; font-size:11px; font-weight:700;">${itemId}</span></td>
-          <td style="padding:8px; border-bottom:1px solid #e2e8f0;">
-            <div style="font-weight:700; color:#0f172a; font-size:12.5px;">${name}</div>
-            <div style="font-size:11px; color:#64748b;">Unit: ${formatAuthRs(unitPrice)}</div>
+          <td>
+            <div class="item-name">${name}</div>
+            <div class="item-sub">ID: ${itemId}</div>
           </td>
-          <td style="padding:8px; border-bottom:1px solid #e2e8f0; text-align:center; font-size:12.5px;">${qty}</td>
-          <td style="padding:8px; border-bottom:1px solid #e2e8f0; text-align:right;">${delivBadge}</td>
-          <td style="padding:8px; border-bottom:1px solid #e2e8f0; text-align:right; font-weight:800; color:#0f172a; font-size:12.5px;">${formatAuthRs(lineTotal)}</td>
+          <td>${delivText}</td>
+          <td class="num">${qty}</td>
+          <td class="num">${formatAuthRs(unitPrice)}</td>
+          <td class="num strong">${formatAuthRs(lineAmount)}</td>
         </tr>
       `;
     })
@@ -92,9 +91,11 @@ function getBillDataParts(orderData, fallbackDocId) {
 
   const subtotal = Number(d.subtotal ?? calcSubtotal) || calcSubtotal;
   const deliveryFee = Number(d.deliveryFee ?? calcDelivery) || calcDelivery;
-  const grandTotal =
-    Number(d.total ?? d.totalAmount ?? subtotal + deliveryFee) ||
-    subtotal + deliveryFee;
+  const discount = Number(d.discountAmount) || 0;
+  const grandTotal = Math.max(
+    0,
+    Number(d.total ?? d.totalAmount ?? subtotal + deliveryFee - discount)
+  );
 
   return {
     orderCode,
@@ -107,16 +108,25 @@ function getBillDataParts(orderData, fallbackDocId) {
     address,
     payment,
     status,
+    trackingNo,
     dateStr,
-    rowsHtml,
+    rowsHtml:
+      rowsHtml ||
+      `<tr><td>Item</td><td>Order item</td><td class="num">1</td><td class="num">${formatAuthRs(subtotal)}</td><td class="num strong">${formatAuthRs(subtotal)}</td></tr>`,
     subtotal,
     deliveryFee,
+    discount,
+    promoCode: escapeAuthHtml(d.promoCode || ""),
     grandTotal
   };
 }
 
 function buildSelixBillHtml(orderData, fallbackDocId) {
   const p = getBillDataParts(orderData, fallbackDocId);
+  const discountRow =
+    p.discount > 0
+      ? `<div class="sum-row"><span>Discount${p.promoCode ? ` (${p.promoCode})` : ""}</span><span>- ${formatAuthRs(p.discount)}</span></div>`
+      : "";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -126,78 +136,133 @@ function buildSelixBillHtml(orderData, fallbackDocId) {
   <title>Invoice ${p.orderCode} — SELIX.LK</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; padding: 20px 12px; background: #eef2f6; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
-    .card { max-width: 740px; margin: 0 auto; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; }
-    .banner { background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%); color: #fff; padding: 20px 24px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .body { padding: 22px 24px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; font-size: 13px; }
-    .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-    th { background: #f1f5f9; padding: 9px 8px; font-size: 12px; text-align: left; border-bottom: 1px solid #cbd5e1; }
-    .sum { margin-left: auto; max-width: 280px; font-size: 13.5px; }
-    .sum div { display: flex; justify-content: space-between; padding: 4px 0; }
-    .sum .grand { font-size: 16px; font-weight: 900; color: #1d4ed8; border-top: 2px solid #0f172a; margin-top: 6px; padding-top: 8px; }
-    .wa-note { margin-top: 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #1d4ed8; border-radius: 10px; padding: 11px 14px; font-size: 13px; color: #0f172a; font-weight: 600; }
-    .btns { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
-    button { padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 12.5px; }
-    .b1 { background: #1d4ed8; color: #fff; }
-    .b2 { background: #0f172a; color: #fff; }
-    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
-    @media print { .btns { display: none; } body { background: #fff; padding: 0; } }
+    body { margin: 0; padding: 24px 12px; background: #e2e8f0; color: #1e293b; font-family: "Segoe UI", Arial, sans-serif; }
+    .sheet { max-width: 780px; margin: 0 auto; background: #ffffff; border-top: 8px solid #1d4ed8; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12); padding: 34px 38px; }
+    .top-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+    .logo-mark { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; color: #0f172a; line-height: 1.05; }
+    .logo-mark span { color: #1d4ed8; }
+    .logo-sub { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+    .invoice-title { font-size: 30px; font-weight: 400; color: #334155; letter-spacing: 0.3px; }
+    .company-row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 12.5px; color: #475569; margin-bottom: 24px; line-height: 1.55; }
+    .company-name { font-weight: 700; color: #0f172a; font-size: 13.5px; }
+    .meta-band { background: #f1f5f9; padding: 16px 18px; display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 18px; font-size: 12.5px; margin-bottom: 26px; }
+    .meta-label { font-weight: 700; color: #0f172a; margin-bottom: 5px; }
+    .meta-line { color: #334155; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 12.5px; }
+    th { text-align: left; font-weight: 700; color: #0f172a; padding: 10px 8px; border-bottom: 2px solid #cbd5e1; }
+    td { padding: 11px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; color: #334155; }
+    th.num, td.num { text-align: right; white-space: nowrap; }
+    .item-name { font-weight: 600; color: #0f172a; }
+    .item-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .strong { font-weight: 700; color: #0f172a; }
+    .bottom-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start; }
+    .msg-title { font-weight: 700; font-size: 12.5px; color: #0f172a; margin-bottom: 6px; }
+    .msg-text { font-size: 12.5px; color: #475569; line-height: 1.6; }
+    .sum-box { font-size: 13px; }
+    .sum-row { display: flex; justify-content: space-between; padding: 6px 0; color: #334155; }
+    .sum-total { display: flex; justify-content: space-between; padding: 12px 0 4px; margin-top: 8px; border-top: 2px solid #0f172a; font-size: 18px; font-weight: 800; color: #0f172a; }
+    .actions { margin-top: 28px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 9px 15px; border-radius: 6px; border: none; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .btn-blue { background: #1d4ed8; color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    @media (max-width: 680px) {
+      .sheet { padding: 22px 18px; }
+      .meta-band, .bottom-grid { grid-template-columns: 1fr; }
+      .invoice-title { font-size: 24px; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { box-shadow: none; max-width: 100%; padding: 16px; }
+      .actions { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="banner">
+  <div class="sheet">
+    <div class="top-head">
       <div>
-        <div style="font-size:22px; font-weight:900;">SELIX<span style="color:#93c5fd;">.LK</span></div>
-        <div style="font-size:12px; color:#e2e8f0;">Official Customer Order Invoice</div>
+        <div class="logo-mark">SELIX<span>.LK</span></div>
+        <div class="logo-sub">Online Store &bull; Sri Lanka</div>
       </div>
-      <div style="text-align:right; font-size:12.5px;">
-        <div><strong>Order ID:</strong> ${p.orderCode}</div>
-        <div><strong>Status:</strong> ${p.status}</div>
-        <div>${p.dateStr}</div>
+      <div class="invoice-title">Invoicing</div>
+    </div>
+
+    <div class="company-row">
+      <div>
+        <div class="company-name">SELIX.LK</div>
+        <div>Sri Lanka</div>
+        <div>Islandwide Delivery</div>
+      </div>
+      <div class="meta-line">
+        <div><strong>Web:</strong> selixcartlk.github.io/selix-lk/</div>
+        <div><strong>Instagram:</strong> @selix.lk</div>
+        <div><strong>Customer ID:</strong> ${p.custCode}</div>
       </div>
     </div>
-    <div class="body">
-      <div class="grid">
-        <div class="box">
-          <div><strong>Customer ID:</strong> ${p.custCode}</div>
-          <div><strong>Name:</strong> ${p.custName}</div>
-          <div><strong>Phone 1:</strong> ${p.phone1}${p.phone2 ? " / " + p.phone2 : ""}</div>
-          <div><strong>WhatsApp:</strong> ${p.whatsapp}</div>
-        </div>
-        <div class="box">
-          <div><strong>Address:</strong> ${p.address}</div>
-          <div style="margin-top:6px;"><strong>Payment:</strong> ${p.payment}</div>
+
+    <div class="meta-band">
+      <div>
+        <div class="meta-label">Bill to</div>
+        <div class="meta-line">
+          <div>${p.custName}</div>
+          <div>Phone: ${p.phone1}${p.phone2 ? " / " + p.phone2 : ""}</div>
+          <div>WhatsApp: ${p.whatsapp}</div>
         </div>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Item ID</th>
-            <th>Product</th>
-            <th style="text-align:center;">Qty</th>
-            <th style="text-align:right;">Delivery</th>
-            <th style="text-align:right;">Amount</th>
-          </tr>
-        </thead>
-        <tbody>${p.rowsHtml}</tbody>
-      </table>
-      <div class="sum">
-        <div><span>Subtotal:</span><span>${formatAuthRs(p.subtotal)}</span></div>
-        <div><span>Delivery Fee:</span><span>${p.deliveryFee > 0 ? formatAuthRs(p.deliveryFee) : "Rs. 0 (Free)"}</span></div>
-        <div class="grand"><span>Grand Total:</span><span>${formatAuthRs(p.grandTotal)}</span></div>
+      <div>
+        <div class="meta-label">Ship to</div>
+        <div class="meta-line">
+          <div>${p.custName}</div>
+          <div>${p.address}</div>
+        </div>
       </div>
-      <div class="wa-note">
-        One of our officers will contact you shortly via WhatsApp.
+      <div>
+        <div class="meta-label">Details</div>
+        <div class="meta-line">
+          <div><strong>Invoice #:</strong> ${p.orderCode}</div>
+          <div><strong>Date:</strong> ${p.dateStr}</div>
+          <div><strong>Payment:</strong> ${p.payment}</div>
+          <div><strong>Status:</strong> ${p.status}</div>
+          ${p.trackingNo ? `<div><strong>Tracking:</strong> ${p.trackingNo}</div>` : ""}
+        </div>
       </div>
-      <div class="btns">
-        <button type="button" class="b1" onclick="window.print()">Save as PDF / Print</button>
-        <button type="button" class="b2" onclick="dlBill()">Download Bill (.html)</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Product / Service</th>
+          <th>Description</th>
+          <th class="num">Qty</th>
+          <th class="num">Rate</th>
+          <th class="num">Amount</th>
+        </tr>
+      </thead>
+      <tbody>${p.rowsHtml}</tbody>
+    </table>
+
+    <div class="bottom-grid">
+      <div>
+        <div class="msg-title">Customer message</div>
+        <div class="msg-text">
+          Hello ${p.custName},<br />
+          Thank you for shopping with SELIX.LK. One of our officers will contact you shortly via WhatsApp.
+        </div>
       </div>
+      <div class="sum-box">
+        <div class="sum-row"><span>Subtotal</span><span>${formatAuthRs(p.subtotal)}</span></div>
+        <div class="sum-row"><span>Shipping</span><span>${p.deliveryFee > 0 ? formatAuthRs(p.deliveryFee) : "Free"}</span></div>
+        ${discountRow}
+        <div class="sum-total"><span>Total</span><span>${formatAuthRs(p.grandTotal)}</span></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-blue" onclick="window.print()">Save as PDF / Print</button>
+      <button type="button" class="btn btn-dark" onclick="dlBill()">Download Bill (.html)</button>
     </div>
   </div>
+
   <script>
     function dlBill() {
       const html = "<!DOCTYPE html>\\n" + document.documentElement.outerHTML;

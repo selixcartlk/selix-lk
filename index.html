@@ -1505,5 +1505,25 @@
 </script>
   <script src="event.js"></script>
 <script>document.addEventListener("DOMContentLoaded", () => mountHomeEventStrip("selixEventStrip"));</script>
+  <script>
+  (function () {
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("button, a, input, select, textarea, label")) return;
+
+      const card = e.target.closest("[data-product-id], [data-id], .item-card, .product-card");
+      if (!card) return;
+
+      const pid =
+        card.getAttribute("data-product-id") ||
+        card.getAttribute("data-id") ||
+        card.dataset.productId ||
+        card.dataset.id ||
+        "";
+
+      if (!pid) return;
+      window.location.href = "product.html?id=" + encodeURIComponent(pid);
+    });
+  })();
+</script>
 </body>
 </html>

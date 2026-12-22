@@ -96,9 +96,16 @@
       const catEl = document.getElementById("categoryFilterSelect");
       inputEl.value = query;
 
+      function getPrice(p) {
+        const reg = Number(p.regularPrice ?? p.price ?? p.Price ?? 0) || 0;
+        const off = Number(p.offerPrice) || 0;
+        const hasOff = Boolean(p.hasOffer) || (off > 0 && (reg <= 0 || off < reg));
+        return hasOff && off > 0 ? off : reg;
+      }
+
       function addToCart(p) {
         const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
-        const price = Number(p.price ?? p.regularPrice ?? 0) || 0;
+        const price = getPrice(p);
         const idx = cart.findIndex((c) => c.id === p.docId);
         if (idx >= 0) cart[idx].qty = (Number(cart[idx].qty) || 1) + 1;
         else cart.push({ id: p.docId, itemId: p.itemId || "", name: p.name || p.title || "Item", price, freeDelivery: Boolean(p.freeDelivery), deliveryFee: Number(p.deliveryFee) || 0, image: p.image || "assets/logo.png", qty: 1 });
@@ -109,7 +116,8 @@
       function render() {
         const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
         let list = products.filter((p) => {
-          const hay = `${p.name || p.title || ""} ${p.category || ""} ${p.itemId || ""} ${p.description || ""}`.toLowerCase();
+          const kwText = Array.isArray(p.keywords) ? p.keywords.join(" ") : String(p.keywords || "");
+          const hay = `${p.name || p.title || ""} ${p.category || ""} ${p.itemId || ""} ${kwText} ${p.description || ""}`.toLowerCase();
           const okQ = !tokens.length || tokens.every((t) => hay.includes(t));
           const okC = category === "ALL" || String(p.category || "") === category;
           const okF = !freeOnly || Boolean(p.freeDelivery) || (Number(p.deliveryFee) || 0) <= 0;
@@ -117,27 +125,38 @@
         });
 
         if (sort === "TOP_SALE") list.sort((a, b) => (Number(b.salesCount) || 0) - (Number(a.salesCount) || 0));
-        if (sort === "PRICE_ASC") list.sort((a, b) => (Number(a.price ?? a.regularPrice ?? 0) || 0) - (Number(b.price ?? b.regularPrice ?? 0) || 0));
-        if (sort === "PRICE_DESC") list.sort((a, b) => (Number(b.price ?? b.regularPrice ?? 0) || 0) - (Number(a.price ?? a.regularPrice ?? 0) || 0));
+        if (sort === "PRICE_ASC") list.sort((a, b) => getPrice(a) - getPrice(b));
+        if (sort === "PRICE_DESC") list.sort((a, b) => getPrice(b) - getPrice(a));
 
         countEl.textContent = `${list.length} result(s)`;
         if (!list.length) { gridEl.innerHTML = `<p style="grid-column:1/-1;">No matching products found.</p>`; return; }
 
-        gridEl.innerHTML = list.map((p, i) => `
-          <article class="daraz-card">
-            <a class="daraz-img-box" href="product.html?id=${encodeURIComponent(p.docId)}">
-              <img src="${escapeAuthHtml(p.image || "assets/logo.png")}" alt="${escapeAuthHtml(p.name || p.title || "Item")}" />
-            </a>
-            <div class="daraz-body">
-              <div class="daraz-title">${escapeAuthHtml(p.name || p.title || "Item")}</div>
-              <div class="daraz-price">${formatAuthRs(p.price ?? p.regularPrice ?? 0)}</div>
-              <div class="daraz-actions">
-                <button type="button" class="d-btn-add" data-i="${i}">Add to Cart</button>
-                <a class="d-btn-view" href="product.html?id=${encodeURIComponent(p.docId)}">View</a>
+        gridEl.innerHTML = list.map((p, i) => {
+          const reg = Number(p.regularPrice ?? p.price ?? 0) || 0;
+          const current = getPrice(p);
+          const showStrike = reg > current && current > 0;
+          const pct = showStrike ? (Number(p.discountPercent) || Math.round(((reg - current) / reg) * 100)) : 0;
+
+          return `
+            <article class="daraz-card">
+              <a class="daraz-img-box" href="product.html?id=${encodeURIComponent(p.docId)}">
+                <img src="${escapeAuthHtml(p.image || "assets/logo.png")}" alt="${escapeAuthHtml(p.name || p.title || "Item")}" />
+              </a>
+              <div class="daraz-body">
+                <div class="daraz-title">${escapeAuthHtml(p.name || p.title || "Item")}</div>
+                <div class="daraz-price">
+                  ${formatAuthRs(current)}
+                  ${showStrike ? `<span style="font-size:12px; color:#64748b; text-decoration:line-through; margin-left:6px; font-weight:600;">${formatAuthRs(reg)}</span>` : ""}
+                  ${pct > 0 ? `<span style="font-size:11px; background:#fee2e2; color:#dc2626; padding:2px 6px; border-radius:4px; margin-left:6px;">-${pct}%</span>` : ""}
+                </div>
+                <div class="daraz-actions">
+                  <button type="button" class="d-btn-add" data-i="${i}">Add to Cart</button>
+                  <a class="d-btn-view" href="product.html?id=${encodeURIComponent(p.docId)}">View</a>
+                </div>
               </div>
-            </div>
-          </article>
-        `).join("");
+            </article>
+          `;
+        }).join("");
 
         gridEl.querySelectorAll(".d-btn-add").forEach((btn) => {
           btn.addEventListener("click", () => {

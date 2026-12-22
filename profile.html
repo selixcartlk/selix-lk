@@ -324,14 +324,24 @@
 
     async function loadUserOrders(user) {
       if (!user) { allOrders = []; updateCounts(); renderOrders(); return; }
-      const snap = await db.collection("orders").where("uid", "==", user.uid).get();
-      allOrders = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+      const [snapUpper, snapLower] = await Promise.all([
+        db.collection("Orders").where("userId", "==", user.uid).get().catch(() => null),
+        db.collection("orders").where("uid", "==", user.uid).get().catch(() => null)
+      ]);
+
+      const map = new Map();
+      [snapUpper, snapLower].forEach((snap) => {
+        if (!snap || snap.empty) return;
+        snap.docs.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
+      });
+
+      allOrders = Array.from(map.values()).sort((a, b) =>
+        String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+      );
       updateCounts();
       renderOrders();
     }
-
     function setTab(tabName) {
       activeTab = tabName;
       document.querySelectorAll(".tab-pill").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));

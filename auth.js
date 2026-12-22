@@ -13,24 +13,35 @@ function formatAuthRs(num) {
   return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
 }
 
+function getAuthInstance() {
+  if (typeof auth !== "undefined" && auth) return auth;
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) return firebase.auth();
+  return null;
+}
+
+function getDbInstance() {
+  if (typeof db !== "undefined" && db) return db;
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) return firebase.firestore();
+  return null;
+}
+
 function getBillDataParts(orderData, fallbackDocId) {
-  const orderCode = escapeAuthHtml(
-    orderData.orderId || (fallbackDocId ? fallbackDocId.slice(0, 8).toUpperCase() : "ORD001")
-  );
+  const d = orderData || {};
   const rawOrderCode = String(
-    orderData.orderId || (fallbackDocId ? fallbackDocId.slice(0, 8).toUpperCase() : "ORD001")
+    d.orderId || (fallbackDocId ? fallbackDocId.slice(0, 8).toUpperCase() : "ORD001")
   ).replace(/[^A-Za-z0-9_-]/g, "");
-  const custCode = escapeAuthHtml(orderData.selixId || "S001");
-  const custName = escapeAuthHtml(orderData.customerName || "Customer");
-  const phone1 = escapeAuthHtml(orderData.phone1 || orderData.phone || "—");
-  const phone2 = escapeAuthHtml(orderData.phone2 || "");
-  const whatsapp = escapeAuthHtml(orderData.whatsappNo || "—");
-  const address = escapeAuthHtml(orderData.address || "—");
-  const payment = escapeAuthHtml(orderData.paymentMethod || "Cash On Delivery");
-  const status = escapeAuthHtml(orderData.status || "Pending");
+  const orderCode = escapeAuthHtml(rawOrderCode || "ORD001");
+  const custCode = escapeAuthHtml(d.selixId || "S001");
+  const custName = escapeAuthHtml(d.customerName || "Customer");
+  const phone1 = escapeAuthHtml(d.phone1 || d.phone || "—");
+  const phone2 = escapeAuthHtml(d.phone2 || "");
+  const whatsapp = escapeAuthHtml(d.whatsappNo || "—");
+  const address = escapeAuthHtml(d.address || "—");
+  const payment = escapeAuthHtml(d.paymentMethod || "Cash On Delivery");
+  const status = escapeAuthHtml(d.status || "Pending");
   const dateStr = escapeAuthHtml(
-    orderData.createdAt
-      ? new Date(orderData.createdAt).toLocaleString("en-LK", {
+    d.createdAt
+      ? new Date(d.createdAt).toLocaleString("en-LK", {
           year: "numeric",
           month: "short",
           day: "2-digit",
@@ -40,7 +51,7 @@ function getBillDataParts(orderData, fallbackDocId) {
       : new Date().toLocaleString("en-LK")
   );
 
-  const items = Array.isArray(orderData.items) ? orderData.items : [];
+  const items = Array.isArray(d.items) ? d.items : [];
   let calcSubtotal = 0;
   let calcDelivery = 0;
 
@@ -79,15 +90,15 @@ function getBillDataParts(orderData, fallbackDocId) {
     })
     .join("");
 
-  const subtotal = Number(orderData.subtotal ?? calcSubtotal) || calcSubtotal;
-  const deliveryFee = Number(orderData.deliveryFee ?? calcDelivery) || calcDelivery;
+  const subtotal = Number(d.subtotal ?? calcSubtotal) || calcSubtotal;
+  const deliveryFee = Number(d.deliveryFee ?? calcDelivery) || calcDelivery;
   const grandTotal =
-    Number(orderData.total ?? orderData.totalAmount ?? subtotal + deliveryFee) ||
+    Number(d.total ?? d.totalAmount ?? subtotal + deliveryFee) ||
     subtotal + deliveryFee;
 
   return {
     orderCode,
-    rawOrderCode,
+    rawOrderCode: rawOrderCode || "ORD001",
     custCode,
     custName,
     phone1,
@@ -114,7 +125,7 @@ function buildSelixBillHtml(orderData, fallbackDocId) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Invoice ${p.orderCode} — SELIX.LK</title>
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; padding: 20px 12px; background: #eef2f6; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
     .card { max-width: 740px; margin: 0 auto; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; }
     .banner { background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%); color: #fff; padding: 20px 24px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -179,7 +190,7 @@ function buildSelixBillHtml(orderData, fallbackDocId) {
         <div class="grand"><span>Grand Total:</span><span>${formatAuthRs(p.grandTotal)}</span></div>
       </div>
       <div class="wa-note">
-        One of our officers will contact you shortly via Whatsapp.
+        One of our officers will contact you shortly via WhatsApp.
       </div>
       <div class="btns">
         <button type="button" class="b1" onclick="window.print()">Save as PDF / Print</button>
@@ -248,7 +259,7 @@ function renderSelixBillIntoElement(targetEl, orderData, fallbackDocId) {
         </div>
 
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:8px; padding:10px 12px; font-size:12px; font-weight:600; color:#0f172a; margin-bottom:12px;">
-          One of our officers will contact you shortly via Whatsapp..
+          One of our officers will contact you shortly via WhatsApp.
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -357,209 +368,8 @@ function ensureAuthModal() {
   document.getElementById("emailAuthForm").addEventListener("submit", handleEmailLoginOrRegister);
 }
 
-function ensureSelixProfileModal() {
-  if (document.getElementById("selixGlobalProfileModal")) return;
-
-  const modal = document.createElement("div");
-  modal.id = "selixGlobalProfileModal";
-  modal.style.cssText = `
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 33, 55, 0.65);
-    z-index: 10000;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    overflow-y: auto;
-  `;
-
-  modal.innerHTML = `
-    <div style="background:#fff; width:100%; max-width:520px; border-radius:12px; padding:22px; box-shadow:0 16px 40px rgba(0,0,0,0.25); position:relative; max-height:90vh; overflow-y:auto;">
-      <button type="button" id="closeSelixProfileModalBtn" style="position:absolute; top:12px; right:14px; border:none; background:none; font-size:22px; cursor:pointer; color:#5F6C7B;">&times;</button>
-      <h2 style="color:#0F2137; font-size:19px; margin:0 0 6px;">My Profile &amp; Orders</h2>
-      <div id="selixProfileIdBadge" style="font-size:13px; font-weight:800; color:#1d4ed8; margin-bottom:12px;">Customer ID: —</div>
-
-      <form id="selixGlobalProfileForm" style="display:grid; gap:8px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">Name</label>
-          <input type="text" id="gProfName" required style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">Phone No 1</label>
-          <input type="tel" id="gProfPhone1" required style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">Phone No 2</label>
-          <input type="tel" id="gProfPhone2" style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">WhatsApp No</label>
-          <input type="tel" id="gProfWhatsapp" required style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:#0F2137;">Address</label>
-          <textarea id="gProfAddress" rows="2" required style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:7px; font-size:13px; box-sizing:border-box;"></textarea>
-        </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
-          <span id="gProfStatusMsg" style="font-size:12px; font-weight:600;"></span>
-          <button type="submit" id="gProfSaveBtn" style="padding:8px 14px; border:none; border-radius:8px; background:#0F2137; color:#fff; font-weight:600; font-size:13px; cursor:pointer;">Save Profile</button>
-        </div>
-      </form>
-
-      <h3 style="margin:0 0 8px; font-size:15px; color:#0F2137;">My Orders (Status, Bill &amp; Review)</h3>
-      <div id="gMyOrdersList"><p style="font-size:13px; color:#64748b;">Loading orders...</p></div>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  document.getElementById("closeSelixProfileModalBtn").addEventListener("click", () => {
-    modal.style.display = "none";
-  });
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.style.display = "none";
-  });
-
-  document.getElementById("selixGlobalProfileForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fbUser = auth.currentUser;
-    if (!fbUser) return;
-
-    const updated = {
-      selixId: currentSelixUser?.selixId || "S001",
-      name: document.getElementById("gProfName").value.trim(),
-      phone: document.getElementById("gProfPhone1").value.trim(),
-      phone2: document.getElementById("gProfPhone2").value.trim(),
-      whatsappNo: document.getElementById("gProfWhatsapp").value.trim(),
-      address: document.getElementById("gProfAddress").value.trim(),
-      updatedAt: new Date().toISOString()
-    };
-
-    await db.collection("users").doc(fbUser.uid).set(updated, { merge: true });
-    currentSelixUser = { ...(currentSelixUser || {}), ...updated };
-    updateAuthHeaderUI();
-
-    const msgEl = document.getElementById("gProfStatusMsg");
-    msgEl.style.color = "#15803d";
-    msgEl.textContent = "Profile updated!";
-  });
-}
-
-async function renderGlobalMyOrders(uid) {
-  const listEl = document.getElementById("gMyOrdersList");
-  if (!listEl) return;
-  listEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>Loading your orders...</p>";
-
-  try {
-    const snap = await db.collection("Orders").where("userId", "==", uid).get();
-    const docs = snap.docs
-      .map((d) => ({ docId: d.id, ...d.data() }))
-      .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-
-    if (!docs.length) {
-      listEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>No orders found yet.</p>";
-      return;
-    }
-
-    listEl.innerHTML = docs
-      .map((o, idx) => {
-        const code = escapeAuthHtml(o.orderId || o.docId.slice(0, 8).toUpperCase());
-        const status = escapeAuthHtml(o.status || "Pending");
-        const totalText = formatAuthRs(o.total ?? o.totalAmount ?? 0);
-        const ratingVal = Number(o.reviewRating) || 5;
-        const commentVal = escapeAuthHtml(o.reviewComment || "");
-
-        return `
-          <div class="g-order-card" data-doc-id="${escapeAuthHtml(o.docId)}" data-order-idx="${idx}" style="border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-top:10px; background:#f8fafc; font-size:13px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong>Order ${code}</strong>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span style="padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#dbeafe; color:#1d4ed8;">${status}</span>
-                <button type="button" class="g-bill-btn" style="padding:4px 9px; border:none; border-radius:6px; background:#0F2137; color:#fff; font-size:11px; font-weight:700; cursor:pointer;">Download Bill</button>
-              </div>
-            </div>
-            <div style="margin-top:4px; color:#334155;">Total: <strong>${totalText}</strong> &bull; Items: ${(o.items || []).length}</div>
-            <div style="margin-top:8px; display:grid; gap:6px;">
-              <label style="font-size:12px; font-weight:600;">Review / Rating:</label>
-              <select class="g-rev-rating" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
-                <option value="5" ${ratingVal === 5 ? "selected" : ""}>5 ★ — Excellent</option>
-                <option value="4" ${ratingVal === 4 ? "selected" : ""}>4 ★ — Good</option>
-                <option value="3" ${ratingVal === 3 ? "selected" : ""}>3 ★ — Average</option>
-                <option value="2" ${ratingVal === 2 ? "selected" : ""}>2 ★ — Poor</option>
-                <option value="1" ${ratingVal === 1 ? "selected" : ""}>1 ★ — Bad</option>
-              </select>
-              <input type="text" class="g-rev-comment" value="${commentVal}" placeholder="Write your review..." style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;" />
-              <button type="button" class="g-save-rev-btn" style="align-self:flex-start; padding:6px 12px; border:none; border-radius:6px; background:#1d4ed8; color:#fff; font-size:12px; font-weight:600; cursor:pointer;">Save Review</button>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-
-    listEl.querySelectorAll(".g-order-card").forEach((card) => {
-      const docId = card.getAttribute("data-doc-id");
-      const orderIdx = Number(card.getAttribute("data-order-idx")) || 0;
-      const orderObj = docs[orderIdx] || {};
-
-      const billBtn = card.querySelector(".g-bill-btn");
-      if (billBtn) {
-        billBtn.addEventListener("click", () => openSelixOrderBill(orderObj, docId));
-      }
-
-      const btn = card.querySelector(".g-save-rev-btn");
-      btn.addEventListener("click", async () => {
-        const rating = Number(card.querySelector(".g-rev-rating").value) || 5;
-        const comment = card.querySelector(".g-rev-comment").value.trim();
-        btn.disabled = true;
-        btn.textContent = "Saving...";
-        try {
-          await db.collection("Orders").doc(docId).update({
-            reviewRating: rating,
-            reviewComment: comment,
-            reviewedAt: new Date().toISOString()
-          });
-          btn.textContent = "Saved ✓";
-        } catch (err) {
-          console.error(err);
-          btn.textContent = "Error";
-        } finally {
-          setTimeout(() => {
-            btn.disabled = false;
-            btn.textContent = "Save Review";
-          }, 1200);
-        }
-      });
-    });
-  } catch (err) {
-    console.error(err);
-    listEl.innerHTML = "<p style='font-size:13px; color:#dc2626;'>Could not load orders.</p>";
-  }
-}
-
-async function openSelixProfileAndOrdersModal() {
-  ensureSelixProfileModal();
-  const fbUser = auth.currentUser;
-  if (!fbUser) {
-    openAuthModal(async () => {
-      await openSelixProfileAndOrdersModal();
-    });
-    return;
-  }
-
-  const prof = await getOrCreateSelixProfile(fbUser);
-  currentSelixUser = prof;
-
-  document.getElementById("selixProfileIdBadge").textContent = `Customer ID: ${prof.selixId || "S001"}`;
-  document.getElementById("gProfName").value = prof.name || "";
-  document.getElementById("gProfPhone1").value = prof.phone || "";
-  document.getElementById("gProfPhone2").value = prof.phone2 || "";
-  document.getElementById("gProfWhatsapp").value = prof.whatsappNo || "";
-  document.getElementById("gProfAddress").value = prof.address || "";
-  document.getElementById("gProfStatusMsg").textContent = "";
-
-  document.getElementById("selixGlobalProfileModal").style.display = "flex";
-  await renderGlobalMyOrders(fbUser.uid);
+function openSelixProfileAndOrdersModal() {
+  window.location.href = "profile.html";
 }
 
 function openAuthModal(onSuccess) {
@@ -574,36 +384,36 @@ function closeAuthModal() {
   if (modal) modal.style.display = "none";
 }
 
-async function getOrCreateSelixProfile(firebaseUser, customName) {
-  const userRef = db.collection("users").doc(firebaseUser.uid);
-  const existingDoc = await userRef.get();
-
-  if (existingDoc.exists) {
-    const data = existingDoc.data();
-    if (!data.selixId) {
-      const counterRef = db.collection("counters").doc("customerCounter");
-      const assignedId = await db.runTransaction(async (tx) => {
-        const counterDoc = await tx.get(counterRef);
-        const currentNum = counterDoc.exists ? (Number(counterDoc.data().lastNumber) || 0) : 0;
-        const nextNum = currentNum + 1;
-        tx.set(counterRef, { lastNumber: nextNum }, { merge: true });
-        return "S" + String(nextNum).padStart(3, "0");
-      });
-      await userRef.set({ selixId: assignedId }, { merge: true });
-      return { ...data, selixId: assignedId };
-    }
-    return data;
-  }
-
-  const counterRef = db.collection("counters").doc("customerCounter");
-  const newSelixId = await db.runTransaction(async (tx) => {
+async function assignNextSelixId() {
+  const dbInst = getDbInstance();
+  const counterRef = dbInst.collection("counters").doc("customerCounter");
+  return dbInst.runTransaction(async (tx) => {
     const counterDoc = await tx.get(counterRef);
     const currentNum = counterDoc.exists ? (Number(counterDoc.data().lastNumber) || 0) : 0;
     const nextNum = currentNum + 1;
     tx.set(counterRef, { lastNumber: nextNum }, { merge: true });
     return "S" + String(nextNum).padStart(3, "0");
   });
+}
 
+async function getOrCreateSelixProfile(firebaseUser, customName) {
+  const dbInst = getDbInstance();
+  if (!dbInst || !firebaseUser) return null;
+
+  const userRef = dbInst.collection("users").doc(firebaseUser.uid);
+  const existingDoc = await userRef.get();
+
+  if (existingDoc.exists) {
+    const data = existingDoc.data() || {};
+    if (!data.selixId) {
+      const assignedId = await assignNextSelixId();
+      await userRef.set({ selixId: assignedId }, { merge: true });
+      return { ...data, selixId: assignedId };
+    }
+    return data;
+  }
+
+  const newSelixId = await assignNextSelixId();
   const profileData = {
     uid: firebaseUser.uid,
     selixId: newSelixId,
@@ -613,7 +423,7 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
     phone2: "",
     whatsappNo: "",
     address: "",
-    provider: firebaseUser.providerData[0]?.providerId || "password",
+    provider: firebaseUser.providerData?.[0]?.providerId || "password",
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 
@@ -622,17 +432,17 @@ async function getOrCreateSelixProfile(firebaseUser, customName) {
 }
 
 async function handleGoogleLogin() {
+  const authInst = getAuthInstance();
   const statusEl = document.getElementById("authStatusMsg");
+  if (!authInst) return;
   statusEl.textContent = "Signing in with Google...";
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
-    const cred = await auth.signInWithPopup(provider);
+    const cred = await authInst.signInWithPopup(provider);
     currentSelixUser = await getOrCreateSelixProfile(cred.user);
     updateAuthHeaderUI();
     closeAuthModal();
-    if (typeof checkAdminAccess === "function") {
-      checkAdminAccess(cred.user);
-    }
+    if (typeof checkAdminAccess === "function") checkAdminAccess(cred.user);
     if (pendingAuthCallback) {
       const cb = pendingAuthCallback;
       pendingAuthCallback = null;
@@ -646,7 +456,9 @@ async function handleGoogleLogin() {
 
 async function handleEmailLoginOrRegister(e) {
   e.preventDefault();
+  const authInst = getAuthInstance();
   const statusEl = document.getElementById("authStatusMsg");
+  if (!authInst) return;
   const nameVal = document.getElementById("authNameInput").value.trim();
   const emailVal = document.getElementById("authEmailInput").value.trim();
   const passVal = document.getElementById("authPasswordInput").value;
@@ -655,10 +467,10 @@ async function handleEmailLoginOrRegister(e) {
   try {
     let cred;
     try {
-      cred = await auth.signInWithEmailAndPassword(emailVal, passVal);
+      cred = await authInst.signInWithEmailAndPassword(emailVal, passVal);
     } catch (signInErr) {
       if (signInErr.code === "auth/user-not-found" || signInErr.code === "auth/invalid-credential") {
-        cred = await auth.createUserWithEmailAndPassword(emailVal, passVal);
+        cred = await authInst.createUserWithEmailAndPassword(emailVal, passVal);
       } else {
         throw signInErr;
       }
@@ -667,9 +479,7 @@ async function handleEmailLoginOrRegister(e) {
     currentSelixUser = await getOrCreateSelixProfile(cred.user, nameVal);
     updateAuthHeaderUI();
     closeAuthModal();
-    if (typeof checkAdminAccess === "function") {
-      checkAdminAccess(cred.user);
-    }
+    if (typeof checkAdminAccess === "function") checkAdminAccess(cred.user);
     if (pendingAuthCallback) {
       const cb = pendingAuthCallback;
       pendingAuthCallback = null;
@@ -682,12 +492,11 @@ async function handleEmailLoginOrRegister(e) {
 }
 
 async function handleLogout() {
-  await auth.signOut();
+  const authInst = getAuthInstance();
+  if (authInst) await authInst.signOut();
   currentSelixUser = null;
   updateAuthHeaderUI();
-  if (typeof checkAdminAccess === "function") {
-    checkAdminAccess(null);
-  }
+  if (typeof checkAdminAccess === "function") checkAdminAccess(null);
 }
 
 function updateAuthHeaderUI() {
@@ -699,57 +508,58 @@ function updateAuthHeaderUI() {
   headerArea.style.alignItems = "center";
   headerArea.style.gap = "8px";
 
-  const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
-  const totalQty = cart.reduce((sum, entry) => sum + (Number(entry.qty) || 1), 0);
+  let cart = [];
+  try {
+    cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
+  } catch {
+    cart = [];
+  }
+  const totalQty = Array.isArray(cart)
+    ? cart.reduce((sum, entry) => sum + (Number(entry.qty) || 1), 0)
+    : 0;
 
   if (currentSelixUser) {
     headerArea.innerHTML = `
       <a href="cart.html" class="btn-outline" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Cart (${totalQty})</a>
-      <button type="button" class="btn-outline" id="openMyProfileOrdersHeaderBtn" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Profile &amp; Orders</button>
+      <a href="profile.html" class="btn-outline" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Profile &amp; Orders</a>
       <span style="font-size:11px; font-weight:700; color:#0F2137; background:#EAF8FF; padding:6px 9px; border-radius:999px; white-space:nowrap;">
         ${escapeAuthHtml(currentSelixUser.selixId)}
       </span>
       <button type="button" class="btn-outline" id="logoutHeaderBtn" style="padding:7px 10px; font-size:12px; white-space:nowrap;">Sign Out</button>
     `;
-    const profBtn = document.getElementById("openMyProfileOrdersHeaderBtn");
-    if (profBtn) profBtn.addEventListener("click", openSelixProfileAndOrdersModal);
-
     const outBtn = document.getElementById("logoutHeaderBtn");
     if (outBtn) outBtn.addEventListener("click", handleLogout);
   } else {
     headerArea.innerHTML = `
       <a href="cart.html" class="btn-outline" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Cart (${totalQty})</a>
-      <button type="button" class="btn-outline" id="openMyProfileOrdersGuestBtn" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Profile &amp; Orders</button>
+      <a href="profile.html" class="btn-outline" style="padding:7px 11px; font-size:12px; white-space:nowrap;">Profile &amp; Orders</a>
       <button type="button" class="btn-primary" id="openAuthBtn" style="padding:7px 12px; font-size:12px; white-space:nowrap;">Sign In</button>
     `;
-    const guestProfBtn = document.getElementById("openMyProfileOrdersGuestBtn");
-    if (guestProfBtn) guestProfBtn.addEventListener("click", openSelixProfileAndOrdersModal);
-
     const openBtn = document.getElementById("openAuthBtn");
     if (openBtn) openBtn.addEventListener("click", () => openAuthModal());
   }
 }
 
-auth.onAuthStateChanged(async (user) => {
-  if (user) {
-    try {
-      currentSelixUser = await getOrCreateSelixProfile(user);
-    } catch (err) {
-      console.error(err);
+const authInstGlobal = getAuthInstance();
+if (authInstGlobal) {
+  authInstGlobal.onAuthStateChanged(async (user) => {
+    if (user) {
+      try {
+        currentSelixUser = await getOrCreateSelixProfile(user);
+      } catch (err) {
+        console.error(err);
+        currentSelixUser = null;
+      }
+    } else {
       currentSelixUser = null;
     }
-  } else {
-    currentSelixUser = null;
-  }
-  updateAuthHeaderUI();
-  if (typeof checkAdminAccess === "function") {
-    checkAdminAccess(user);
-  }
-});
+    updateAuthHeaderUI();
+    if (typeof checkAdminAccess === "function") checkAdminAccess(user);
+  });
+}
 
 document.addEventListener("DOMContentLoaded", () => {
-  const openBtn = document.getElementById("openAuthBtn");
-  if (openBtn) openBtn.addEventListener("click", () => openAuthModal());
+  updateAuthHeaderUI();
 });
 
 const TELEGRAM_BOT_TOKEN = "9058461732:AAHGQFenM4ZO4vhRpy5tHq5u-By7RpVpMy0";

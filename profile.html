@@ -1,407 +1,384 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/png" href="./favicon.png?v=1">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Profile & Orders | SELIX.LK</title>
+  <title>My Profile & Orders — SELIX.LK</title>
+  <link rel="stylesheet" href="style.css" />
   <style>
-    :root {
-      --bg: #f5f6fa;
-      --surface: #ffffff;
-      --primary: #1d4ed8;
-      --primary-light: #eff6ff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --radius: 10px;
+    .topbar { background:#fff; border-bottom:2px solid #1d4ed8; padding:12px 16px; position:sticky; top:0; z-index:40; }
+    .topbar-inner { max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .brand { text-decoration:none; font-weight:900; font-size:1.18rem; color:#0f2137; }
+    .brand span { color:#1d4ed8; }
+
+    .app-wrap { max-width:1120px; margin:22px auto; padding:0 14px 56px; display:grid; grid-template-columns:380px 1fr; gap:22px; align-items:start; }
+    @media (max-width:920px) { .app-wrap { grid-template-columns:1fr; } }
+
+    .phone-card {
+      background:#fff; border:1px solid #e2e8f0; border-radius:24px; overflow:hidden;
+      box-shadow:0 14px 32px rgba(15,23,42,0.08);
+    }
+    .hero-wave {
+      background:linear-gradient(135deg,#0f2137 0%,#1d4ed8 100%);
+      padding:26px 20px 54px; text-align:center; color:#fff; position:relative;
+    }
+    .hero-wave::after {
+      content:""; position:absolute; left:-10%; right:-10%; bottom:-26px; height:52px;
+      background:#fff; border-radius:50% 50% 0 0;
+    }
+    .avatar-box {
+      width:88px; height:88px; border-radius:50%; margin:0 auto 10px;
+      background:#eff6ff; color:#0f2137; border:3px solid #93c5fd;
+      display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:900;
+      position:relative; z-index:2;
+    }
+    .id-pill {
+      display:inline-block; margin-top:6px; background:rgba(255,255,255,0.16);
+      border:1px solid rgba(255,255,255,0.3); padding:3px 10px; border-radius:999px;
+      font-size:12px; font-weight:700; position:relative; z-index:2;
+    }
+    .hub-body { padding:8px 18px 22px; position:relative; z-index:2; }
+    .hub-title { font-size:1rem; font-weight:800; color:#0f172a; margin-bottom:12px; }
+
+    .tiles-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px; }
+    .tile-btn {
+      background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px 6px;
+      display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer;
+      font-size:11.5px; font-weight:700; color:#0f172a; position:relative; transition:.15s;
+    }
+    .tile-btn:hover, .tile-btn.active { border-color:#1d4ed8; background:#eff6ff; color:#1d4ed8; }
+    .tile-badge {
+      position:absolute; top:6px; right:8px; background:#1d4ed8; color:#fff;
+      font-size:10px; padding:1px 6px; border-radius:999px;
+    }
+    .tile-ico { font-size:18px; }
+
+    .menu-list { display:flex; flex-direction:column; border-top:1px solid #e2e8f0; }
+    .menu-row {
+      display:flex; justify-content:space-between; align-items:center; padding:13px 4px;
+      border-bottom:1px solid #f1f5f9; background:none; border-left:none; border-right:none; border-top:none;
+      cursor:pointer; font-size:14px; font-weight:600; color:#0f172a; text-align:left;
+    }
+    .menu-row:hover { color:#1d4ed8; }
+    .logout-btn {
+      margin-top:16px; width:100%; padding:11px; border-radius:12px;
+      border:1px solid #fecaca; background:#fef2f2; color:#b91c1c; font-weight:700; cursor:pointer;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .panel { background:#fff; border:1px solid #e2e8f0; border-radius:20px; padding:20px; box-shadow:0 8px 24px rgba(15,23,42,0.05); }
+    .tabs-bar { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid #e2e8f0; }
+    .tab-pill {
+      padding:7px 14px; border-radius:999px; border:1px solid #cbd5e1; background:#fff;
+      font-size:12.5px; font-weight:700; color:#334155; cursor:pointer; white-space:nowrap;
+    }
+    .tab-pill.active { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
 
-    /* Minimal Top Bar */
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+    .order-card {
+      border:1px solid #e2e8f0; border-radius:16px; padding:16px; margin-bottom:14px;
+      background:#f8fafc;
     }
-    .brand { font-size: 20px; font-weight: 800; color: var(--primary); text-decoration: none; }
-    .topbar-links { display: flex; gap: 14px; align-items: center; font-size: 14px; }
-    .topbar-links a { color: var(--text); text-decoration: none; font-weight: 500; }
-    .topbar-links a:hover { color: var(--primary); }
+    .order-top { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+    .order-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; font-size:13px; color:#334155; margin-bottom:12px; }
+    .status-chip { padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:800; }
+    .st-pending { background:#fef3c7; color:#92400e; }
+    .st-processing { background:#dbeafe; color:#1d4ed8; }
+    .st-delivered { background:#dcfce7; color:#166534; }
+    .st-cancelled { background:#fee2e2; color:#991b1b; }
 
-    /* Layout Container */
-    .account-wrapper {
-      max-width: 1180px;
-      margin: 20px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 20px;
+    .track-steps { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:10px 0 12px; }
+    .track-step { text-align:center; font-size:10.5px; color:#64748b; }
+    .track-dot {
+      height:6px; border-radius:999px; background:#cbd5e1; margin-bottom:5px;
     }
+    .track-step.done .track-dot { background:#1d4ed8; }
+    .track-step.done { color:#0f172a; font-weight:700; }
 
-    /* Sidebar (Left) */
-    .sidebar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 0;
-      height: fit-content;
-    }
-    .user-mini {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 16px 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 6px;
-    }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: var(--primary-light); color: var(--primary);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 15px;
-    }
-    .user-mini .name { font-size: 14px; font-weight: 700; }
-    .user-mini .sub { font-size: 12px; color: var(--muted); }
+    .order-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn-sm { padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#0f172a; }
+    .btn-sm.primary { background:#0f2137; color:#fff; border-color:#0f2137; }
 
-    .nav-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 16px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 14px;
-      text-align: left;
-      cursor: pointer;
-      border-left: 3px solid transparent;
+    .form-box { display:none; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0; }
+    .form-box.open { display:block; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:600px) { .form-grid { grid-template-columns:1fr; } }
+    .form-grid input, .form-grid textarea {
+      width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px;
     }
-    .nav-btn:hover { background: #f9fafb; }
-    .nav-btn.active {
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 600;
-      border-left-color: var(--primary);
-    }
-    .nav-divider { height: 1px; background: var(--border); margin: 8px 16px; }
-    .nav-btn.danger { color: #dc2626; }
-
-    /* Main Content (Right) */
-    .content-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      min-height: 460px;
-    }
-    .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .section-title { font-size: 19px; font-weight: 700; margin-bottom: 14px; }
-
-    /* Order Tabs */
-    .tabs {
-      display: flex;
-      gap: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-      overflow-x: auto;
-    }
-    .tab-btn {
-      padding: 10px 2px;
-      border: none;
-      background: none;
-      font-size: 14px;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
-    }
-    .tab-btn.active {
-      color: var(--text);
-      font-weight: 700;
-      border-bottom-color: var(--primary);
-    }
-
-    /* Guarantee Strip */
-    .guarantee-bar {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #166534;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 50px 16px;
-      color: var(--muted);
-    }
-    .empty-icon { font-size: 42px; margin-bottom: 10px; opacity: 0.7; }
-    .empty-state h4 { color: var(--text); font-size: 15px; margin-bottom: 4px; }
-
-    /* Simple Form Styles */
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 620px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-group label { font-size: 13px; font-weight: 600; color: var(--text); }
-    .form-group input, .form-group textarea {
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-    .btn-primary:hover { opacity: 0.92; }
-
-    /* Panel Visibility */
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    /* Mobile Responsive */
-    @media (max-width: 768px) {
-      .account-wrapper { grid-template-columns: 1fr; margin: 12px auto; gap: 12px; }
-      .sidebar {
-        display: flex;
-        overflow-x: auto;
-        padding: 8px;
-        gap: 6px;
-        scrollbar-width: none;
-      }
-      .sidebar::-webkit-scrollbar { display: none; }
-      .user-mini, .nav-divider { display: none; }
-      .nav-btn {
-        width: auto;
-        white-space: nowrap;
-        border-left: none;
-        border-radius: 999px;
-        padding: 7px 14px;
-        font-size: 13px;
-        background: #f3f4f6;
-      }
-      .nav-btn.active { background: var(--primary); color: #fff; }
-      .form-grid { grid-template-columns: 1fr; }
-    }
+    .full { grid-column:1 / -1; }
   </style>
 </head>
 <body>
-
-  <!-- Top Navigation -->
   <header class="topbar">
-    <a href="index.html" class="brand">SELIX.LK</a>
-    <nav class="topbar-links">
-      <a href="index.html">Home</a>
-      <a href="search.html">Shop</a>
-      <a href="cart.html">Cart</a>
-    </nav>
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">SELIX<span>.LK</span></a>
+      <div id="authHeaderArea"></div>
+    </div>
   </header>
 
-  <main class="account-wrapper">
-    <!-- Left Sidebar -->
-    <aside class="sidebar">
-      <div class="user-mini">
-        <div class="avatar" id="userAvatar">M</div>
-        <div>
-          <div class="name" id="userNameLabel">SELIX User</div>
-          <div class="sub">Orders & Account</div>
-        </div>
+  <main class="app-wrap">
+    <section class="phone-card">
+      <div class="hero-wave">
+        <div class="avatar-box" id="profileAvatar">S</div>
+        <h1 id="profileName" style="font-size:1.25rem; margin:0; position:relative; z-index:2;">Sign in to view</h1>
+        <div id="profileEmail" style="font-size:12px; opacity:.88; position:relative; z-index:2;">—</div>
+        <div class="id-pill" id="profileSelixId">SELIX ID: —</div>
       </div>
 
-      <button class="nav-btn active" data-panel="orders">📦 Your orders</button>
-      <button class="nav-btn" data-panel="profile">👤 Your profile</button>
-      <button class="nav-btn" data-panel="coupons">🎟️ Coupons & offers</button>
-      <button class="nav-btn" data-panel="addresses">📍 Addresses</button>
-      <button class="nav-btn" data-panel="security">🛡️ Account security</button>
-      <button class="nav-btn" data-panel="notifications">🔔 Notifications</button>
-      <div class="nav-divider"></div>
-      <button class="nav-btn danger" id="signOutBtn">🚪 Sign out</button>
-    </aside>
-
-    <!-- Right Main Content -->
-    <section class="content-card">
-
-      <!-- 1. ORDERS PANEL -->
-      <div id="panel-orders" class="panel active">
-        <div class="breadcrumb">Home &gt; Your orders</div>
-        <h2 class="section-title">Your orders</h2>
-
-        <div class="tabs">
-          <button class="tab-btn active" data-status="all">All orders</button>
-          <button class="tab-btn" data-status="processing">Processing</button>
-          <button class="tab-btn" data-status="shipped">Shipped</button>
-          <button class="tab-btn" data-status="delivered">Delivered</button>
-          <button class="tab-btn" data-status="returns">Returns</button>
+      <div class="hub-body">
+        <div class="hub-title">My Orders</div>
+        <div class="tiles-grid" id="statusTiles">
+          <button type="button" class="tile-btn" data-status="Pending"><span class="tile-ico">💳</span>Pending<span class="tile-badge" id="cntPending">0</span></button>
+          <button type="button" class="tile-btn" data-status="Processing"><span class="tile-ico">📦</span>Processing<span class="tile-badge" id="cntProcessing">0</span></button>
+          <button type="button" class="tile-btn" data-status="Delivered"><span class="tile-ico">🚚</span>Delivered<span class="tile-badge" id="cntDelivered">0</span></button>
+          <button type="button" class="tile-btn" data-status="Cancelled"><span class="tile-ico">✖</span>Cancelled<span class="tile-badge" id="cntCancelled">0</span></button>
+          <button type="button" class="tile-btn" data-status="All"><span class="tile-ico">📋</span>All Orders</button>
+          <button type="button" class="tile-btn" id="supportTileBtn"><span class="tile-ico">🎧</span>Support</button>
         </div>
 
-        <div class="guarantee-bar">
-          <span>✅ Flat Delivery Fee: Rs. 450 per unique paid item type</span>
-          <span>🔒 Order tracking & receipt support via SELIX.LK</span>
+        <div class="menu-list">
+          <button type="button" class="menu-row" id="openEditProfileBtn"><span>👤 Edit Profile</span><span>›</span></button>
+          <button type="button" class="menu-row" id="openAddressBtn"><span>📍 Shipping Address</span><span>›</span></button>
         </div>
 
-        <div id="ordersContainer" class="empty-state">
-          <div class="empty-icon">📭</div>
-          <h4>You don't have any orders</h4>
-          <p>Start shopping on SELIX.LK and your orders will appear here.</p>
+        <button type="button" class="logout-btn" id="profileLogoutBtn">Logout</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.2rem;">Order Tracking</h2>
+        <input type="text" id="trackSearchInput" placeholder="Search Order ID or Tracking No..." style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; min-width:220px;" />
+      </div>
+
+      <div class="tabs-bar" id="orderTabs">
+        <button type="button" class="tab-pill active" data-tab="All">All</button>
+        <button type="button" class="tab-pill" data-tab="Pending">Pending Payment</button>
+        <button type="button" class="tab-pill" data-tab="Processing">Processing</button>
+        <button type="button" class="tab-pill" data-tab="Delivered">Delivered</button>
+        <button type="button" class="tab-pill" data-tab="Cancelled">Cancelled</button>
+      </div>
+
+      <div id="ordersContainer"><p style="color:#64748b;">Sign in to load your orders and tracking numbers.</p></div>
+
+      <form class="form-box" id="profileEditForm">
+        <h3 style="margin:0 0 10px; font-size:1rem;">Profile & Shipping Details</h3>
+        <div class="form-grid">
+          <input type="text" id="editName" placeholder="Full Name" required />
+          <input type="tel" id="editPhone1" placeholder="Phone 1 (e.g. 07X XXXXXXX)" required />
+          <input type="tel" id="editPhone2" placeholder="Phone 2 (Optional)" />
+          <input type="tel" id="editWhatsapp" placeholder="WhatsApp Number" />
+          <textarea id="editAddress" class="full" rows="3" placeholder="Delivery Address (Street, City, District)" required></textarea>
         </div>
-      </div>
-
-      <!-- 2. PROFILE PANEL -->
-      <div id="panel-profile" class="panel">
-        <div class="breadcrumb">Home &gt; Your profile</div>
-        <h2 class="section-title">Your profile</h2>
-        <form id="profileForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Full Name</label>
-              <input type="text" id="fullName" placeholder="Your name" />
-            </div>
-            <div class="form-group">
-              <label>Phone Number</label>
-              <input type="tel" id="phone" placeholder="07X XXX XXXX" />
-            </div>
-            <div class="form-group">
-              <label>Email</label>
-              <input type="email" id="email" placeholder="you@example.com" />
-            </div>
-            <div class="form-group">
-              <label>City</label>
-              <input type="text" id="city" placeholder="Colombo / Kadawatha" />
-            </div>
-          </div>
-          <button type="submit" class="btn-primary">Save Details</button>
-          <p id="profileMsg" style="font-size:13px; color:#166534; margin-top:8px;"></p>
-        </form>
-      </div>
-
-      <!-- 3. COUPONS PANEL -->
-      <div id="panel-coupons" class="panel">
-        <div class="breadcrumb">Home &gt; Coupons & offers</div>
-        <h2 class="section-title">Coupons & offers</h2>
-        <div class="empty-state">
-          <div class="empty-icon">🎟️</div>
-          <h4>No active coupons right now</h4>
-          <p>Check back for SELIX.LK promo codes and special deals.</p>
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button type="submit" class="btn-sm primary">Save Profile</button>
+          <button type="button" class="btn-sm" id="cancelEditBtn">Close</button>
         </div>
-      </div>
-
-      <!-- 4. ADDRESSES PANEL -->
-      <div id="panel-addresses" class="panel">
-        <div class="breadcrumb">Home &gt; Addresses</div>
-        <h2 class="section-title">Delivery Address</h2>
-        <div class="form-group" style="max-width:520px;">
-          <label>Default Shipping Address</label>
-          <textarea id="shippingAddress" rows="3" placeholder="House No, Street, Town, District"></textarea>
-        </div>
-        <button class="btn-primary" id="saveAddressBtn">Save Address</button>
-        <p id="addressMsg" style="font-size:13px; color:#166534; margin-top:8px;"></p>
-      </div>
-
-      <!-- 5. SECURITY PANEL -->
-      <div id="panel-security" class="panel">
-        <div class="breadcrumb">Home &gt; Account security</div>
-        <h2 class="section-title">Account security</h2>
-        <p style="font-size:14px; color:var(--muted);">Keep your account details private and sign out when using a shared device.</p>
-      </div>
-
-      <!-- 6. NOTIFICATIONS PANEL -->
-      <div id="panel-notifications" class="panel">
-        <div class="breadcrumb">Home &gt; Notifications</div>
-        <h2 class="section-title">Notifications</h2>
-        <div class="empty-state">
-          <div class="empty-icon">🔔</div>
-          <h4>No new notifications</h4>
-          <p>Order status updates and offers will appear here.</p>
-        </div>
-      </div>
-
+        <p id="profileSaveMsg" style="margin-top:8px; font-size:12.5px; color:#1d4ed8;"></p>
+      </form>
     </section>
   </main>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
   <script>
-    // Sidebar tab switching
-    const navButtons = document.querySelectorAll(".nav-btn[data-panel]");
-    const panels = document.querySelectorAll(".panel");
+    const TRACK_STAGES = ["Placed", "Packed", "Dispatched", "In Transit", "Delivered"];
+    let allOrders = [];
+    let activeTab = "All";
 
-    navButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        navButtons.forEach(b => b.classList.remove("active"));
-        panels.forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
-      });
-    });
-
-    // Order status tabs
-    document.querySelectorAll(".tab-btn").forEach(tab => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-      });
-    });
-
-    // Local profile persistence (safe standalone storage)
-    const savedProfile = JSON.parse(localStorage.getItem("selix_profile") || "{}");
-    if (savedProfile.fullName) {
-      document.getElementById("fullName").value = savedProfile.fullName;
-      document.getElementById("userNameLabel").textContent = savedProfile.fullName;
-      document.getElementById("userAvatar").textContent = savedProfile.fullName.charAt(0).toUpperCase();
+    function statusStageIndex(status) {
+      const s = String(status || "Pending").toLowerCase();
+      if (s.includes("deliver")) return 4;
+      if (s.includes("transit") || s.includes("dispatch") || s.includes("ship")) return 3;
+      if (s.includes("pack")) return 1;
+      if (s.includes("process") || s.includes("confirm")) return 2;
+      return 0;
     }
-    if (savedProfile.phone) document.getElementById("phone").value = savedProfile.phone;
-    if (savedProfile.email) document.getElementById("email").value = savedProfile.email;
-    if (savedProfile.city) document.getElementById("city").value = savedProfile.city;
-    if (savedProfile.address) document.getElementById("shippingAddress").value = savedProfile.address;
 
-    document.getElementById("profileForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const data = {
-        ...JSON.parse(localStorage.getItem("selix_profile") || "{}"),
-        fullName: document.getElementById("fullName").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        city: document.getElementById("city").value.trim()
-      };
-      localStorage.setItem("selix_profile", JSON.stringify(data));
-      if (data.fullName) {
-        document.getElementById("userNameLabel").textContent = data.fullName;
-        document.getElementById("userAvatar").textContent = data.fullName.charAt(0).toUpperCase();
+    function statusBadgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s.includes("deliver")) return "st-delivered";
+      if (s.includes("cancel")) return "st-cancelled";
+      if (s.includes("process") || s.includes("ship") || s.includes("dispatch")) return "st-processing";
+      return "st-pending";
+    }
+
+    function renderProfileHeader() {
+      const u = currentSelixUser;
+      if (!u) {
+        document.getElementById("profileName").textContent = "Guest User";
+        document.getElementById("profileEmail").textContent = "Sign in to track orders";
+        document.getElementById("profileSelixId").textContent = "SELIX ID: —";
+        return;
       }
-      document.getElementById("profileMsg").textContent = "Details saved!";
-    });
+      document.getElementById("profileName").textContent = u.name || "Customer";
+      document.getElementById("profileEmail").textContent = u.email || "";
+      document.getElementById("profileSelixId").textContent = "SELIX ID: " + (u.selixId || "—");
+      document.getElementById("profileAvatar").textContent = (u.name || "S").trim().charAt(0).toUpperCase();
 
-    document.getElementById("saveAddressBtn").addEventListener("click", () => {
-      const data = {
-        ...JSON.parse(localStorage.getItem("selix_profile") || "{}"),
-        address: document.getElementById("shippingAddress").value.trim()
+      document.getElementById("editName").value = u.name || "";
+      document.getElementById("editPhone1").value = u.phone || u.phone1 || "";
+      document.getElementById("editPhone2").value = u.phone2 || "";
+      document.getElementById("editWhatsapp").value = u.whatsappNo || "";
+      document.getElementById("editAddress").value = u.address || "";
+    }
+
+    function updateCounts() {
+      const counts = { Pending: 0, Processing: 0, Delivered: 0, Cancelled: 0 };
+      allOrders.forEach((o) => {
+        const s = String(o.status || "Pending").toLowerCase();
+        if (s.includes("deliver")) counts.Delivered++;
+        else if (s.includes("cancel")) counts.Cancelled++;
+        else if (s.includes("process") || s.includes("ship") || s.includes("dispatch")) counts.Processing++;
+        else counts.Pending++;
+      });
+      document.getElementById("cntPending").textContent = counts.Pending;
+      document.getElementById("cntProcessing").textContent = counts.Processing;
+      document.getElementById("cntDelivered").textContent = counts.Delivered;
+      document.getElementById("cntCancelled").textContent = counts.Cancelled;
+    }
+
+    function renderOrders() {
+      const box = document.getElementById("ordersContainer");
+      const q = (document.getElementById("trackSearchInput").value || "").trim().toLowerCase();
+
+      const filtered = allOrders.filter((o) => {
+        const st = String(o.status || "Pending").toLowerCase();
+        const tabOk =
+          activeTab === "All" ||
+          (activeTab === "Delivered" && st.includes("deliver")) ||
+          (activeTab === "Cancelled" && st.includes("cancel")) ||
+          (activeTab === "Processing" && (st.includes("process") || st.includes("ship") || st.includes("dispatch"))) ||
+          (activeTab === "Pending" && !st.includes("deliver") && !st.includes("cancel") && !st.includes("process") && !st.includes("ship") && !st.includes("dispatch"));
+
+        const hay = `${o.orderId || ""} ${o.trackingNumber || ""} ${o.courier || ""} ${o.status || ""}`.toLowerCase();
+        return tabOk && (!q || hay.includes(q));
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = "<p style='color:#64748b;'>No orders match this filter.</p>";
+        return;
+      }
+
+      box.innerHTML = filtered.map((o, i) => {
+        const stageIdx = statusStageIndex(o.status);
+        const totalQty = Array.isArray(o.items) ? o.items.reduce((s, it) => s + (Number(it.qty) || 1), 0) : 1;
+        const tracking = o.trackingNumber || "Assigning soon";
+        const stepsHtml = TRACK_STAGES.map((label, idx) => `
+          <div class="track-step ${idx <= stageIdx ? "done" : ""}">
+            <div class="track-dot"></div>
+            <div>${label}</div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="order-card">
+            <div class="order-top">
+              <strong>Order No: ${escapeAuthHtml(o.orderId || o.id.slice(0, 8).toUpperCase())}</strong>
+              <span class="status-chip ${statusBadgeClass(o.status)}">${escapeAuthHtml(o.status || "Pending")}</span>
+            </div>
+            <div class="order-meta">
+              <div><strong>Tracking:</strong> ${escapeAuthHtml(tracking)}</div>
+              <div><strong>Total:</strong> ${formatAuthRs(o.total ?? o.totalAmount ?? 0)}</div>
+              <div><strong>Qty:</strong> ${totalQty}</div>
+              <div><strong>Payment:</strong> ${escapeAuthHtml(o.paymentMethod || "Cash On Delivery")}</div>
+            </div>
+            <div class="track-steps">${stepsHtml}</div>
+            <div class="order-actions">
+              <button type="button" class="btn-sm primary" onclick="viewBillByIdx(${i})">Details & Bill</button>
+              ${o.trackingNumber ? `<button type="button" class="btn-sm" onclick="copyTrack('${escapeAuthHtml(o.trackingNumber)}')">Copy Tracking</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.viewBillByIdx = function (idx) {
+      const filtered = getCurrentFilteredOrders();
+      const order = filtered[idx];
+      if (order && typeof openSelixOrderBill === "function") openSelixOrderBill(order, order.id);
+    };
+
+    function getCurrentFilteredOrders() {
+      const q = (document.getElementById("trackSearchInput").value || "").trim().toLowerCase();
+      return allOrders.filter((o) => {
+        const st = String(o.status || "Pending").toLowerCase();
+        const tabOk =
+          activeTab === "All" ||
+          (activeTab === "Delivered" && st.includes("deliver")) ||
+          (activeTab === "Cancelled" && st.includes("cancel")) ||
+          (activeTab === "Processing" && (st.includes("process") || st.includes("ship") || st.includes("dispatch"))) ||
+          (activeTab === "Pending" && !st.includes("deliver") && !st.includes("cancel") && !st.includes("process") && !st.includes("ship") && !st.includes("dispatch"));
+        const hay = `${o.orderId || ""} ${o.trackingNumber || ""} ${o.status || ""}`.toLowerCase();
+        return tabOk && (!q || hay.includes(q));
+      });
+    }
+
+    window.copyTrack = function (code) {
+      navigator.clipboard?.writeText(code);
+      alert("Tracking number copied: " + code);
+    };
+
+    async function loadUserOrders(user) {
+      if (!user) { allOrders = []; updateCounts(); renderOrders(); return; }
+      const snap = await db.collection("orders").where("uid", "==", user.uid).get();
+      allOrders = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      updateCounts();
+      renderOrders();
+    }
+
+    function setTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-pill").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      renderOrders();
+    }
+
+    document.querySelectorAll(".tab-pill").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    document.querySelectorAll(".tile-btn[data-status]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.status)));
+    document.getElementById("trackSearchInput").addEventListener("input", renderOrders);
+    document.getElementById("supportTileBtn").addEventListener("click", () => window.open("https://www.instagram.com/selix.lk/", "_blank"));
+    document.getElementById("openEditProfileBtn").addEventListener("click", () => document.getElementById("profileEditForm").classList.add("open"));
+    document.getElementById("openAddressBtn").addEventListener("click", () => {
+      document.getElementById("profileEditForm").classList.add("open");
+      document.getElementById("editAddress").focus();
+    });
+    document.getElementById("cancelEditBtn").addEventListener("click", () => document.getElementById("profileEditForm").classList.remove("open"));
+    document.getElementById("profileLogoutBtn").addEventListener("click", handleLogout);
+
+    document.getElementById("profileEditForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return openAuthModal();
+      const payload = {
+        name: document.getElementById("editName").value.trim(),
+        phone: document.getElementById("editPhone1").value.trim(),
+        phone1: document.getElementById("editPhone1").value.trim(),
+        phone2: document.getElementById("editPhone2").value.trim(),
+        whatsappNo: document.getElementById("editWhatsapp").value.trim(),
+        address: document.getElementById("editAddress").value.trim()
       };
-      localStorage.setItem("selix_profile", JSON.stringify(data));
-      document.getElementById("addressMsg").textContent = "Address saved!";
+      await db.collection("users").doc(user.uid).set(payload, { merge: true });
+      currentSelixUser = { ...(currentSelixUser || {}), ...payload };
+      renderProfileHeader();
+      document.getElementById("profileSaveMsg").textContent = "Saved!";
     });
 
-    document.getElementById("signOutBtn").addEventListener("click", () => {
-      window.location.href = "index.html";
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        currentSelixUser = await getOrCreateSelixProfile(user).catch(() => null);
+        renderProfileHeader();
+        await loadUserOrders(user);
+      } else {
+        currentSelixUser = null;
+        renderProfileHeader();
+        await loadUserOrders(null);
+        openAuthModal();
+      }
     });
   </script>
 </body>

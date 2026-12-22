@@ -220,22 +220,33 @@
           return;
         }
 
-        grid.innerHTML = list.map((p, i) => `
-          <article class="product-card">
-            <a href="product.html?id=${encodeURIComponent(p.docId)}">
-              <img class="product-thumb" src="${escapeAuthHtml(p.image || "assets/logo.png")}" alt="${escapeAuthHtml(p.name || p.title || "Item")}" />
-            </a>
-            <div class="product-body">
-              <div class="product-cat">${escapeAuthHtml(p.category || "General")}</div>
-              <div class="product-title">${escapeAuthHtml(p.name || p.title || "Item")}</div>
-              <div class="product-price">${formatAuthRs(getPrice(p))}</div>
-            </div>
-            <div class="product-actions">
-              <button type="button" class="btn-primary-sm" data-i="${i}">Add</button>
-              <a class="btn-outline-sm" href="product.html?id=${encodeURIComponent(p.docId)}">View</a>
-            </div>
-          </article>
-        `).join("");
+        grid.innerHTML = list.map((p, i) => {
+          const reg = Number(p.regularPrice ?? p.price ?? 0) || 0;
+          const current = getPrice(p);
+          const showStrike = reg > current && current > 0;
+          const pct = showStrike ? (Number(p.discountPercent) || Math.round(((reg - current) / reg) * 100)) : 0;
+
+          return `
+            <article class="product-card">
+              <a href="product.html?id=${encodeURIComponent(p.docId)}">
+                <img class="product-thumb" src="${escapeAuthHtml(p.image || "assets/logo.png")}" alt="${escapeAuthHtml(p.name || p.title || "Item")}" />
+              </a>
+              <div class="product-body">
+                <div class="product-cat">${escapeAuthHtml(p.category || "General")}</div>
+                <div class="product-title">${escapeAuthHtml(p.name || p.title || "Item")}</div>
+                <div class="product-price">
+                  ${formatAuthRs(current)}
+                  ${showStrike ? `<span style="font-size:12px; color:#64748b; text-decoration:line-through; margin-left:6px; font-weight:600;">${formatAuthRs(reg)}</span>` : ""}
+                  ${pct > 0 ? `<span style="font-size:11px; background:#fee2e2; color:#dc2626; padding:2px 6px; border-radius:4px; margin-left:6px;">-${pct}%</span>` : ""}
+                </div>
+              </div>
+              <div class="product-actions">
+                <button type="button" class="btn-primary-sm" data-i="${i}">Add</button>
+                <a class="btn-outline-sm" href="product.html?id=${encodeURIComponent(p.docId)}">View</a>
+              </div>
+            </article>
+          `;
+        }).join("");
 
         grid.querySelectorAll(".btn-primary-sm").forEach((btn) => {
           btn.addEventListener("click", () => {

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="./favicon.png?v=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Offers — SELIX.LK</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
+    .wrap { max-width: 1160px; margin: 22px auto 52px; padding: 0 16px; }
+    .hero { border-radius: 16px; padding: 24px; color: #fff; margin-bottom: 20px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .timer-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .t-box { background: rgba(15, 23, 42, 0.45); padding: 8px 12px; border-radius: 10px; font-weight: 800; min-width: 68px; text-align: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 190px; object-fit: cover; background: #f1f5f9; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .price-now { font-weight: 900; color: #1d4ed8; font-size: 1.05rem; }
+    .price-old { font-size: 0.82rem; color: #64748b; text-decoration: line-through; margin-left: 6px; }
+    .btn { margin-top: auto; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <a href="index.html" style="text-decoration:none; font-weight:700; color:#0f2137;">&larr; Back to Store</a>
+      <a href="cart.html" style="text-decoration:none; font-weight:700; color:#1d4ed8;">Go to Cart</a>
+    </div>
+
+    <section id="eventHero" class="hero" style="background:linear-gradient(135deg,#0f2137,#1d4ed8);">
+      <div>
+        <div id="eventDatesBadge" style="font-size:0.82rem; font-weight:700; opacity:0.9;"></div>
+        <h1 id="eventTitle" style="margin:6px 0; font-size:1.7rem;">Loading Event...</h1>
+        <p id="eventSubtitle" style="margin:0; opacity:0.9;"></p>
+      </div>
+      <div>
+        <div id="eventStatusLabel" style="font-size:0.82rem; font-weight:700; margin-bottom:6px;"></div>
+        <div id="eventCountdown" class="timer-row"></div>
+      </div>
+    </section>
+
+    <div id="eventProductsGrid" class="grid"></div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="events.js"></script>
+  <script src="products.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(location.search);
+      const eventId = params.get("event") || "grand-opening";
+      const ev = (window.SELIX_EVENTS || []).find((e) => e.id === eventId) || window.SELIX_EVENTS[0];
+
+      document.getElementById("eventHero").style.background = ev.surface;
+      document.getElementById("eventDatesBadge").textContent = ev.badge;
+      document.getElementById("eventTitle").textContent = ev.title;
+      document.getElementById("eventSubtitle").textContent = ev.subtitle;
+      document.title = `${ev.title} — SELIX.LK`;
+
+      const paintTimer = () => {
+        const st = getSelixEventState(ev);
+        const lbl = document.getElementById("eventStatusLabel");
+        const box = document.getElementById("eventCountdown");
+        if (st.phase === "ended") {
+          lbl.textContent = "Status";
+          box.innerHTML = `<div class="t-box">Event Ended</div>`;
+          return;
+        }
+        lbl.textContent = st.phase === "live" ? "Live — Ends in" : "Upcoming — Starts in";
+        const p = formatCountdownParts(st.targetMs - Date.now());
+        box.innerHTML = `
+          <div class="t-box">${p.d}<div style="font-size:11px;font-weight:600;">Days</div></div>
+          <div class="t-box">${p.h}<div style="font-size:11px;font-weight:600;">Hours</div></div>
+          <div class="t-box">${p.m}<div style="font-size:11px;font-weight:600;">Min</div></div>
+          <div class="t-box">${p.s}<div style="font-size:11px;font-weight:600;">Sec</div></div>
+        `;
+      };
+      paintTimer();
+      setInterval(paintTimer, 1000);
+
+      let products = Array.isArray(window.SELIX_PRODUCTS) ? [...window.SELIX_PRODUCTS] : [];
+      try {
+        const dbRef = window.db || (firebase.apps.length ? firebase.firestore() : null);
+        if (dbRef) {
+          const snap = await dbRef.collection("Products").get();
+          if (!snap.empty) {
+            products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          }
+        }
+      } catch {}
+
+      const matched = products.filter((p) => productMatchesEvent(p, ev.id));
+      const grid = document.getElementById("eventProductsGrid");
+
+      if (!matched.length) {
+        grid.innerHTML = `<p style="color:#64748b;">No items tagged for <strong>${ev.title}</strong> yet. Tag existing products with <code>events: ["${ev.id}"]</code> in Firestore <code>Products</code>.</p>`;
+        return;
+      }
+
+      const rs = (n) => "Rs. " + (Number(n) || 0).toLocaleString("en-LK");
+      grid.innerHTML = matched.map((p, i) => {
+        const regular = Number(p.price ?? p.regularPrice ?? 0) || 0;
+        const pricing = getProductEventPrice(p, ev.id);
+        const img = (Array.isArray(p.images) && p.images[0]) || p.image || "assets/logo.png";
+        return `
+          <article class="card">
+            <img src="${img}" alt="${p.name || "Product"}" />
+            <div class="card-body">
+              <div style="font-weight:800;">${p.name || p.title || "Item"}</div>
+              <div>
+                <span class="price-now">${rs(pricing.price)}</span>
+                ${pricing.isDiscounted ? `<span class="price-old">${rs(regular)}</span>` : ""}
+              </div>
+              <button type="button" class="btn" data-i="${i}">Add to Cart</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = matched[Number(btn.dataset.i)];
+          const pricing = getProductEventPrice(p, ev.id);
+          const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
+          const itemId = p.id || p.itemId || p.name;
+          const found = cart.find((c) => c.id === itemId);
+          if (found) found.qty = (Number(found.qty) || 1) + 1;
+          else cart.push({
+            id: itemId,
+            name: p.name || p.title || "Item",
+            price: pricing.price,
+            qty: 1,
+            image: (Array.isArray(p.images) && p.images[0]) || p.image || "assets/logo.png",
+            deliveryFee: Number(p.deliveryFee ?? 450),
+            freeDelivery: Boolean(p.freeDelivery)
+          });
+          localStorage.setItem("selix_cart", JSON.stringify(cart));
+          btn.textContent = "Added ✓";
+          setTimeout(() => (btn.textContent = "Add to Cart"), 1000);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

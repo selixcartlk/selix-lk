@@ -5,730 +5,101 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Panel — SELIX.LK</title>
-  <link rel="stylesheet" href="style.css" />
   <style>
-    :root {
-      --selix-black: #0f172a;
-      --selix-blue: #1d4ed8;
-      --selix-blue-dark: #1e40af;
-      --selix-white: #ffffff;
-      --selix-bg: #f8fafc;
-      --selix-border: #e2e8f0;
-      --selix-muted: #475569;
-    }
-
-    body {
-      margin: 0;
-      background: var(--selix-bg);
-      color: var(--selix-black);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    /* Fullscreen Passcode Gate */
-    .lock-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.92);
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .passcode-box {
-      width: 100%;
-      max-width: 390px;
-      background: var(--selix-white);
-      border: 1px solid var(--selix-border);
-      border-top: 4px solid var(--selix-blue);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-
-    .passcode-box h2 {
-      margin: 0 0 6px;
-      font-size: 1.2rem;
-    }
-
-    .passcode-box p {
-      margin: 0 0 14px;
-      font-size: 0.86rem;
-      color: var(--selix-muted);
-    }
-
-    .passcode-input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      box-sizing: border-box;
-      margin-bottom: 10px;
-    }
-
-    .adm-topbar {
-      background: var(--selix-black);
-      color: var(--selix-white);
-      border-bottom: 3px solid var(--selix-blue);
-      padding: 12px 16px;
-    }
-
-    .adm-topbar-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .adm-brand {
-      color: var(--selix-white);
-      text-decoration: none;
-      font-weight: 900;
-      font-size: 1.05rem;
-      letter-spacing: 0.03em;
-    }
-
-    .adm-brand span {
-      color: #60a5fa;
-    }
-
-    .adm-wrap {
-      max-width: 1240px;
-      margin: 24px auto;
-      padding: 0 16px 52px;
-    }
-
-    .adm-heading {
-      border-left: 4px solid var(--selix-blue);
-      padding-left: 12px;
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .adm-heading h1 {
-      margin: 0;
-      font-size: 1.45rem;
-    }
-
-    .adm-grid {
-      display: grid;
-      grid-template-columns: minmax(300px, 390px) 1fr;
-      gap: 20px;
-      align-items: start;
-      margin-bottom: 24px;
-    }
-
-    .banner-fields-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .adm-card {
-      background: var(--selix-white);
-      border: 1px solid var(--selix-border);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-      margin-bottom: 22px;
-    }
-
-    .adm-card h2 {
-      margin: 0 0 14px;
-      font-size: 1.1rem;
-      border-left: 3px solid var(--selix-blue);
-      padding-left: 8px;
-    }
-
-    .field-group {
-      margin-bottom: 11px;
-    }
-
-    .field-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: var(--selix-black);
-    }
-
-    .field-group input[type="text"],
-    .field-group input[type="number"],
-    .field-group textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      box-sizing: border-box;
-      font-family: inherit;
-    }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 11px;
-      cursor: pointer;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .btn-save {
-      padding: 9px 16px;
-      border: none;
-      border-radius: 8px;
-      background: var(--selix-blue);
-      color: var(--selix-white);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-save:hover {
-      background: var(--selix-blue-dark);
-    }
-
-    .btn-cancel-edit {
-      padding: 9px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #f1f5f9;
-      color: var(--selix-black);
-      font-weight: 600;
-      cursor: pointer;
-      display: none;
-    }
-
-    .btn-secondary-lite {
-      padding: 9px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #f1f5f9;
-      color: var(--selix-black);
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-lock {
-      padding: 7px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #ffffff;
-      color: var(--selix-black);
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .search-bar-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .adm-search-input {
-      flex: 1;
-      min-width: 210px;
-      max-width: 360px;
-      padding: 8px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-family: inherit;
-    }
-
-    .adm-search-input:focus {
-      outline: none;
-      border-color: var(--selix-blue);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-    }
-
-    .count-hint {
-      font-size: 0.8rem;
-      color: var(--selix-muted);
-      font-weight: 600;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--selix-border);
-      border-radius: 10px;
-    }
-
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-      background: #ffffff;
-    }
-
-    table.data-table th,
-    table.data-table td {
-      padding: 10px 11px;
-      border-bottom: 1px solid var(--selix-border);
-      text-align: left;
-      vertical-align: top;
-    }
-
-    table.data-table th {
-      background: #f1f5f9;
-      font-weight: 800;
-      color: var(--selix-black);
-      white-space: nowrap;
-    }
-
-    .prod-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 6px;
-      object-fit: cover;
-      border: 1px solid var(--selix-border);
-    }
-
-    .prod-code {
-      display: inline-block;
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-weight: 800;
-      font-size: 0.74rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
-    .offer-badge {
-      display: inline-block;
-      background: #dcfce7;
-      color: #15803d;
-      font-weight: 800;
-      font-size: 0.7rem;
-      padding: 2px 6px;
-      border-radius: 999px;
-      margin-left: 4px;
-    }
-
-    .color-pill-mini {
-      display: inline-block;
-      background: #e2e8f0;
-      color: #0f172a;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
-      margin: 2px 2px 0 0;
-    }
-
-    .btn-edit {
-      padding: 5px 10px;
-      border: 1px solid #93c5fd;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .btn-del {
-      padding: 5px 10px;
-      border: 1px solid #fecaca;
-      background: #fef2f2;
-      color: #dc2626;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .orders-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .status-pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-    }
-
-    .status-pending { background: #fef3c7; color: #92400e; }
-    .status-confirmed { background: #dbeafe; color: #1e40af; }
-    .status-delivered { background: #dcfce7; color: #166534; }
-    .status-cancelled { background: #fee2e2; color: #991b1b; }
-
-    .status-select {
-      padding: 6px 8px;
-      border-radius: 7px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      font-weight: 700;
-      font-size: 0.8rem;
-    }
-
-    .btn-update-status {
-      padding: 6px 11px;
-      border: none;
-      border-radius: 7px;
-      background: var(--selix-blue);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .btn-update-status:hover {
-      background: var(--selix-blue-dark);
-    }
-
-    @media (max-width: 860px) {
-      .adm-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    :root { --navy: #0f2137; --blue: #1d4ed8; --bg: #f1f5f9; --border: #e2e8f0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #0f172a; }
+    header { background: var(--navy); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #93c5fd; text-decoration: none; font-weight: 700; }
+    .wrap { max-width: 1220px; margin: 20px auto 60px; padding: 0 16px; display: grid; gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; border-left: 4px solid var(--blue); padding-left: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; margin-bottom: 8px; }
+    button { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; vertical-align: middle; }
+    .table-wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
-  <!-- Fullscreen Passcode Gate -->
-  <div id="adminLockScreen" class="lock-overlay">
-    <div class="passcode-box">
-      <h2>SELIX.LK Admin Passcode</h2>
-      <p>Enter your passcode to unlock the admin panel.</p>
-      <form id="passcodeForm">
-        <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Enter passcode" required />
-        <div id="passcodeErrorMsg" style="font-size:0.84rem; color:#dc2626; font-weight:700; margin-bottom:10px;"></div>
-        <button type="submit" class="btn-save" style="width:100%;">Unlock</button>
-      </form>
-      <div style="margin-top:12px; text-align:center;">
-        <a href="index.html" style="font-size:0.84rem; color:#475569; text-decoration:none; font-weight:600;">← Back to Store</a>
-      </div>
-    </div>
-  </div>
-
-  <header class="adm-topbar">
-    <div class="adm-topbar-inner">
-      <a href="index.html" class="adm-brand">SELIX<span>.LK</span> Admin</a>
-      <div id="authHeaderArea" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"></div>
-    </div>
+  <header>
+    <strong>SELIX.LK Admin Panel</strong>
+    <a href="index.html">View Store &rarr;</a>
   </header>
 
-  <main class="adm-wrap">
-    <div class="adm-heading">
-      <h1>Products, Customers &amp; Orders Management</h1>
-      <button type="button" id="lockAdminBtn" class="btn-lock">Lock Panel</button>
-    </div>
-
-    <div id="adminPanelContent" style="display:none;">
-      <!-- Home Page Banner Settings Card -->
-      <section class="adm-card" id="homeBannerSection">
-        <h2>Home Page Banner Settings</h2>
-        <form id="homeBannerForm">
-          <div class="banner-fields-grid">
-            <div class="field-group">
-              <label for="bannerImageInput">Banner Image URL or Path</label>
-              <input type="text" id="bannerImageInput" placeholder="e.g. assets/banner-promo.jpg or https://..." />
-            </div>
-
-            <div class="field-group">
-              <label for="bannerKickerInput">Top Badge Text</label>
-              <input type="text" id="bannerKickerInput" placeholder="e.g. SELIX.LK ONLINE STORE" />
-            </div>
-
-            <div class="field-group">
-              <label for="bannerTitleInput">Main Heading</label>
-              <input type="text" id="bannerTitleInput" placeholder="e.g. Smart Shopping Across Sri Lanka" />
-            </div>
-
-            <div class="field-group">
-              <label for="bannerButtonTextInput">Button Text</label>
-              <input type="text" id="bannerButtonTextInput" placeholder="e.g. Browse Products" />
-            </div>
-
-            <div class="field-group">
-              <label for="bannerLinkInput">Banner / Button Link</label>
-              <input type="text" id="bannerLinkInput" placeholder="e.g. #justForYouSection or cart.html" />
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label for="bannerSubtitleInput">Banner Description</label>
-            <input type="text" id="bannerSubtitleInput" placeholder="Short description for customers..." />
-          </div>
-
-          <div id="bannerFormMsg" style="font-size:0.85rem; font-weight:700; margin-bottom:8px;"></div>
-
-          <div class="btn-row">
-            <button type="submit" id="saveBannerBtn" class="btn-save">Save Banner</button>
-            <button type="button" id="clearBannerImageBtn" class="btn-secondary-lite">Hide Banner Image</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- One-Time Promo Codes Card -->
-      <section class="adm-card" id="promoCodesSection">
-        <h2>One-Time Promo Codes (Single Use)</h2>
-        <form id="promoCreateForm">
-          <div class="banner-fields-grid">
-            <div class="field-group">
-              <label for="promoCodeField">Promo Code</label>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="promoCodeField" required placeholder="e.g. SELIX10" style="text-transform:uppercase;" />
-                <button type="button" id="genPromoBtn" class="btn-secondary-lite">Auto</button>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="promoTypeField">Discount Type</label>
-              <select id="promoTypeField" class="status-select" style="width:100%; padding:9px 10px;">
-                <option value="percent">Percentage (% OFF)</option>
-                <option value="fixed">Fixed Amount (Rs. OFF)</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label for="promoValueField">Discount Value</label>
-              <input type="number" id="promoValueField" min="1" step="any" required placeholder="e.g. 10 or 500" />
-            </div>
-          </div>
-
-          <div id="promoAdminMsg" style="font-size:0.84rem; font-weight:700; margin-bottom:8px;"></div>
-          <button type="submit" id="savePromoBtn" class="btn-save">Create One-Time Code</button>
-        </form>
-
-        <div class="table-wrap" style="margin-top:14px;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Discount</th>
-                <th>Status</th>
-                <th>Used Order</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="promoCodesTableBody">
-              <tr><td colspan="5" style="color:var(--selix-muted);">No promo codes loaded.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <div class="adm-grid">
-        <!-- Add / Edit Product Card -->
-        <section class="adm-card" style="margin-bottom:0;">
-          <h2 id="productFormHeading">Add New Product</h2>
-          <form id="productForm">
-            <input type="hidden" id="editingDocId" value="" />
-            <input type="hidden" id="editingItemId" value="" />
-
-            <div class="field-group">
-              <label for="prodTitle">Product Title *</label>
-              <input type="text" id="prodTitle" required placeholder="e.g. Air Pod Pro (Black)" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodCategory">Categories (comma separated) *</label>
-              <input type="text" id="prodCategory" required placeholder="e.g. Fashion, Bags, Trending" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodKeywords">Search Keywords (Optional – comma separated)</label>
-              <input type="text" id="prodKeywords" placeholder="e.g. sling, backpack, anti-theft, bag" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodPrice">Regular Price (LKR) *</label>
-              <input type="number" id="prodPrice" min="0" step="any" required placeholder="e.g. 4500" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodOfferPrice">Offer Price (LKR) (Optional)</label>
-              <input type="number" id="prodOfferPrice" min="0" step="any" placeholder="Leave empty if no offer, e.g. 999" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodOfferTag">Offer Tag / Label (Optional)</label>
-              <input type="text" id="prodOfferTag" placeholder="e.g. 45% OFF or Special Offer" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodColors">Available Colors (Optional — comma separated)</label>
-              <input type="text" id="prodColors" placeholder="e.g. Black, White, Blue (leave empty if none)" />
-            </div>
-
-            <label class="check-row">
-              <input type="checkbox" id="prodFreeDelivery" />
-              <span>Free Delivery (No delivery fee for this product)</span>
-            </label>
-
-            <div class="field-group">
-              <label for="prodDeliveryFee">Delivery Fee (LKR)</label>
-              <input type="number" id="prodDeliveryFee" min="0" step="any" value="0" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodSalesCount">Sales Count (for Top Sale sort)</label>
-              <input type="number" id="prodSalesCount" min="0" step="1" value="0" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodImage">Image URL or Path</label>
-              <input type="text" id="prodImage" placeholder="https://... or assets/airpod-pro-black.jpg" />
-            </div>
-
-            <div class="field-group">
-              <label for="prodDescription">Description</label>
-              <textarea id="prodDescription" rows="3" placeholder="Product features, warranty, details..."></textarea>
-            </div>
-
-            <div id="prodFormMsg" style="font-size:0.85rem; font-weight:600; margin-bottom:8px;"></div>
-
-            <div class="btn-row">
-              <button type="submit" id="saveProdBtn" class="btn-save">Save Product</button>
-              <button type="button" id="cancelEditProdBtn" class="btn-cancel-edit">Cancel Edit</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- Products Table Card -->
-        <section class="adm-card" style="margin-bottom:0;">
-          <div class="orders-toolbar">
-            <h2 style="margin:0;">Products Table</h2>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <span id="productsCountHint" class="count-hint"></span>
-              <button type="button" id="toggleAllProductsBtn" class="btn-edit">Show All</button>
-            </div>
-          </div>
-
-          <div class="search-bar-row">
-            <input type="text" id="productSearchInput" class="adm-search-input" placeholder="Search items by ID (P001), name, category, keyword, color..." />
-          </div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Image</th>
-                  <th>Product</th>
-                  <th>Category</th>
-                  <th>Price</th>
-                  <th>Colors</th>
-                  <th>Delivery</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="existingProductsList">
-                <tr><td colspan="8" style="color:var(--selix-muted);">Loading products...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+  <main class="wrap">
+    <section class="card" id="loginGate">
+      <h2>Admin Sign In</h2>
+      <div style="max-width:380px;">
+        <input type="email" id="adminEmail" placeholder="Admin email" />
+        <input type="password" id="adminPass" placeholder="Password" />
+        <button type="button" id="adminLoginBtn" class="btn-blue">Sign In</button>
+        <p id="adminMsg" style="color:#dc2626; font-size:0.85rem;"></p>
       </div>
+    </section>
 
-      <!-- Customers Table -->
-      <section class="adm-card">
-        <div class="orders-toolbar">
-          <h2 style="margin:0;">Customers Table (Protected Archive)</h2>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span id="customersCountHint" class="count-hint"></span>
-            <button type="button" id="toggleAllCustomersBtn" class="btn-edit">Show All</button>
-            <button type="button" id="exportCustomersCsvBtn" class="btn-edit">Export Customers CSV</button>
+    <div id="adminDashboard" style="display:none; gap:18px; flex-direction:column;">
+      <section class="card">
+        <h2>Add / Edit Product (Multi-Image URLs)</h2>
+        <form id="productForm">
+          <input type="hidden" id="prodDocId" />
+          <div class="grid-2">
+            <input type="text" id="prodItemId" placeholder="Item ID (e.g. P001)" required />
+            <input type="text" id="prodName" placeholder="Product Name" required />
+            <input type="text" id="prodCategory" placeholder="Category" required />
+            <input type="number" id="prodPrice" placeholder="Price (Rs.)" required />
+            <input type="number" id="prodDeliveryFee" placeholder="Delivery Fee (0 = Free)" value="450" />
+            <input type="text" id="prodImage" placeholder="Main Image URL (e.g. assets/p1.jpg)" />
           </div>
-        </div>
-
-        <div class="search-bar-row">
-          <input type="text" id="customerSearchInput" class="adm-search-input" placeholder="Search customers by name, Selix ID (S001), phone, WhatsApp, address..." />
-        </div>
-
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Customer Name</th>
-                <th>Selix ID</th>
-                <th>Phone</th>
-                <th>WhatsApp</th>
-                <th>Address</th>
-                <th>Orders</th>
-                <th>Total Spent</th>
-              </tr>
-            </thead>
-            <tbody id="adminCustomersTableBody">
-              <tr><td colspan="8" style="color:var(--selix-muted);">Loading customers...</td></tr>
-            </tbody>
-          </table>
+          <input type="text" id="prodImagesMulti" placeholder="Extra Gallery Image URLs (comma-separated)" />
+          <textarea id="prodDesc" rows="2" placeholder="Description"></textarea>
+          <button type="submit" class="btn-blue">Save Product</button>
+          <button type="button" id="resetProdBtn" class="btn-navy">Clear</button>
+        </form>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead><tbody id="productsTbody"></tbody></table>
         </div>
       </section>
 
-      <!-- Orders Table -->
-      <section class="adm-card" style="margin-bottom:0;">
-        <div class="orders-toolbar">
-          <h2 style="margin:0;">Orders Table (Protected Archive)</h2>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span id="ordersCountHint" class="count-hint"></span>
-            <button type="button" id="toggleAllOrdersBtn" class="btn-edit">Show All</button>
-            <select id="orderStatusFilter" class="status-select">
-              <option value="ALL">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Delivered">Delivered</option>
-              <option value="Cancelled">Cancelled</option>
-            </select>
-            <button type="button" id="refreshOrdersBtn" class="btn-edit">Refresh</button>
-            <button type="button" id="exportOrdersCsvBtn" class="btn-edit">Export Orders CSV</button>
-            <button type="button" id="clearActiveOrdersBtn" class="btn-del">Clear Active Table</button>
+      <section class="card">
+        <h2>Homepage Event / BIG SALE Boxes (2 Boxes)</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Box 1</h3>
+            <input type="text" id="b1Title" placeholder="Title (e.g. BIG SALE)" />
+            <input type="text" id="b1Badge" placeholder="Badge (e.g. UP TO 40%)" />
+            <input type="text" id="b1Category" placeholder="Filter Category (optional)" />
+            <input type="text" id="b1Ids" placeholder="Item IDs comma-separated (e.g. P001,P002)" />
+            <label><input type="checkbox" id="b1Hidden" /> Hide Box 1</label>
+          </div>
+          <div>
+            <h3>Box 2</h3>
+            <input type="text" id="b2Title" placeholder="Title (e.g. FLASH DEALS)" />
+            <input type="text" id="b2Badge" placeholder="Badge (e.g. LIMITED)" />
+            <input type="text" id="b2Category" placeholder="Filter Category (optional)" />
+            <input type="text" id="b2Ids" placeholder="Item IDs comma-separated (e.g. P003,P004)" />
+            <label><input type="checkbox" id="b2Hidden" /> Hide Box 2</label>
           </div>
         </div>
+        <button type="button" id="saveEventBoxesBtn" class="btn-blue" style="margin-top:8px;">Save Event Boxes</button>
+      </section>
 
-        <div class="search-bar-row">
-          <input type="text" id="orderSearchInput" class="adm-search-input" placeholder="Search orders by Order ID (ORD001), customer, Selix ID, phone, item..." />
-        </div>
-
-        <div id="orderActionMsg" style="font-size:0.85rem; font-weight:700; margin-bottom:10px;"></div>
-
+      <section class="card">
+        <h2>Orders &amp; Tracking</h2>
         <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Contact &amp; Address</th>
-                <th>Items &amp; Colors</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="adminOrdersList">
-              <tr><td colspan="7" style="color:var(--selix-muted);">Loading orders...</td></tr>
-            </tbody>
-          </table>
+          <table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Tracking #</th><th>Save</th></tr></thead><tbody id="ordersTbody"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Customers &amp; Manual Points</h2>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Points</th><th>Set Points</th></tr></thead><tbody id="customersTbody"></tbody></table>
         </div>
       </section>
     </div>
@@ -739,1090 +110,169 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
-
   <script>
     (function () {
-      const ADMIN_PASSCODE = "SELIX2026";
-      const PASSCODE_SESSION_KEY = "selix_admin_unlocked";
-      const BANNER_CACHE_KEY = "selix_home_banner_cache";
-      const DEFAULT_PAGE_LIMIT = 10;
+      const authRef = getSelixAuth();
+      const dbRef = getSelixDb();
+      let productsCache = [];
+      let ordersCache = [];
+      let usersCache = [];
 
-      const ARCHIVE_PRODUCTS_COL = "ProductsArchive";
-      const ARCHIVE_ORDERS_COL = "OrdersArchive";
-      const PROMO_COL = "PromoCodes";
-
-      const dbRef = window.db || (typeof firebase !== "undefined" && firebase.apps.length ? firebase.firestore() : null);
-
-      const lockScreenEl = document.getElementById("adminLockScreen");
-      const passcodeFormEl = document.getElementById("passcodeForm");
-      const passcodeInputEl = document.getElementById("adminPasscodeInput");
-      const passcodeErrorEl = document.getElementById("passcodeErrorMsg");
-      const adminPanelEl = document.getElementById("adminPanelContent");
-      const lockAdminBtn = document.getElementById("lockAdminBtn");
-
-      const bannerFormEl = document.getElementById("homeBannerForm");
-      const bannerImageInputEl = document.getElementById("bannerImageInput");
-      const bannerKickerInputEl = document.getElementById("bannerKickerInput");
-      const bannerTitleInputEl = document.getElementById("bannerTitleInput");
-      const bannerButtonTextInputEl = document.getElementById("bannerButtonTextInput");
-      const bannerLinkInputEl = document.getElementById("bannerLinkInput");
-      const bannerSubtitleInputEl = document.getElementById("bannerSubtitleInput");
-      const bannerFormMsgEl = document.getElementById("bannerFormMsg");
-      const saveBannerBtnEl = document.getElementById("saveBannerBtn");
-      const clearBannerImageBtnEl = document.getElementById("clearBannerImageBtn");
-
-      const promoCreateFormEl = document.getElementById("promoCreateForm");
-      const promoCodeFieldEl = document.getElementById("promoCodeField");
-      const genPromoBtnEl = document.getElementById("genPromoBtn");
-      const promoTypeFieldEl = document.getElementById("promoTypeField");
-      const promoValueFieldEl = document.getElementById("promoValueField");
-      const promoAdminMsgEl = document.getElementById("promoAdminMsg");
-      const promoCodesTableBodyEl = document.getElementById("promoCodesTableBody");
-
-      const form = document.getElementById("productForm");
-      const headingEl = document.getElementById("productFormHeading");
-      const editingDocIdEl = document.getElementById("editingDocId");
-      const editingItemIdEl = document.getElementById("editingItemId");
-      const titleEl = document.getElementById("prodTitle");
-      const catEl = document.getElementById("prodCategory");
-      const keywordsEl = document.getElementById("prodKeywords");
-      const priceEl = document.getElementById("prodPrice");
-      const offerPriceEl = document.getElementById("prodOfferPrice");
-      const offerTagEl = document.getElementById("prodOfferTag");
-      const colorsEl = document.getElementById("prodColors");
-      const freeDelivEl = document.getElementById("prodFreeDelivery");
-      const delivFeeEl = document.getElementById("prodDeliveryFee");
-      const salesEl = document.getElementById("prodSalesCount");
-      const imgEl = document.getElementById("prodImage");
-      const descEl = document.getElementById("prodDescription");
-      const msgEl = document.getElementById("prodFormMsg");
-      const saveBtn = document.getElementById("saveProdBtn");
-      const cancelEditBtn = document.getElementById("cancelEditProdBtn");
-      const listEl = document.getElementById("existingProductsList");
-      const productSearchInputEl = document.getElementById("productSearchInput");
-      const productsCountHintEl = document.getElementById("productsCountHint");
-      const toggleAllProductsBtn = document.getElementById("toggleAllProductsBtn");
-
-      const customersTableBodyEl = document.getElementById("adminCustomersTableBody");
-      const customerSearchInputEl = document.getElementById("customerSearchInput");
-      const customersCountHintEl = document.getElementById("customersCountHint");
-      const toggleAllCustomersBtn = document.getElementById("toggleAllCustomersBtn");
-      const exportCustomersCsvBtn = document.getElementById("exportCustomersCsvBtn");
-
-      const ordersListEl = document.getElementById("adminOrdersList");
-      const orderSearchInputEl = document.getElementById("orderSearchInput");
-      const ordersCountHintEl = document.getElementById("ordersCountHint");
-      const toggleAllOrdersBtn = document.getElementById("toggleAllOrdersBtn");
-      const orderFilterEl = document.getElementById("orderStatusFilter");
-      const refreshOrdersBtn = document.getElementById("refreshOrdersBtn");
-      const exportCsvBtn = document.getElementById("exportOrdersCsvBtn");
-      const clearActiveOrdersBtn = document.getElementById("clearActiveOrdersBtn");
-      const orderActionMsgEl = document.getElementById("orderActionMsg");
-
-      let cachedProducts = [];
-      let cachedOrders = [];
-      let derivedCustomers = [];
-      let showAllProducts = false;
-      let showAllCustomers = false;
-      let showAllOrders = false;
-      let isUnlocked = false;
-
-      function esc(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function formatRs(num) {
-        return "Rs. " + (Number(num) || 0).toLocaleString("en-LK");
-      }
-
-      function parseColorsInput(val) {
-        if (Array.isArray(val)) {
-          return val.map((c) => String(c).trim()).filter(Boolean);
-        }
-        return String(val || "")
-          .split(",")
-          .map((c) => c.trim())
-          .filter(Boolean);
-      }
-
-      function parseListInput(val, lowercase = false) {
-        const rawList = Array.isArray(val)
-          ? val
-          : String(val || "").split(",");
-        const seen = new Set();
-        const out = [];
-        rawList.forEach((item) => {
-          const cleaned = lowercase
-            ? String(item || "").trim().toLowerCase()
-            : String(item || "").trim();
-          if (!cleaned) return;
-          const key = cleaned.toLowerCase();
-          if (!seen.has(key)) {
-            seen.add(key);
-            out.push(cleaned);
-          }
-        });
-        return out;
-      }
-
-      function getProductCategoriesDisplay(prod) {
-        const arr = parseListInput(prod.categories);
-        if (arr.length) return arr;
-        return prod.category ? [String(prod.category).trim()] : [];
-      }
-
-      function resolveEffectivePrice(regularPrice, offerPrice) {
-        const reg = Math.max(0, Number(regularPrice) || 0);
-        const off = Number(offerPrice) || 0;
-        if (off > 0 && (reg <= 0 || off < reg)) {
-          return off;
-        }
-        return reg;
-      }
-
-      function getStatusBadgeClass(status) {
-        const s = String(status || "Pending").toLowerCase();
-        if (s === "confirmed") return "status-confirmed";
-        if (s === "delivered") return "status-delivered";
-        if (s === "cancelled") return "status-cancelled";
-        return "status-pending";
-      }
-
-      function setUnlockedState(unlocked) {
-        isUnlocked = Boolean(unlocked);
+      document.getElementById("adminLoginBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("adminMsg");
         try {
-          if (isUnlocked) {
-            sessionStorage.setItem(PASSCODE_SESSION_KEY, "1");
-          } else {
-            sessionStorage.removeItem(PASSCODE_SESSION_KEY);
-          }
-        } catch {}
-
-        if (lockScreenEl) lockScreenEl.style.display = isUnlocked ? "none" : "flex";
-        if (adminPanelEl) adminPanelEl.style.display = isUnlocked ? "block" : "none";
-
-        if (isUnlocked) {
-          loadBannerSettingsForAdmin();
-          loadPromoCodes();
-          loadProducts();
-          loadOrdersAndCustomers();
-        } else if (passcodeInputEl) {
-          setTimeout(() => passcodeInputEl.focus(), 50);
-        }
-      }
-
-      async function loadBannerSettingsForAdmin() {
-        if (!dbRef || !bannerFormEl) return;
-        try {
-          const doc = await dbRef.collection("siteSettings").doc("homeBanner").get();
-          if (!doc.exists) return;
-          const d = doc.data() || {};
-          if (bannerImageInputEl) bannerImageInputEl.value = d.imageUrl || "";
-          if (bannerKickerInputEl) bannerKickerInputEl.value = d.kicker || "";
-          if (bannerTitleInputEl) bannerTitleInputEl.value = d.title || "";
-          if (bannerButtonTextInputEl) bannerButtonTextInputEl.value = d.buttonText || "";
-          if (bannerLinkInputEl) bannerLinkInputEl.value = d.linkUrl || "";
-          if (bannerSubtitleInputEl) bannerSubtitleInputEl.value = d.subtitle || "";
-        } catch (err) {
-          console.warn("Load banner settings failed:", err);
-        }
-      }
-
-      if (bannerFormEl) {
-        bannerFormEl.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          if (!isUnlocked || !dbRef) return;
-
-          if (saveBannerBtnEl) {
-            saveBannerBtnEl.disabled = true;
-            saveBannerBtnEl.textContent = "Saving...";
-          }
-          if (bannerFormMsgEl) bannerFormMsgEl.textContent = "";
-
-          try {
-            const payload = {
-              imageUrl: (bannerImageInputEl ? bannerImageInputEl.value : "").trim(),
-              kicker: (bannerKickerInputEl ? bannerKickerInputEl.value : "").trim(),
-              title: (bannerTitleInputEl ? bannerTitleInputEl.value : "").trim(),
-              buttonText: (bannerButtonTextInputEl ? bannerButtonTextInputEl.value : "").trim(),
-              linkUrl: (bannerLinkInputEl ? bannerLinkInputEl.value : "").trim(),
-              subtitle: (bannerSubtitleInputEl ? bannerSubtitleInputEl.value : "").trim(),
-              updatedAt: new Date().toISOString()
-            };
-
-            await dbRef.collection("siteSettings").doc("homeBanner").set(payload, { merge: true });
-            try {
-              localStorage.setItem(BANNER_CACHE_KEY, JSON.stringify(payload));
-            } catch {}
-
-            if (bannerFormMsgEl) {
-              bannerFormMsgEl.style.color = "#15803d";
-              bannerFormMsgEl.textContent = "Home banner updated! Refresh index.html to see it.";
-            }
-          } catch (err) {
-            console.error("Save banner failed:", err);
-            if (bannerFormMsgEl) {
-              bannerFormMsgEl.style.color = "#dc2626";
-              bannerFormMsgEl.textContent = "Failed to save banner settings.";
-            }
-          } finally {
-            if (saveBannerBtnEl) {
-              saveBannerBtnEl.disabled = false;
-              saveBannerBtnEl.textContent = "Save Banner";
-            }
-          }
-        });
-      }
-
-      if (clearBannerImageBtnEl && bannerImageInputEl) {
-        clearBannerImageBtnEl.addEventListener("click", () => {
-          bannerImageInputEl.value = "";
-          if (bannerFormMsgEl) {
-            bannerFormMsgEl.style.color = "#475569";
-            bannerFormMsgEl.textContent = "Cleared image field. Click 'Save Banner' to hide the banner image.";
-          }
-        });
-      }
-
-      if (genPromoBtnEl && promoCodeFieldEl) {
-        genPromoBtnEl.addEventListener("click", () => {
-          const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
-          promoCodeFieldEl.value = `SLX${rand}`;
-        });
-      }
-
-      async function loadPromoCodes() {
-        if (!isUnlocked || !dbRef || !promoCodesTableBodyEl) return;
-        try {
-          const snap = await dbRef.collection(PROMO_COL).get();
-          const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          if (!rows.length) {
-            promoCodesTableBodyEl.innerHTML = `<tr><td colspan="5" style="color:var(--selix-muted);">No promo codes created yet.</td></tr>`;
-            return;
-          }
-          promoCodesTableBodyEl.innerHTML = rows
-            .map((p) => {
-              const discText = p.discountType === "percent"
-                ? `${Number(p.discountValue) || 0}% OFF`
-                : formatRs(Number(p.discountValue) || 0) + " OFF";
-              const used = p.isUsed === true;
-              const statusBadge = used
-                ? `<span class="status-pill status-cancelled">Used (1/1)</span>`
-                : `<span class="status-pill status-delivered">Available (1 left)</span>`;
-              return `
-                <tr>
-                  <td><span class="prod-code">${esc(p.code)}</span></td>
-                  <td><strong>${esc(discText)}</strong></td>
-                  <td>${statusBadge}</td>
-                  <td>${esc(p.usedByOrderId || "-")}</td>
-                  <td>
-                    <button type="button" class="btn-del del-promo-btn" data-promo-id="${esc(p.id)}">Delete</button>
-                  </td>
-                </tr>
-              `;
-            })
-            .join("");
-
-          promoCodesTableBodyEl.querySelectorAll(".del-promo-btn").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              const pid = btn.getAttribute("data-promo-id");
-              if (!pid || !confirm("Delete this promo code?")) return;
-              await dbRef.collection(PROMO_COL).doc(pid).delete();
-              await loadPromoCodes();
-            });
-          });
-        } catch (err) {
-          console.error("Load promo codes error:", err);
-        }
-      }
-
-      if (promoCreateFormEl) {
-        promoCreateFormEl.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          if (!isUnlocked || !dbRef) return;
-          const code = (promoCodeFieldEl.value || "").trim().toUpperCase();
-          const discountType = promoTypeFieldEl.value === "percent" ? "percent" : "fixed";
-          const discountValue = Number(promoValueFieldEl.value) || 0;
-
-          if (!code || discountValue <= 0) return;
-
-          try {
-            const existing = await dbRef.collection(PROMO_COL).where("code", "==", code).limit(1).get();
-            if (!existing.empty) {
-              promoAdminMsgEl.style.color = "#dc2626";
-              promoAdminMsgEl.textContent = "This promo code already exists.";
-              return;
-            }
-
-            await dbRef.collection(PROMO_COL).add({
-              code,
-              discountType,
-              discountValue,
-              isUsed: false,
-              active: true,
-              maxUses: 1,
-              createdAt: new Date().toISOString()
-            });
-
-            promoCodeFieldEl.value = "";
-            promoValueFieldEl.value = "";
-            promoAdminMsgEl.style.color = "#15803d";
-            promoAdminMsgEl.textContent = `One-time promo code "${code}" created!`;
-            await loadPromoCodes();
-          } catch (err) {
-            console.error("Create promo error:", err);
-            promoAdminMsgEl.style.color = "#dc2626";
-            promoAdminMsgEl.textContent = "Failed to create promo code.";
-          }
-        });
-      }
-
-      if (passcodeFormEl) {
-        passcodeFormEl.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const entered = (passcodeInputEl ? passcodeInputEl.value : "").trim();
-          if (entered === ADMIN_PASSCODE) {
-            if (passcodeErrorEl) passcodeErrorEl.textContent = "";
-            if (passcodeInputEl) passcodeInputEl.value = "";
-            setUnlockedState(true);
-          } else {
-            if (passcodeErrorEl) passcodeErrorEl.textContent = "Incorrect passcode. Try again.";
-            if (passcodeInputEl) passcodeInputEl.focus();
-          }
-        });
-      }
-
-      if (lockAdminBtn) {
-        lockAdminBtn.addEventListener("click", () => setUnlockedState(false));
-      }
-
-      freeDelivEl.addEventListener("change", () => {
-        if (freeDelivEl.checked) {
-          delivFeeEl.value = 0;
-          delivFeeEl.disabled = true;
-        } else {
-          delivFeeEl.disabled = false;
-        }
-      });
-
-      function resetProductForm() {
-        form.reset();
-        editingDocIdEl.value = "";
-        editingItemIdEl.value = "";
-        if (keywordsEl) keywordsEl.value = "";
-        offerPriceEl.value = "";
-        offerTagEl.value = "";
-        if (colorsEl) colorsEl.value = "";
-        delivFeeEl.disabled = false;
-        delivFeeEl.value = 0;
-        salesEl.value = 0;
-        headingEl.textContent = "Add New Product";
-        saveBtn.textContent = "Save Product";
-        cancelEditBtn.style.display = "none";
-      }
-
-      cancelEditBtn.addEventListener("click", () => {
-        msgEl.textContent = "";
-        resetProductForm();
-      });
-
-      async function generateNextProductId() {
-        const counterRef = dbRef.collection("counters").doc("productCounter");
-        return dbRef.runTransaction(async (tx) => {
-          const snap = await tx.get(counterRef);
-          const cur = snap.exists ? (Number(snap.data().lastNumber) || 0) : 0;
-          const next = cur + 1;
-          tx.set(counterRef, { lastNumber: next }, { merge: true });
-          return "P" + String(next).padStart(3, "0");
-        });
-      }
-
-      async function saveProductToArchive(itemId, payload) {
-        if (!dbRef || !itemId) return;
-        await dbRef.collection(ARCHIVE_PRODUCTS_COL).doc(itemId).set({
-          itemId,
-          ...payload,
-          archivedAt: new Date().toISOString()
-        }, { merge: true });
-      }
-
-      function renderProductsTable() {
-        if (!listEl) return;
-        const q = (productSearchInputEl ? productSearchInputEl.value : "").trim().toLowerCase();
-
-        const matched = cachedProducts.filter((p) => {
-          if (!q) return true;
-          const haystack = [
-            p.itemId,
-            p.name,
-            p.title,
-            p.category,
-            getProductCategoriesDisplay(p).join(" "),
-            parseListInput(p.keywords, true).join(" "),
-            p.offerTag,
-            parseColorsInput(p.colors).join(" ")
-          ]
-            .join(" ")
-            .toLowerCase();
-          return haystack.includes(q);
-        });
-
-        const visible = q || showAllProducts ? matched : matched.slice(0, DEFAULT_PAGE_LIMIT);
-
-        if (productsCountHintEl) {
-          productsCountHintEl.textContent = `Showing ${visible.length} of ${matched.length} item(s)`;
-        }
-        if (toggleAllProductsBtn) {
-          toggleAllProductsBtn.style.display = !q && matched.length > DEFAULT_PAGE_LIMIT ? "inline-block" : "none";
-          toggleAllProductsBtn.textContent = showAllProducts ? "Show Top 10" : `Show All (${matched.length})`;
-        }
-
-        if (!visible.length) {
-          listEl.innerHTML = `<tr><td colspan="8" style="color:var(--selix-muted);">${q ? "No matching items found." : "No products in database."}</td></tr>`;
-          return;
-        }
-
-        listEl.innerHTML = visible
-          .map((p, i) => {
-            const code = esc(p.itemId || "P" + String(i + 1).padStart(3, "0"));
-            const name = esc(p.name || p.title || "Untitled");
-            const cat = esc(getProductCategoriesDisplay(p).join(", ") || "General");
-            const regPrice = Number(p.regularPrice ?? p.price ?? p.Price ?? 0) || 0;
-            const rawOffer = Number(p.offerPrice) || 0;
-            const hasOffer = rawOffer > 0 && (regPrice <= 0 || rawOffer < regPrice);
-            const effPrice = resolveEffectivePrice(regPrice, rawOffer);
-            const tagText = esc(p.offerTag || (hasOffer ? "OFFER" : ""));
-            const colorsArr = parseColorsInput(p.colors);
-
-            const priceDisplay = hasOffer
-              ? `<span style="text-decoration:line-through; color:#94a3b8; display:block; font-size:0.76rem;">${formatRs(regPrice)}</span><strong>${formatRs(effPrice)}</strong>${tagText ? `<span class="offer-badge">${tagText}</span>` : ""}`
-              : `<strong>${formatRs(effPrice)}</strong>`;
-
-            const colorsHtml = colorsArr.length
-              ? colorsArr.map((c) => `<span class="color-pill-mini">${esc(c)}</span>`).join("")
-              : `<span style="color:#94a3b8;">-</span>`;
-
-            const feeVal = Number(p.deliveryFee ?? p.DeliveryFee ?? 0) || 0;
-            const isFree = Boolean(p.freeDelivery ?? p.FreeDelivery ?? false) || feeVal <= 0;
-            const delivText = isFree ? "Free" : formatRs(feeVal);
-            const imgSrc = esc(p.image || "assets/logo.png");
-
-            return `
-              <tr data-doc-id="${esc(p.docId)}">
-                <td><span class="prod-code">${code}</span></td>
-                <td><img src="${imgSrc}" alt="${name}" class="prod-thumb" /></td>
-                <td><strong>${name}</strong></td>
-                <td>${cat}</td>
-                <td>${priceDisplay}</td>
-                <td>${colorsHtml}</td>
-                <td>${delivText}</td>
-                <td style="white-space:nowrap;">
-                  <button type="button" class="btn-edit edit-prod-btn" data-doc-id="${esc(p.docId)}">Edit</button>
-                  <button type="button" class="btn-del del-prod-btn" data-doc-id="${esc(p.docId)}">Delete</button>
-                </td>
-              </tr>
-            `;
-          })
-          .join("");
-
-        listEl.querySelectorAll(".edit-prod-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const docId = btn.getAttribute("data-doc-id");
-            const prod = cachedProducts.find((item) => item.docId === docId);
-            if (!prod) return;
-
-            editingDocIdEl.value = prod.docId;
-            editingItemIdEl.value = prod.itemId || "";
-            titleEl.value = prod.name || prod.title || "";
-            catEl.value = getProductCategoriesDisplay(prod).join(", ");
-            if (keywordsEl) keywordsEl.value = parseListInput(prod.keywords, true).join(", ");
-            priceEl.value = Number(prod.regularPrice ?? prod.price ?? prod.Price ?? 0);
-            offerPriceEl.value = Number(prod.offerPrice) > 0 ? Number(prod.offerPrice) : "";
-            offerTagEl.value = prod.offerTag || "";
-            if (colorsEl) colorsEl.value = parseColorsInput(prod.colors).join(", ");
-
-            const feeVal = Number(prod.deliveryFee ?? prod.DeliveryFee ?? 0) || 0;
-            const isFree = Boolean(prod.freeDelivery ?? prod.FreeDelivery ?? false) || feeVal <= 0;
-            freeDelivEl.checked = isFree;
-            delivFeeEl.disabled = isFree;
-            delivFeeEl.value = isFree ? 0 : feeVal;
-
-            salesEl.value = Number(prod.salesCount) || 0;
-            imgEl.value = prod.image || "";
-            descEl.value = prod.description || "";
-
-            headingEl.textContent = `Edit Product (${prod.itemId || "Item"})`;
-            saveBtn.textContent = "Update Item";
-            cancelEditBtn.style.display = "inline-block";
-            msgEl.textContent = "";
-            titleEl.focus();
-          });
-        });
-
-        listEl.querySelectorAll(".del-prod-btn").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const docId = btn.getAttribute("data-doc-id");
-            const prod = cachedProducts.find((item) => item.docId === docId);
-            const label = prod ? `${prod.itemId || ""} - ${prod.name || "Item"}` : "this item";
-            if (!confirm(`Remove ${label} from active storefront? (Archive record stays protected)`)) return;
-
-            btn.disabled = true;
-            btn.textContent = "Removing...";
-            try {
-              if (prod && prod.itemId) {
-                await saveProductToArchive(prod.itemId, {
-                  name: prod.name || prod.title || "",
-                  category: prod.category || "",
-                  categories: getProductCategoriesDisplay(prod),
-                  keywords: parseListInput(prod.keywords, true),
-                  price: Number(prod.price) || 0,
-                  status: "RemovedFromStore"
-                });
-              }
-              await dbRef.collection("Products").doc(docId).delete();
-              if (editingDocIdEl.value === docId) resetProductForm();
-              msgEl.style.color = "#15803d";
-              msgEl.textContent = "Removed from active list (archive kept).";
-              await loadProducts();
-            } catch (err) {
-              console.error("Delete failed:", err);
-              msgEl.style.color = "#dc2626";
-              msgEl.textContent = "Failed to remove item.";
-              btn.disabled = false;
-              btn.textContent = "Delete";
-            }
-          });
-        });
-      }
-
-      async function loadProducts() {
-        if (!isUnlocked || !dbRef || !listEl) return;
-        try {
-          const snap = await dbRef.collection("Products").get();
-          cachedProducts = snap.docs
-            .map((d) => ({ docId: d.id, ...d.data() }))
-            .sort((a, b) => String(a.itemId || "").localeCompare(String(b.itemId || "")));
-
-          renderProductsTable();
-        } catch (err) {
-          console.error("Load products failed:", err);
-          listEl.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Could not load products.</td></tr>`;
-        }
-      }
-
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (!isUnlocked || !dbRef) return;
-
-        const name = titleEl.value.trim();
-        const categories = parseListInput(catEl.value);
-        const category = categories[0] || "General";
-        const keywords = parseListInput(keywordsEl ? keywordsEl.value : "", true);
-        const regularPrice = Math.max(0, Number(priceEl.value) || 0);
-        const rawOffer = offerPriceEl.value.trim() !== "" ? Math.max(0, Number(offerPriceEl.value) || 0) : 0;
-        const hasOffer = rawOffer > 0 && (regularPrice <= 0 || rawOffer < regularPrice);
-        const offerPrice = hasOffer ? rawOffer : 0;
-        const offerTag = hasOffer ? (offerTagEl.value.trim() || "SPECIAL OFFER") : "";
-        const effectivePrice = resolveEffectivePrice(regularPrice, offerPrice);
-        const colors = parseColorsInput(colorsEl ? colorsEl.value : "");
-
-        const isFree = Boolean(freeDelivEl.checked);
-        const deliveryFee = isFree ? 0 : Math.max(0, Number(delivFeeEl.value) || 0);
-        const salesCount = Math.max(0, parseInt(salesEl.value, 10) || 0);
-        const image = imgEl.value.trim() || "assets/logo.png";
-        const description = descEl.value.trim();
-
-        if (!name || !categories.length) {
-          msgEl.style.color = "#dc2626";
-          msgEl.textContent = "Please fill required product fields.";
-          return;
-        }
-
-        saveBtn.disabled = true;
-        saveBtn.textContent = "Saving...";
-        msgEl.textContent = "";
-
-        try {
-          const existingDocId = editingDocIdEl.value.trim();
-          const payload = {
-            name,
-            title: name,
-            category,
-            categories,
-            keywords,
-            regularPrice,
-            offerPrice,
-            hasOffer,
-            offerTag,
-            price: effectivePrice,
-            colors,
-            freeDelivery: deliveryFee <= 0,
-            deliveryFee,
-            salesCount,
-            image,
-            description
-          };
-
-          if (existingDocId) {
-            const itemId = editingItemIdEl.value.trim() || (await generateNextProductId());
-            await dbRef.collection("Products").doc(existingDocId).update({
-              itemId,
-              ...payload,
-              updatedAt: new Date().toISOString()
-            });
-            await saveProductToArchive(itemId, payload);
-            msgEl.style.color = "#15803d";
-            msgEl.textContent = `Updated ${itemId} (${name}).`;
-            resetProductForm();
-          } else {
-            const itemId = await generateNextProductId();
-            await dbRef.collection("Products").add({
-              itemId,
-              ...payload,
-              createdAt: new Date().toISOString()
-            });
-            await saveProductToArchive(itemId, payload);
-            msgEl.style.color = "#15803d";
-            msgEl.textContent = `Added ${itemId} (${name}).`;
-            resetProductForm();
-          }
-
-          await loadProducts();
-        } catch (err) {
-          console.error("Save product failed:", err);
-          msgEl.style.color = "#dc2626";
-          msgEl.textContent = "Failed to save product. Check Firestore rules/console.";
-        } finally {
-          saveBtn.disabled = false;
-          saveBtn.textContent = editingDocIdEl.value ? "Update Item" : "Save Product";
-        }
-      });
-
-      function renderCustomersTable() {
-        if (!customersTableBodyEl) return;
-        const q = (customerSearchInputEl ? customerSearchInputEl.value : "").trim().toLowerCase();
-
-        const matched = derivedCustomers.filter((c) => {
-          if (!q) return true;
-          const haystack = [c.customerName, c.selixId, c.phone, c.whatsapp, c.address].join(" ").toLowerCase();
-          return haystack.includes(q);
-        });
-
-        const visible = q || showAllCustomers ? matched : matched.slice(0, DEFAULT_PAGE_LIMIT);
-
-        if (customersCountHintEl) {
-          customersCountHintEl.textContent = `Showing ${visible.length} of ${matched.length} customer(s)`;
-        }
-        if (toggleAllCustomersBtn) {
-          toggleAllCustomersBtn.style.display = !q && matched.length > DEFAULT_PAGE_LIMIT ? "inline-block" : "none";
-          toggleAllCustomersBtn.textContent = showAllCustomers ? "Show Latest 10" : `Show All (${matched.length})`;
-        }
-
-        if (!visible.length) {
-          customersTableBodyEl.innerHTML = `<tr><td colspan="8" style="color:var(--selix-muted);">${q ? "No matching customers found." : "No customer records yet."}</td></tr>`;
-          return;
-        }
-
-        customersTableBodyEl.innerHTML = visible
-          .map(
-            (c, idx) => `
-              <tr>
-                <td>${idx + 1}</td>
-                <td><strong>${esc(c.customerName)}</strong></td>
-                <td>${esc(c.selixId)}</td>
-                <td>${esc(c.phone)}</td>
-                <td>${esc(c.whatsapp)}</td>
-                <td>${esc(c.address)}</td>
-                <td>${c.ordersCount}</td>
-                <td><strong>${formatRs(c.totalSpent)}</strong></td>
-              </tr>
-            `
-          )
-          .join("");
-      }
-
-      function buildAndRenderCustomersTable(orders) {
-        const map = new Map();
-
-        orders.forEach((ord) => {
-          const phoneKey = String(ord.phone1 || ord.phone || ord.whatsappNo || "").trim();
-          const idKey = String(ord.selixId || "").trim();
-          const nameKey = String(ord.customerName || "Customer").trim();
-          const key = (idKey || phoneKey || nameKey).toLowerCase();
-          if (!key) return;
-
-          const totalVal = Number(ord.total ?? ord.totalAmount ?? 0) || 0;
-          const ordDate = String(ord.createdAt || "");
-
-          if (!map.has(key)) {
-            map.set(key, {
-              customerName: nameKey || "Customer",
-              selixId: idKey || "-",
-              phone: phoneKey || "-",
-              whatsapp: String(ord.whatsappNo || "-"),
-              address: String(ord.address || "-"),
-              ordersCount: 1,
-              totalSpent: totalVal,
-              latestOrderAt: ordDate
-            });
-          } else {
-            const cur = map.get(key);
-            cur.ordersCount += 1;
-            cur.totalSpent += totalVal;
-            if (ordDate > cur.latestOrderAt) {
-              cur.latestOrderAt = ordDate;
-              if (ord.customerName) cur.customerName = ord.customerName;
-              if (ord.address) cur.address = ord.address;
-              if (ord.whatsappNo) cur.whatsapp = ord.whatsappNo;
-            }
-          }
-        });
-
-        derivedCustomers = Array.from(map.values()).sort((a, b) =>
-          String(b.latestOrderAt || "").localeCompare(String(a.latestOrderAt || ""))
-        );
-
-        renderCustomersTable();
-      }
-
-      function downloadCsvFile(filename, headers, rows) {
-        const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-        const csvContent = "\uFEFF" + [headers.map(escapeCsv).join(","), ...rows.map((r) => r.map(escapeCsv).join(","))].join("\n");
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }
-
-      function exportCustomersToCsv() {
-        if (!derivedCustomers.length) {
-          orderActionMsgEl.style.color = "#dc2626";
-          orderActionMsgEl.textContent = "No customers available to export.";
-          return;
-        }
-        const dateStamp = new Date().toISOString().slice(0, 10);
-        downloadCsvFile(
-          `SELIX-LK-Customers-${dateStamp}.csv`,
-          ["#", "Customer Name", "Selix ID", "Phone", "WhatsApp", "Address", "Orders Count", "Total Spent (LKR)"],
-          derivedCustomers.map((c, i) => [
-            i + 1,
-            c.customerName,
-            c.selixId,
-            c.phone,
-            c.whatsapp,
-            c.address,
-            c.ordersCount,
-            c.totalSpent
-          ])
-        );
-        orderActionMsgEl.style.color = "#15803d";
-        orderActionMsgEl.textContent = "Customers CSV downloaded.";
-      }
-
-      function exportOrdersToCsv() {
-        if (!cachedOrders.length) {
-          orderActionMsgEl.style.color = "#dc2626";
-          orderActionMsgEl.textContent = "No orders available to export.";
-          return;
-        }
-        const dateStamp = new Date().toISOString().slice(0, 10);
-        downloadCsvFile(
-          `SELIX-LK-Orders-${dateStamp}.csv`,
-          ["Order ID", "Status", "Customer Name", "Selix ID", "Phone", "WhatsApp", "Address", "Payment Method", "Total (LKR)", "Items", "Created At"],
-          cachedOrders.map((ord) => {
-            const itemsList = Array.isArray(ord.items) ? ord.items : [];
-            const itemsSummary = itemsList.map((it) => `${it.name || it.title || "Item"} x${Number(it.qty) || 1}`).join(" | ");
-            return [
-              ord.orderId || "",
-              ord.status || "Pending",
-              ord.customerName || "",
-              ord.selixId || "",
-              ord.phone1 || ord.phone || "",
-              ord.whatsappNo || "",
-              ord.address || "",
-              ord.paymentMethod || "Cash On Delivery",
-              Number(ord.total ?? ord.totalAmount ?? 0) || 0,
-              itemsSummary,
-              ord.createdAt || ""
-            ];
-          })
-        );
-        orderActionMsgEl.style.color = "#15803d";
-        orderActionMsgEl.textContent = "Orders CSV downloaded.";
-      }
-
-      function renderOrdersTable() {
-        if (!ordersListEl) return;
-        const filterVal = orderFilterEl ? orderFilterEl.value : "ALL";
-        const q = (orderSearchInputEl ? orderSearchInputEl.value : "").trim().toLowerCase();
-
-        const matchedOrders = cachedOrders.filter((ord) => {
-          if (filterVal !== "ALL" && String(ord.status || "Pending") !== filterVal) return false;
-          if (!q) return true;
-          const itemsList = Array.isArray(ord.items) ? ord.items : [];
-          const itemsText = itemsList.map((it) => `${it.itemId || ""} ${it.name || it.title || ""}`).join(" ");
-          const haystack = [
-            ord.orderId,
-            ord.customerName,
-            ord.selixId,
-            ord.phone1,
-            ord.phone,
-            ord.whatsappNo,
-            ord.address,
-            itemsText
-          ]
-            .join(" ")
-            .toLowerCase();
-          return haystack.includes(q);
-        });
-
-        const visibleOrders = q || showAllOrders ? matchedOrders : matchedOrders.slice(0, DEFAULT_PAGE_LIMIT);
-
-        if (ordersCountHintEl) {
-          ordersCountHintEl.textContent = `Showing ${visibleOrders.length} of ${matchedOrders.length} order(s)`;
-        }
-        if (toggleAllOrdersBtn) {
-          toggleAllOrdersBtn.style.display = !q && matchedOrders.length > DEFAULT_PAGE_LIMIT ? "inline-block" : "none";
-          toggleAllOrdersBtn.textContent = showAllOrders ? "Show Latest 10" : `Show All (${matchedOrders.length})`;
-        }
-
-        if (!visibleOrders.length) {
-          ordersListEl.innerHTML = `<tr><td colspan="7" style="color:var(--selix-muted);">No orders found for this filter/search.</td></tr>`;
-          return;
-        }
-
-        const statuses = ["Pending", "Confirmed", "Delivered", "Cancelled"];
-
-        ordersListEl.innerHTML = visibleOrders
-          .map((ord) => {
-            const code = esc(ord.orderId || ord.docId);
-            const curStatus = String(ord.status || "Pending");
-            const badgeCls = getStatusBadgeClass(curStatus);
-            const custName = esc(ord.customerName || "Customer");
-            const custSelix = esc(ord.selixId || "");
-            const phone1 = esc(ord.phone1 || ord.phone || "-");
-            const whatsapp = esc(ord.whatsappNo || "-");
-            const address = esc(ord.address || "-");
-            const totalVal = Number(ord.total ?? ord.totalAmount ?? 0) || 0;
-
-            const itemsList = Array.isArray(ord.items) ? ord.items : [];
-            const itemsSummary = itemsList
-              .map((it) => `${esc(it.name || it.title || "Item")} (${Number(it.qty) || 1})`)
-              .join(", ");
-
-            const optionsHtml = statuses
-              .map((st) => `<option value="${st}" ${curStatus === st ? "selected" : ""}>${st}</option>`)
-              .join("");
-
-            const delBtnHtml = ord.isActiveOrder
-              ? `<button type="button" class="btn-del del-order-btn" data-order-doc="${esc(ord.docId)}" data-order-code="${code}" style="margin-left:4px;">Delete</button>`
-              : "";
-
-            return `
-              <tr data-order-doc="${esc(ord.docId)}">
-                <td><span class="prod-code">${code}</span></td>
-                <td>
-                  <strong>${custName}</strong>
-                  ${custSelix ? `<div style="font-size:0.76rem; color:var(--selix-muted);">${custSelix}</div>` : ""}
-                </td>
-                <td style="font-size:0.8rem;">
-                  <div><strong>Tel:</strong> ${phone1}</div>
-                  <div><strong>WA:</strong> ${whatsapp}</div>
-                  <div style="color:var(--selix-muted);">${address}</div>
-                </td>
-                <td style="font-size:0.81rem;">${itemsSummary || "-"}</td>
-                <td><strong>${formatRs(totalVal)}</strong></td>
-                <td><span class="status-pill ${badgeCls}">${esc(curStatus)}</span></td>
-                <td style="white-space:nowrap;">
-                  <select class="status-select order-status-select" data-order-doc="${esc(ord.docId)}">
-                    ${optionsHtml}
-                  </select>
-                  <button type="button" class="btn-update-status update-order-status-btn" data-order-doc="${esc(ord.docId)}">Update</button>
-                  ${delBtnHtml}
-                </td>
-              </tr>
-            `;
-          })
-          .join("");
-
-        ordersListEl.querySelectorAll(".update-order-status-btn").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            if (!isUnlocked || !dbRef) return;
-            const docId = btn.getAttribute("data-order-doc");
-            const sel = ordersListEl.querySelector(`.order-status-select[data-order-doc="${docId}"]`);
-            if (!docId || !sel) return;
-
-            const nextStatus = sel.value;
-            btn.disabled = true;
-            btn.textContent = "Updating...";
-            orderActionMsgEl.textContent = "";
-
-            try {
-              const ordObj = cachedOrders.find((o) => o.docId === docId);
-              if (ordObj && ordObj.isActiveOrder) {
-                await dbRef.collection("Orders").doc(docId).update({
-                  status: nextStatus,
-                  statusUpdatedAt: new Date().toISOString()
-                });
-              }
-
-              if (ordObj) {
-                const archId = String(ordObj.orderId || docId);
-                await dbRef.collection(ARCHIVE_ORDERS_COL).doc(archId).set({
-                  ...ordObj,
-                  status: nextStatus,
-                  statusUpdatedAt: new Date().toISOString()
-                }, { merge: true });
-              }
-
-              cachedOrders = cachedOrders.map((o) => (o.docId === docId ? { ...o, status: nextStatus } : o));
-              orderActionMsgEl.style.color = "#15803d";
-              orderActionMsgEl.textContent = `Order status updated to "${nextStatus}".`;
-              renderOrdersTable();
-            } catch (err) {
-              console.error("Order status update failed:", err);
-              orderActionMsgEl.style.color = "#dc2626";
-              orderActionMsgEl.textContent = "Failed to update order status.";
-              btn.disabled = false;
-              btn.textContent = "Update";
-            }
-          });
-        });
-
-        ordersListEl.querySelectorAll(".del-order-btn").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            if (!isUnlocked || !dbRef) return;
-            const docId = btn.getAttribute("data-order-doc");
-            const code = btn.getAttribute("data-order-code") || docId;
-            if (!confirm(`Delete active order ${code} from Orders table?`)) return;
-
-            btn.disabled = true;
-            btn.textContent = "Deleting...";
-            orderActionMsgEl.textContent = "";
-
-            try {
-              await dbRef.collection("Orders").doc(docId).delete();
-              orderActionMsgEl.style.color = "#15803d";
-              orderActionMsgEl.textContent = `Order ${code} deleted from active Orders.`;
-              await loadOrdersAndCustomers();
-            } catch (err) {
-              console.error("Delete order failed:", err);
-              orderActionMsgEl.style.color = "#dc2626";
-              orderActionMsgEl.textContent = "Failed to delete order (check Firestore delete permission for Orders).";
-              btn.disabled = false;
-              btn.textContent = "Delete";
-            }
-          });
-        });
-      }
-
-      async function clearActiveOrdersTable() {
-        if (!isUnlocked || !dbRef) return;
-        const activeOrders = cachedOrders.filter((o) => o.isActiveOrder);
-        if (!activeOrders.length) {
-          orderActionMsgEl.style.color = "#dc2626";
-          orderActionMsgEl.textContent = "No active orders in Orders collection to clear.";
-          return;
-        }
-        if (!confirm(`Clear all ${activeOrders.length} active order(s) from the Orders collection?`)) return;
-
-        clearActiveOrdersBtn.disabled = true;
-        clearActiveOrdersBtn.textContent = "Clearing...";
-        orderActionMsgEl.textContent = "";
-
-        try {
-          await Promise.all(activeOrders.map((ord) => dbRef.collection("Orders").doc(ord.docId).delete()));
-          orderActionMsgEl.style.color = "#15803d";
-          orderActionMsgEl.textContent = `Cleared ${activeOrders.length} active order(s).`;
-          await loadOrdersAndCustomers();
-        } catch (err) {
-          console.error("Clear active orders failed:", err);
-          orderActionMsgEl.style.color = "#dc2626";
-          orderActionMsgEl.textContent = "Failed to clear active orders (check Firestore delete rule).";
-        } finally {
-          clearActiveOrdersBtn.disabled = false;
-          clearActiveOrdersBtn.textContent = "Clear Active Table";
-        }
-      }
-
-      async function loadOrdersAndCustomers() {
-        if (!isUnlocked || !dbRef) return;
-        try {
-          const [activeSnap, archiveSnap] = await Promise.all([
-            dbRef.collection("Orders").get(),
-            dbRef.collection(ARCHIVE_ORDERS_COL).get().catch(() => ({ docs: [] }))
-          ]);
-
-          const mergedMap = new Map();
-          (archiveSnap.docs || []).forEach((d) => {
-            const data = d.data() || {};
-            const key = String(data.orderId || d.id);
-            mergedMap.set(key, { docId: d.id, isActiveOrder: false, ...data });
-          });
-          (activeSnap.docs || []).forEach((d) => {
-            const data = d.data() || {};
-            const key = String(data.orderId || d.id);
-            mergedMap.set(key, { docId: d.id, isActiveOrder: true, ...data });
-          });
-
-          cachedOrders = Array.from(mergedMap.values()).sort((a, b) =>
-            String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+          await authRef.signInWithEmailAndPassword(
+            document.getElementById("adminEmail").value.trim(),
+            document.getElementById("adminPass").value
           );
-
-          renderOrdersTable();
-          buildAndRenderCustomersTable(cachedOrders);
-        } catch (err) {
-          console.error("Load orders failed:", err);
-          if (ordersListEl) {
-            ordersListEl.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Could not load orders.</td></tr>`;
-          }
+          msg.textContent = "";
+        } catch (e) {
+          msg.textContent = e.message || "Sign in failed.";
         }
+      });
+
+      async function loadAll() {
+        const [pSnap, oSnap, uSnap, boxDoc] = await Promise.all([
+          dbRef.collection("Products").get(),
+          dbRef.collection("Orders").get(),
+          dbRef.collection("users").get(),
+          dbRef.collection("siteSettings").doc("eventBoxes").get()
+        ]);
+        productsCache = pSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        ordersCache = oSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        usersCache = uSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        if (boxDoc.exists) {
+          const b = boxDoc.data() || {};
+          b1Title.value = b.box1?.title || ""; b1Badge.value = b.box1?.badge || ""; b1Category.value = b.box1?.category || "";
+          b1Ids.value = (b.box1?.itemIds || []).join(","); b1Hidden.checked = Boolean(b.box1?.hidden);
+          b2Title.value = b.box2?.title || ""; b2Badge.value = b.box2?.badge || ""; b2Category.value = b.box2?.category || "";
+          b2Ids.value = (b.box2?.itemIds || []).join(","); b2Hidden.checked = Boolean(b.box2?.hidden);
+        }
+
+        renderProducts();
+        renderOrders();
+        renderCustomers();
       }
 
-      if (productSearchInputEl) productSearchInputEl.addEventListener("input", renderProductsTable);
-      if (toggleAllProductsBtn) {
-        toggleAllProductsBtn.addEventListener("click", () => {
-          showAllProducts = !showAllProducts;
-          renderProductsTable();
-        });
+      function renderProducts() {
+        document.getElementById("productsTbody").innerHTML = productsCache.map((p, i) => `
+          <tr>
+            <td>${escapeAuthHtml(p.itemId || "")}</td>
+            <td>${escapeAuthHtml(p.name || p.title || "")}</td>
+            <td>${escapeAuthHtml(p.category || "")}</td>
+            <td>${formatAuthRs(p.price ?? p.regularPrice ?? 0)}</td>
+            <td>
+              <button type="button" class="btn-navy" data-edit="${i}">Edit</button>
+              <button type="button" class="btn-red" data-del="${p.id}">Del</button>
+            </td>
+          </tr>
+        `).join("");
+
+        document.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
+          const p = productsCache[Number(btn.dataset.edit)];
+          prodDocId.value = p.id; prodItemId.value = p.itemId || ""; prodName.value = p.name || p.title || "";
+          prodCategory.value = p.category || ""; prodPrice.value = p.price ?? p.regularPrice ?? 0;
+          prodDeliveryFee.value = p.deliveryFee ?? 0; prodImage.value = p.image || "";
+          prodImagesMulti.value = Array.isArray(p.images) ? p.images.join(", ") : "";
+          prodDesc.value = p.description || "";
+        }));
+
+        document.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => {
+          if (!confirm("Delete product?")) return;
+          await dbRef.collection("Products").doc(btn.dataset.del).delete();
+          loadAll();
+        }));
       }
 
-      if (customerSearchInputEl) customerSearchInputEl.addEventListener("input", renderCustomersTable);
-      if (toggleAllCustomersBtn) {
-        toggleAllCustomersBtn.addEventListener("click", () => {
-          showAllCustomers = !showAllCustomers;
-          renderCustomersTable();
-        });
+      document.getElementById("productForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const extraImgs = prodImagesMulti.value.split(",").map((s) => s.trim()).filter(Boolean);
+        const mainImg = prodImage.value.trim() || extraImgs[0] || "assets/logo.png";
+        const payload = {
+          itemId: prodItemId.value.trim(),
+          name: prodName.value.trim(),
+          category: prodCategory.value.trim(),
+          price: Number(prodPrice.value) || 0,
+          regularPrice: Number(prodPrice.value) || 0,
+          deliveryFee: Number(prodDeliveryFee.value) || 0,
+          freeDelivery: (Number(prodDeliveryFee.value) || 0) <= 0,
+          image: mainImg,
+          images: [mainImg, ...extraImgs.filter((u) => u !== mainImg)],
+          description: prodDesc.value.trim()
+        };
+        if (prodDocId.value) await dbRef.collection("Products").doc(prodDocId.value).set(payload, { merge: true });
+        else await dbRef.collection("Products").add(payload);
+        productForm.reset(); prodDocId.value = "";
+        loadAll();
+      });
+
+      resetProdBtn.addEventListener("click", () => { productForm.reset(); prodDocId.value = ""; });
+
+      saveEventBoxesBtn.addEventListener("click", async () => {
+        await dbRef.collection("siteSettings").doc("eventBoxes").set({
+          box1: { title: b1Title.value.trim() || "BIG SALE", badge: b1Badge.value.trim() || "SALE", category: b1Category.value.trim(), itemIds: b1Ids.value.split(",").map((s) => s.trim()).filter(Boolean), hidden: b1Hidden.checked },
+          box2: { title: b2Title.value.trim() || "FLASH DEALS", badge: b2Badge.value.trim() || "HOT", category: b2Category.value.trim(), itemIds: b2Ids.value.split(",").map((s) => s.trim()).filter(Boolean), hidden: b2Hidden.checked }
+        }, { merge: true });
+        alert("Event boxes saved!");
+      });
+
+      function renderOrders() {
+        const statuses = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
+        document.getElementById("ordersTbody").innerHTML = ordersCache.map((o, i) => `
+          <tr>
+            <td>${escapeAuthHtml(o.orderId || o.id)}</td>
+            <td>${escapeAuthHtml(o.customerName || "")}</td>
+            <td>${formatAuthRs(o.total ?? o.totalAmount ?? 0)}</td>
+            <td><select data-ostatus="${i}">${statuses.map((s) => `<option value="${s}" ${(o.status || "Pending") === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+            <td><input type="text" data-otrack="${i}" value="${escapeAuthHtml(o.trackingNumber || "")}" placeholder="Tracking #" /></td>
+            <td><button type="button" class="btn-blue" data-osave="${i}">Save</button></td>
+          </tr>
+        `).join("");
+
+        document.querySelectorAll("[data-osave]").forEach((btn) => btn.addEventListener("click", async () => {
+          const i = Number(btn.dataset.osave);
+          const o = ordersCache[i];
+          const status = document.querySelector(`[data-ostatus="${i}"]`).value;
+          const trackingNumber = document.querySelector(`[data-otrack="${i}"]`).value.trim();
+          await dbRef.collection("Orders").doc(o.id).set({ status, trackingNumber }, { merge: true });
+          alert("Order updated!");
+        }));
       }
 
-      if (orderSearchInputEl) orderSearchInputEl.addEventListener("input", renderOrdersTable);
-      if (toggleAllOrdersBtn) {
-        toggleAllOrdersBtn.addEventListener("click", () => {
-          showAllOrders = !showAllOrders;
-          renderOrdersTable();
-        });
+      function renderCustomers() {
+        document.getElementById("customersTbody").innerHTML = usersCache.map((u, i) => `
+          <tr>
+            <td>${escapeAuthHtml(u.selixId || "S001")}</td>
+            <td>${escapeAuthHtml(u.name || "")}</td>
+            <td>${escapeAuthHtml(u.email || "")}</td>
+            <td><strong>${Number(u.points) || 0}</strong></td>
+            <td style="display:flex; gap:6px;">
+              <input type="number" data-pts="${i}" value="${Number(u.points) || 0}" style="width:90px; margin:0;" />
+              <button type="button" class="btn-navy" data-ptssave="${i}">Set</button>
+            </td>
+          </tr>
+        `).join("");
+
+        document.querySelectorAll("[data-ptssave]").forEach((btn) => btn.addEventListener("click", async () => {
+          const i = Number(btn.dataset.ptssave);
+          const u = usersCache[i];
+          const points = Math.max(0, Number(document.querySelector(`[data-pts="${i}"]`).value) || 0);
+          await dbRef.collection("users").doc(u.id).set({ points }, { merge: true });
+          loadAll();
+        }));
       }
 
-      if (orderFilterEl) orderFilterEl.addEventListener("change", renderOrdersTable);
-      if (refreshOrdersBtn) refreshOrdersBtn.addEventListener("click", loadOrdersAndCustomers);
-      if (exportCsvBtn) exportCsvBtn.addEventListener("click", exportOrdersToCsv);
-      if (exportCustomersCsvBtn) exportCustomersCsvBtn.addEventListener("click", exportCustomersToCsv);
-      if (clearActiveOrdersBtn) clearActiveOrdersBtn.addEventListener("click", clearActiveOrdersTable);
-
-      let alreadyUnlockedInSession = false;
-      try {
-        alreadyUnlockedInSession = sessionStorage.getItem(PASSCODE_SESSION_KEY) === "1";
-      } catch {}
-      setUnlockedState(alreadyUnlockedInSession);
+      authRef?.onAuthStateChanged((user) => {
+        if (user) {
+          loginGate.style.display = "none";
+          adminDashboard.style.display = "flex";
+          loadAll();
+        } else {
+          loginGate.style.display = "block";
+          adminDashboard.style.display = "none";
+        }
+      });
     })();
   </script>
 </body>

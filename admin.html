@@ -45,24 +45,51 @@
 
     <div id="adminDashboard" style="display:none; gap:18px; flex-direction:column;">
       <section class="card">
-        <h2>Add / Edit Product (Multi-Image URLs)</h2>
+        <h2>Add / Edit Product (Offers, Delivery &amp; Keywords)</h2>
         <form id="productForm">
           <input type="hidden" id="prodDocId" />
           <div class="grid-2">
             <input type="text" id="prodItemId" placeholder="Item ID (e.g. P001)" required />
             <input type="text" id="prodName" placeholder="Product Name" required />
             <input type="text" id="prodCategory" placeholder="Category" required />
-            <input type="number" id="prodPrice" placeholder="Price (Rs.)" required />
-            <input type="number" id="prodDeliveryFee" placeholder="Delivery Fee (0 = Free)" value="450" />
-            <input type="text" id="prodImage" placeholder="Main Image URL (e.g. assets/p1.jpg)" />
+            <input type="number" id="prodRegularPrice" placeholder="Regular / Old Price (Rs.)" min="0" required />
+            <input type="number" id="prodOfferPrice" placeholder="Offer / Discounted Price (optional)" min="0" />
+            <input type="text" id="prodColors" placeholder="Colors (comma-separated, e.g. Black, Navy)" />
           </div>
+
+          <div class="grid-2" style="align-items:center; margin-bottom:6px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="prodFreeDelivery" style="width:auto; margin:0;" />
+              Free Delivery
+            </label>
+            <input type="number" id="prodDeliveryFee" placeholder="Delivery Fee (Rs.)" min="0" value="450" style="margin-bottom:0;" />
+          </div>
+
+          <input type="text" id="prodImage" placeholder="Main Image URL (e.g. assets/p1.jpg)" />
           <input type="text" id="prodImagesMulti" placeholder="Extra Gallery Image URLs (comma-separated)" />
+          <input type="text" id="prodKeywords" placeholder="Search Keywords (comma-separated, e.g. earbuds, wireless, tws)" />
           <textarea id="prodDesc" rows="2" placeholder="Description"></textarea>
+
+          <div id="offerPreviewBar" style="font-size:0.85rem; color:#1d4ed8; font-weight:700; margin-bottom:10px;"></div>
+
           <button type="submit" class="btn-blue">Save Product</button>
           <button type="button" id="resetProdBtn" class="btn-navy">Clear</button>
         </form>
+
         <div class="table-wrap" style="margin-top:12px;">
-          <table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead><tbody id="productsTbody"></tbody></table>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price / Offer</th>
+                <th>Delivery</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsTbody"></tbody>
+          </table>
         </div>
       </section>
 
@@ -118,6 +145,51 @@
       let ordersCache = [];
       let usersCache = [];
 
+      const productForm = document.getElementById("productForm");
+      const prodDocId = document.getElementById("prodDocId");
+      const prodItemId = document.getElementById("prodItemId");
+      const prodName = document.getElementById("prodName");
+      const prodCategory = document.getElementById("prodCategory");
+      const prodRegularPriceEl = document.getElementById("prodRegularPrice");
+      const prodOfferPriceEl = document.getElementById("prodOfferPrice");
+      const prodColors = document.getElementById("prodColors");
+      const prodFreeDeliveryEl = document.getElementById("prodFreeDelivery");
+      const prodDeliveryFeeEl = document.getElementById("prodDeliveryFee");
+      const prodImage = document.getElementById("prodImage");
+      const prodImagesMulti = document.getElementById("prodImagesMulti");
+      const prodKeywords = document.getElementById("prodKeywords");
+      const prodDesc = document.getElementById("prodDesc");
+      const offerPreviewBarEl = document.getElementById("offerPreviewBar");
+      const resetProdBtn = document.getElementById("resetProdBtn");
+      const saveEventBoxesBtn = document.getElementById("saveEventBoxesBtn");
+      const loginGate = document.getElementById("loginGate");
+      const adminDashboard = document.getElementById("adminDashboard");
+
+      function syncDeliveryInput() {
+        if (prodFreeDeliveryEl.checked) {
+          prodDeliveryFeeEl.value = 0;
+          prodDeliveryFeeEl.disabled = true;
+        } else {
+          prodDeliveryFeeEl.disabled = false;
+        }
+      }
+
+      function updateOfferPreview() {
+        const reg = Number(prodRegularPriceEl.value) || 0;
+        const off = Number(prodOfferPriceEl.value) || 0;
+        if (reg > 0 && off > 0 && off < reg) {
+          const pct = Math.round(((reg - off) / reg) * 100);
+          offerPreviewBarEl.textContent = `Card Preview: ${formatAuthRs(off)} (was ${formatAuthRs(reg)} • -${pct}% OFF)`;
+        } else {
+          offerPreviewBarEl.textContent = reg > 0 ? `Card Preview: ${formatAuthRs(reg)}` : "";
+        }
+      }
+
+      prodFreeDeliveryEl.addEventListener("change", syncDeliveryInput);
+      prodRegularPriceEl.addEventListener("input", updateOfferPreview);
+      prodOfferPriceEl.addEventListener("input", updateOfferPreview);
+      syncDeliveryInput();
+
       document.getElementById("adminLoginBtn").addEventListener("click", async () => {
         const msg = document.getElementById("adminMsg");
         try {
@@ -156,26 +228,55 @@
       }
 
       function renderProducts() {
-        document.getElementById("productsTbody").innerHTML = productsCache.map((p, i) => `
-          <tr>
-            <td>${escapeAuthHtml(p.itemId || "")}</td>
-            <td>${escapeAuthHtml(p.name || p.title || "")}</td>
-            <td>${escapeAuthHtml(p.category || "")}</td>
-            <td>${formatAuthRs(p.price ?? p.regularPrice ?? 0)}</td>
-            <td>
-              <button type="button" class="btn-navy" data-edit="${i}">Edit</button>
-              <button type="button" class="btn-red" data-del="${p.id}">Del</button>
-            </td>
-          </tr>
-        `).join("");
+        document.getElementById("productsTbody").innerHTML = productsCache.map((p, i) => {
+          const reg = Number(p.regularPrice ?? p.price ?? 0) || 0;
+          const off = Number(p.offerPrice) || 0;
+          const hasOffer = off > 0 && reg > 0 && off < reg;
+          const pct = hasOffer ? Math.round(((reg - off) / reg) * 100) : 0;
+          const fee = Number(p.deliveryFee) || 0;
+          const isFree = Boolean(p.freeDelivery) || fee <= 0;
+
+          const priceHtml = hasOffer
+            ? `<span style="text-decoration:line-through; color:#64748b; margin-right:6px;">${formatAuthRs(reg)}</span><strong>${formatAuthRs(off)}</strong> <span style="color:#dc2626; font-weight:800;">-${pct}%</span>`
+            : `<strong>${formatAuthRs(reg)}</strong>`;
+
+          return `
+            <tr>
+              <td>${escapeAuthHtml(p.itemId || "")}</td>
+              <td>${escapeAuthHtml(p.name || p.title || "")}</td>
+              <td>${escapeAuthHtml(p.category || "")}</td>
+              <td>${priceHtml}</td>
+              <td>${isFree ? "Free" : formatAuthRs(fee)}</td>
+              <td>
+                <button type="button" class="btn-navy" data-edit="${i}">Edit</button>
+                <button type="button" class="btn-red" data-del="${p.id}">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
 
         document.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
           const p = productsCache[Number(btn.dataset.edit)];
-          prodDocId.value = p.id; prodItemId.value = p.itemId || ""; prodName.value = p.name || p.title || "";
-          prodCategory.value = p.category || ""; prodPrice.value = p.price ?? p.regularPrice ?? 0;
-          prodDeliveryFee.value = p.deliveryFee ?? 0; prodImage.value = p.image || "";
-          prodImagesMulti.value = Array.isArray(p.images) ? p.images.join(", ") : "";
+          const reg = Number(p.regularPrice ?? p.price ?? 0) || 0;
+          const off = Number(p.offerPrice) || 0;
+          const fee = Number(p.deliveryFee) || 0;
+
+          prodDocId.value = p.id;
+          prodItemId.value = p.itemId || "";
+          prodName.value = p.name || p.title || "";
+          prodCategory.value = p.category || "";
+          prodRegularPriceEl.value = reg;
+          prodOfferPriceEl.value = off > 0 ? off : "";
+          prodColors.value = Array.isArray(p.colors) ? p.colors.join(", ") : (p.colors || "");
+          prodFreeDeliveryEl.checked = Boolean(p.freeDelivery) || fee <= 0;
+          prodDeliveryFeeEl.value = prodFreeDeliveryEl.checked ? 0 : fee;
+          syncDeliveryInput();
+
+          prodImage.value = p.image || "";
+          prodImagesMulti.value = Array.isArray(p.images) ? p.images.slice(1).join(", ") : "";
+          prodKeywords.value = Array.isArray(p.keywords) ? p.keywords.join(", ") : (p.keywords || "");
           prodDesc.value = p.description || "";
+          updateOfferPreview();
         }));
 
         document.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => {
@@ -185,29 +286,55 @@
         }));
       }
 
-      document.getElementById("productForm").addEventListener("submit", async (e) => {
+      productForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const extraImgs = prodImagesMulti.value.split(",").map((s) => s.trim()).filter(Boolean);
         const mainImg = prodImage.value.trim() || extraImgs[0] || "assets/logo.png";
+        const regularPrice = Math.max(0, Number(prodRegularPriceEl.value) || 0);
+        const rawOffer = Math.max(0, Number(prodOfferPriceEl.value) || 0);
+        const hasOffer = rawOffer > 0 && regularPrice > 0 && rawOffer < regularPrice;
+        const discountPercent = hasOffer ? Math.round(((regularPrice - rawOffer) / regularPrice) * 100) : 0;
+        const finalPrice = hasOffer ? rawOffer : regularPrice;
+
+        const freeDelivery = prodFreeDeliveryEl.checked;
+        const deliveryFee = freeDelivery ? 0 : Math.max(0, Number(prodDeliveryFeeEl.value) || 0);
+        const colors = prodColors.value.split(",").map((s) => s.trim()).filter(Boolean);
+        const keywords = prodKeywords.value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
         const payload = {
           itemId: prodItemId.value.trim(),
           name: prodName.value.trim(),
           category: prodCategory.value.trim(),
-          price: Number(prodPrice.value) || 0,
-          regularPrice: Number(prodPrice.value) || 0,
-          deliveryFee: Number(prodDeliveryFee.value) || 0,
-          freeDelivery: (Number(prodDeliveryFee.value) || 0) <= 0,
+          regularPrice,
+          offerPrice: hasOffer ? rawOffer : 0,
+          hasOffer,
+          discountPercent,
+          price: finalPrice,
+          colors,
+          freeDelivery,
+          deliveryFee,
+          keywords,
           image: mainImg,
           images: [mainImg, ...extraImgs.filter((u) => u !== mainImg)],
           description: prodDesc.value.trim()
         };
+
         if (prodDocId.value) await dbRef.collection("Products").doc(prodDocId.value).set(payload, { merge: true });
         else await dbRef.collection("Products").add(payload);
-        productForm.reset(); prodDocId.value = "";
+
+        productForm.reset();
+        prodDocId.value = "";
+        syncDeliveryInput();
+        updateOfferPreview();
         loadAll();
       });
 
-      resetProdBtn.addEventListener("click", () => { productForm.reset(); prodDocId.value = ""; });
+      resetProdBtn.addEventListener("click", () => {
+        productForm.reset();
+        prodDocId.value = "";
+        syncDeliveryInput();
+        updateOfferPreview();
+      });
 
       saveEventBoxesBtn.addEventListener("click", async () => {
         await dbRef.collection("siteSettings").doc("eventBoxes").set({
@@ -224,7 +351,7 @@
             <td>${escapeAuthHtml(o.orderId || o.id)}</td>
             <td>${escapeAuthHtml(o.customerName || "")}</td>
             <td>${formatAuthRs(o.total ?? o.totalAmount ?? 0)}</td>
-            <td><select data-ostatus="${i}">${statuses.map((s) => `<option value="${s}" ${(o.status || "Pending") === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+            <td><select data-ostatus="${i}">${statuses.map((s) => `<option value="${s}" ${(o.status \vert{}\vert{} "Pending") === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
             <td><input type="text" data-otrack="${i}" value="${escapeAuthHtml(o.trackingNumber || "")}" placeholder="Tracking #" /></td>
             <td><button type="button" class="btn-blue" data-osave="${i}">Save</button></td>
           </tr>

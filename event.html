@@ -10,7 +10,8 @@
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; background: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
     .wrap { max-width: 1160px; margin: 22px auto 52px; padding: 0 16px; }
-    .hero { border-radius: 16px; padding: 24px; color: #fff; margin-bottom: 20px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .topbar { margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .hero { border-radius: 16px; padding: 24px; color: #fff; margin-bottom: 20px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; background: linear-gradient(135deg,#0f2137,#1d4ed8); }
     .timer-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .t-box { background: rgba(15, 23, 42, 0.45); padding: 8px 12px; border-radius: 10px; font-weight: 800; min-width: 68px; text-align: center; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
@@ -24,12 +25,12 @@
 </head>
 <body>
   <div class="wrap">
-    <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <div class="topbar">
       <a href="index.html" style="text-decoration:none; font-weight:700; color:#0f2137;">&larr; Back to Store</a>
       <a href="cart.html" style="text-decoration:none; font-weight:700; color:#1d4ed8;">Go to Cart</a>
     </div>
 
-    <section id="eventHero" class="hero" style="background:linear-gradient(135deg,#0f2137,#1d4ed8);">
+    <section id="eventHero" class="hero">
       <div>
         <div id="eventDatesBadge" style="font-size:0.82rem; font-weight:700; opacity:0.9;"></div>
         <h1 id="eventTitle" style="margin:6px 0; font-size:1.7rem;">Loading Event...</h1>
@@ -45,24 +46,76 @@
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
-  <script src="events.js"></script>
+  <script src="event.js"></script>
   <script src="products.js"></script>
   <script>
     (async function () {
+      const FALLBACK_EVENTS = [
+        {
+          id: "grand-opening",
+          title: "Grand Opening Sale",
+          badge: "Dec 25 – Jan 10",
+          subtitle: "Early-bird deals, gadgets & featured SELIX.LK picks.",
+          startAt: "2026-12-25T00:00:00+05:30",
+          endAt: "2027-01-10T23:59:59+05:30",
+          surface: "linear-gradient(135deg,#0f2137,#1d4ed8)"
+        },
+        {
+          id: "0101-sale",
+          title: "01.01 Sale",
+          badge: "Jan 01 – Jan 05",
+          subtitle: "New Year flash offers & limited-window drops.",
+          startAt: "2027-01-01T00:00:00+05:30",
+          endAt: "2027-01-05T23:59:59+05:30",
+          surface: "linear-gradient(135deg,#0f172a,#0f766e)"
+        }
+      ];
+
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+
       const params = new URLSearchParams(location.search);
       const eventId = params.get("event") || "grand-opening";
-      const ev = (window.SELIX_EVENTS || []).find((e) => e.id === eventId) || window.SELIX_EVENTS[0];
+      const list = (Array.isArray(window.SELIX_EVENTS) && window.SELIX_EVENTS.length)
+        ? window.SELIX_EVENTS
+        : FALLBACK_EVENTS;
+      const ev = list.find((e) => e.id === eventId) || list[0];
 
-      document.getElementById("eventHero").style.background = ev.surface;
-      document.getElementById("eventDatesBadge").textContent = ev.badge;
-      document.getElementById("eventTitle").textContent = ev.title;
-      document.getElementById("eventSubtitle").textContent = ev.subtitle;
-      document.title = `${ev.title} — SELIX.LK`;
+      document.getElementById("eventHero").style.background = ev.surface || "linear-gradient(135deg,#0f2137,#1d4ed8)";
+      document.getElementById("eventDatesBadge").textContent = ev.badge || "";
+      document.getElementById("eventTitle").textContent = ev.title || "Event Sale";
+      document.getElementById("eventSubtitle").textContent = ev.subtitle || "";
+      document.title = `${ev.title || "Event"} — SELIX.LK`;
+
+      const getState = typeof window.getSelixEventState === "function"
+        ? window.getSelixEventState
+        : (item, nowMs = Date.now()) => {
+            const s = new Date(item.startAt).getTime();
+            const e = new Date(item.endAt).getTime();
+            if (nowMs < s) return { phase: "upcoming", targetMs: s, label: "Starts in" };
+            if (nowMs <= e) return { phase: "live", targetMs: e, label: "Ends in" };
+            return { phase: "ended", targetMs: e, label: "Ended" };
+          };
+
+      const fmtParts = typeof window.formatCountdownParts === "function"
+        ? window.formatCountdownParts
+        : (diffMs) => {
+            const sec = Math.max(0, Math.floor((Number(diffMs) || 0) / 1000));
+            const pad = (n) => String(n).padStart(2, "0");
+            return {
+              d: pad(Math.floor(sec / 86400)),
+              h: pad(Math.floor((sec % 86400) / 3600)),
+              m: pad(Math.floor((sec % 3600) / 60)),
+              s: pad(sec % 60)
+            };
+          };
 
       const paintTimer = () => {
-        const st = getSelixEventState(ev);
+        const st = getState(ev);
         const lbl = document.getElementById("eventStatusLabel");
         const box = document.getElementById("eventCountdown");
         if (st.phase === "ended") {
@@ -71,7 +124,7 @@
           return;
         }
         lbl.textContent = st.phase === "live" ? "Live — Ends in" : "Upcoming — Starts in";
-        const p = formatCountdownParts(st.targetMs - Date.now());
+        const p = fmtParts(st.targetMs - Date.now());
         box.innerHTML = `
           <div class="t-box">${p.d}<div style="font-size:11px;font-weight:600;">Days</div></div>
           <div class="t-box">${p.h}<div style="font-size:11px;font-weight:600;">Hours</div></div>
@@ -84,33 +137,44 @@
 
       let products = Array.isArray(window.SELIX_PRODUCTS) ? [...window.SELIX_PRODUCTS] : [];
       try {
-        const dbRef = window.db || (firebase.apps.length ? firebase.firestore() : null);
+        const dbRef = window.db || (window.firebase?.apps?.length ? firebase.firestore() : null);
         if (dbRef) {
           const snap = await dbRef.collection("Products").get();
           if (!snap.empty) {
             products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           }
         }
-      } catch {}
+      } catch (err) {
+        console.warn("Firestore Products load fallback:", err);
+      }
 
-      const matched = products.filter((p) => productMatchesEvent(p, ev.id));
+      const matches = typeof window.productMatchesEvent === "function"
+        ? (p) => window.productMatchesEvent(p, ev.id)
+        : (p) => {
+            const tags = Array.isArray(p?.eventTags) ? p.eventTags : (Array.isArray(p?.events) ? p.events : []);
+            return tags.includes(ev.id) || p?.eventId === ev.id;
+          };
+
+      const matched = products.filter(matches);
       const grid = document.getElementById("eventProductsGrid");
 
       if (!matched.length) {
-        grid.innerHTML = `<p style="color:#64748b;">No items tagged for <strong>${ev.title}</strong> yet. Tag existing products with <code>events: ["${ev.id}"]</code> in Firestore <code>Products</code>.</p>`;
+        grid.innerHTML = `<p style="color:#64748b;">No items tagged for <strong>${esc(ev.title)}</strong> yet. Add <code>eventTags: ["${esc(ev.id)}"]</code> to existing docs in Firestore <code>Products</code>.</p>`;
         return;
       }
 
       const rs = (n) => "Rs. " + (Number(n) || 0).toLocaleString("en-LK");
       grid.innerHTML = matched.map((p, i) => {
         const regular = Number(p.price ?? p.regularPrice ?? 0) || 0;
-        const pricing = getProductEventPrice(p, ev.id);
+        const pricing = typeof window.getProductEventPrice === "function"
+          ? window.getProductEventPrice(p, ev.id)
+          : { price: regular, isDiscounted: false };
         const img = (Array.isArray(p.images) && p.images[0]) || p.image || "assets/logo.png";
         return `
           <article class="card">
-            <img src="${img}" alt="${p.name || "Product"}" />
+            <img src="${esc(img)}" alt="${esc(p.name || p.title || "Product")}" />
             <div class="card-body">
-              <div style="font-weight:800;">${p.name || p.title || "Item"}</div>
+              <div style="font-weight:800;">${esc(p.name || p.title || "Item")}</div>
               <div>
                 <span class="price-now">${rs(pricing.price)}</span>
                 ${pricing.isDiscounted ? `<span class="price-old">${rs(regular)}</span>` : ""}
@@ -124,7 +188,10 @@
       grid.querySelectorAll(".btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const p = matched[Number(btn.dataset.i)];
-          const pricing = getProductEventPrice(p, ev.id);
+          const regular = Number(p.price ?? p.regularPrice ?? 0) || 0;
+          const pricing = typeof window.getProductEventPrice === "function"
+            ? window.getProductEventPrice(p, ev.id)
+            : { price: regular, isDiscounted: false };
           const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
           const itemId = p.id || p.itemId || p.name;
           const found = cart.find((c) => c.id === itemId);

@@ -54,13 +54,8 @@
     .field-group label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
     .field-group input, .field-group textarea, .field-group select { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; font-family: inherit; }
     .login-notice-box { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.86rem; font-weight: 600; }
-    .receipt-box { display: none; max-width: 500px; margin: 0 auto; }
-    .slx-bill-card { background: #fff; border: 1px solid #dbe2ea; border-radius: 16px; overflow: hidden; }
-    .slx-bill-header { background: linear-gradient(135deg, #0f2137 0%, #1d4ed8 100%); color: #fff; padding: 18px 20px; display: flex; justify-content: space-between; gap: 12px; }
-    .slx-bill-section { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; font-size: 0.86rem; }
-    .slx-bill-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    .slx-bill-table th, .slx-bill-table td { padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
-    .slx-bill-footer { background: #eff6ff; padding: 14px 20px; text-align: center; font-weight: 800; color: #1e3a8a; }
+    .receipt-box { display: none; max-width: 820px; margin: 0 auto; }
+    .invoice-frame { width: 100%; min-height: 780px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
     .slx-bill-actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     @media print { .top-bar, .page-title, .slx-bill-actions, footer { display: none !important; } }
   </style>
@@ -135,7 +130,8 @@
     <section id="orderReceiptBox" class="receipt-box">
       <div id="receiptDetails"></div>
       <div class="slx-bill-actions">
-        <button type="button" onclick="window.print()" class="btn-outline">Print / Save Receipt</button>
+        <button type="button" id="printInvoiceBtn" class="btn-outline">Print / Save Invoice</button>
+        <a href="profile.html" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center;">Track in Profile</a>
         <a href="index.html" class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;">Back to Store</a>
       </div>
     </section>
@@ -265,31 +261,36 @@
         proceedBtnEl.textContent = ok ? "Proceed to Order" : "Sign In to Order";
       }
 
-      function buildReceiptHtml(order) {
-        const rows = (order.items || []).map((it) => {
-          const qty = Math.max(1, Number(it.qty) || 1);
-          const unit = Math.max(0, Number(it.price ?? it.regularPrice ?? 0) || 0);
-          return `<tr><td><strong>${esc(it.name || "Item")}</strong></td><td style="text-align:center;">${qty}</td><td style="text-align:right;">${formatRs(unit * qty)}</td></tr>`;
-        }).join("");
-        return `
-          <div class="slx-bill-card">
-            <div class="slx-bill-header">
-              <div><div style="font-size:1.15rem; font-weight:900;">SELIX.LK</div><div style="font-size:0.78rem; color:#dbeafe;">Official Order Receipt</div></div>
-              <div><strong>${esc(order.orderId)}</strong></div>
-            </div>
-            <div class="slx-bill-section">
-              <div><strong>Customer:</strong> ${esc(order.customerName)} (${esc(order.selixId || "S001")})</div>
-              <div><strong>Phone:</strong> ${esc(order.phone1)} • <strong>WhatsApp:</strong> ${esc(order.whatsappNo)}</div>
-              <div><strong>Address:</strong> ${esc(order.address)}</div>
-              <div><strong>Payment:</strong> ${esc(order.paymentMethod)}</div>
-            </div>
-            <div class="slx-bill-section">
-              <table class="slx-bill-table"><thead><tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-              <div style="margin-top:10px; font-weight:900; text-align:right; color:#0f2137;">Total: ${formatRs(order.total)}</div>
-            </div>
-            <div class="slx-bill-footer">One of our officers will contact you shortly via Whatsapp.</div>
-          </div>`;
+      function renderInvoicePreview(order, docId) {
+        const host = document.getElementById("receiptDetails");
+        if (typeof buildSelixBillHtml === "function") {
+          const html = buildSelixBillHtml(order, docId);
+          const iframe = document.createElement("iframe");
+          iframe.id = "selixInvoiceFrame";
+          iframe.className = "invoice-frame";
+          iframe.srcdoc = html;
+          host.innerHTML = "";
+          host.appendChild(iframe);
+          iframe.addEventListener("load", () => {
+            try {
+              const docH = iframe.contentDocument?.documentElement?.scrollHeight;
+              if (docH) iframe.style.height = Math.max(760, docH + 24) + "px";
+            } catch {}
+          });
+        } else if (typeof renderSelixBillIntoElement === "function") {
+          renderSelixBillIntoElement(host, order, docId);
+        }
       }
+
+      document.getElementById("printInvoiceBtn").addEventListener("click", () => {
+        const frame = document.getElementById("selixInvoiceFrame");
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        } else {
+          window.print();
+        }
+      });
 
       if (authRef) {
         authRef.onAuthStateChanged(async (user) => {
@@ -377,7 +378,7 @@
 
           document.getElementById("checkoutSection").style.display = "none";
           document.getElementById("orderReceiptBox").style.display = "block";
-          document.getElementById("receiptDetails").innerHTML = buildReceiptHtml(orderPayload);
+          renderInvoicePreview(orderPayload, orderId);
         } catch (err) {
           checkoutMsgEl.style.color = "var(--red)";
           checkoutMsgEl.textContent = err.message === "PROMO_USED" ? "Promo code already used." : "Could not place order.";

@@ -94,9 +94,23 @@ function getBillDataParts(orderData, fallbackDocId) {
     Math.max(0, subtotal + deliveryFee - discountAmount);
 
   return {
-    orderCode, rawOrderCode, custCode, custName, phone1, phone2, whatsapp,
-    address, payment, status, trackingNo, discountAmount, dateStr, rowsHtml,
-    subtotal, deliveryFee, grandTotal
+    orderCode,
+    rawOrderCode,
+    custCode,
+    custName,
+    phone1,
+    phone2,
+    whatsapp,
+    address,
+    payment,
+    status,
+    trackingNo,
+    discountAmount,
+    dateStr,
+    rowsHtml,
+    subtotal,
+    deliveryFee,
+    grandTotal
   };
 }
 
@@ -109,67 +123,200 @@ function buildSelixBillHtml(orderData, fallbackDocId) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Invoice ${p.orderCode} — SELIX.LK</title>
   <style>
+    @page { size: A4; margin: 14mm; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 24px 12px; background: #e2e8f0; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
-    .sheet { max-width: 780px; margin: 0 auto; background: #fff; border-top: 8px solid #0f2137; box-shadow: 0 14px 36px rgba(15,23,42,0.14); padding: 32px; }
-    .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-    .brand { font-size: 28px; font-weight: 900; color: #0f2137; }
-    .brand span { color: #1d4ed8; }
-    .inv-title { font-size: 32px; font-weight: 800; color: #0f172a; margin: 0; }
-    .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; background: #f1f5f9; padding: 14px 16px; margin-bottom: 22px; font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; }
-    th { text-align: left; padding: 10px 8px; border-bottom: 2px solid #0f2137; color: #0f2137; font-size: 12px; text-transform: uppercase; }
-    .bottom-grid { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-    .msg-box { flex: 1; min-width: 240px; font-size: 13px; color: #334155; }
-    .totals { width: 280px; font-size: 13.5px; }
-    .totals div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
-    .totals .grand { border-top: 2px solid #0f2137; border-bottom: none; font-size: 17px; font-weight: 900; color: #0f2137; padding-top: 10px; }
-    .actions { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; }
-    button { padding: 10px 16px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
-    .btn-pdf { background: #1d4ed8; color: #fff; }
-    .btn-html { background: #0f2137; color: #fff; }
-    @media (max-width: 640px) { .meta-grid { grid-template-columns: 1fr; } .sheet { padding: 20px; } }
-    @media print { .actions { display: none; } body { background: #fff; padding: 0; } .sheet { box-shadow: none; } }
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      background: #eef2f7;
+      color: #0f172a;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .inv-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(15, 33, 55, 0.12);
+    }
+    .inv-accent { height: 10px; background: #0f2137; }
+    .inv-body { padding: 28px 32px 32px; }
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid #0f2137;
+    }
+    .inv-brand { font-size: 26px; font-weight: 900; color: #0f2137; letter-spacing: 0.03em; }
+    .inv-brand span { color: #1d4ed8; }
+    .inv-company-meta { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.5; }
+    .inv-title-box { text-align: right; }
+    .inv-title { font-size: 28px; font-weight: 900; color: #0f2137; margin: 0; text-transform: uppercase; }
+    .inv-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .inv-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 20px;
+    }
+    .inv-meta-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #1d4ed8;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .inv-meta-card strong { color: #0f2137; display: block; margin-bottom: 3px; font-size: 11.5px; text-transform: uppercase; }
+    table.inv-table { width: 100%; border-collapse: collapse; font-size: 12.8px; margin-bottom: 20px; }
+    table.inv-table thead th {
+      background: #0f2137;
+      color: #ffffff;
+      padding: 9px 10px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+    }
+    table.inv-table tbody td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    table.inv-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .num { text-align: right !important; }
+    .ctr { text-align: center !important; }
+    .inv-foot { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start; }
+    .inv-note {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.55;
+    }
+    .inv-totals { border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; font-size: 13px; }
+    .inv-totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .inv-totals-row.grand {
+      background: #0f2137;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      border-bottom: none;
+    }
+    .inv-actions { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .inv-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .inv-btn-print { background: #1d4ed8; color: #ffffff; }
+    .inv-btn-dl { background: #0f172a; color: #ffffff; }
+    @media (max-width: 680px) {
+      .inv-body { padding: 18px 16px 22px; }
+      .inv-head { flex-direction: column; }
+      .inv-title-box { text-align: left; }
+      .inv-meta, .inv-foot { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .inv-wrap { border: none; box-shadow: none; max-width: 100%; }
+      .inv-actions { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="sheet">
-    <div class="top-row">
-      <div>
-        <div class="brand">SELIX<span>.LK</span></div>
-        <div style="font-size:12.5px; color:#475569; margin-top:4px;">Colombo 10, Sri Lanka &bull; selix.lk &bull; Official Invoice</div>
+  <div class="inv-wrap">
+    <div class="inv-accent"></div>
+    <div class="inv-body">
+      <div class="inv-head">
+        <div>
+          <div class="inv-brand">SELIX<span>.LK</span></div>
+          <div class="inv-company-meta">
+            Colombo 10, Sri Lanka &bull; Official Order Invoice<br/>
+            Cash on Delivery &amp; Island-wide Courier Support
+          </div>
+        </div>
+        <div class="inv-title-box">
+          <h1 class="inv-title">Invoice</h1>
+          <span class="inv-badge">${p.status}</span>
+        </div>
       </div>
-      <div style="text-align:right;">
-        <h1 class="inv-title">Invoicing</h1>
-        <div style="font-size:12.5px; color:#475569;">Status: <strong>${p.status}</strong></div>
+
+      <div class="inv-meta">
+        <div class="inv-meta-card">
+          <strong>Billed To</strong>
+          ${p.custName} (${p.custCode})<br/>
+          ${p.address}<br/>
+          Tel: ${p.phone1}${p.phone2 ? " / " + p.phone2 : ""}
+        </div>
+        <div class="inv-meta-card">
+          <strong>Delivery &amp; Payment</strong>
+          WhatsApp: ${p.whatsapp}<br/>
+          Tracking: ${p.trackingNo}<br/>
+          Method: ${p.payment}
+        </div>
+        <div class="inv-meta-card">
+          <strong>Invoice Info</strong>
+          Invoice #: ${p.orderCode}<br/>
+          Issued: ${p.dateStr}
+        </div>
       </div>
-    </div>
-    <div class="meta-grid">
-      <div><strong>Bill To</strong><br/>${p.custName} (${p.custCode})<br/>${p.address}<br/>Tel: ${p.phone1}${p.phone2 ? " / " + p.phone2 : ""}</div>
-      <div><strong>Ship To / WhatsApp</strong><br/>WhatsApp: ${p.whatsapp}<br/>Tracking: ${p.trackingNo}<br/>Payment: ${p.payment}</div>
-      <div><strong>Invoice Details</strong><br/>Invoice #: <strong>${p.orderCode}</strong><br/>Date: ${p.dateStr}</div>
-    </div>
-    <table>
-      <thead><tr><th>Product</th><th>Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amount</th></tr></thead>
-      <tbody>${p.rowsHtml}</tbody>
-    </table>
-    <div class="bottom-grid">
-      <div class="msg-box"><strong>Customer Message</strong><p style="margin:6px 0 0;">Thank you for shopping with SELIX.LK. Our team will confirm delivery via WhatsApp.</p></div>
-      <div class="totals">
-        <div><span>Subtotal</span><span>${formatAuthRs(p.subtotal)}</span></div>
-        <div><span>Shipping / Delivery</span><span>${p.deliveryFee > 0 ? formatAuthRs(p.deliveryFee) : "Free"}</span></div>
-        ${p.discountAmount > 0 ? `<div><span>Discount / Points</span><span>- ${formatAuthRs(p.discountAmount)}</span></div>` : ""}
-        <div class="grand"><span>Total</span><span>${formatAuthRs(p.grandTotal)}</span></div>
+
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Details</th>
+            <th class="ctr">Qty</th>
+            <th class="num">Unit Price</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>${p.rowsHtml}</tbody>
+      </table>
+
+      <div class="inv-foot">
+        <div class="inv-note">
+          <strong>Thank you for your order</strong><br/>
+          Please keep this invoice for warranty and delivery verification. Our team will confirm dispatch via WhatsApp.
+        </div>
+        <div class="inv-totals">
+          <div class="inv-totals-row"><span>Subtotal</span><span>${formatAuthRs(p.subtotal)}</span></div>
+          <div class="inv-totals-row"><span>Delivery Fee</span><span>${p.deliveryFee > 0 ? formatAuthRs(p.deliveryFee) : "Free"}</span></div>
+          ${p.discountAmount > 0 ? `<div class="inv-totals-row"><span>Discount / Points</span><span>- ${formatAuthRs(p.discountAmount)}</span></div>` : ""}
+          <div class="inv-totals-row grand"><span>Total Due</span><span>${formatAuthRs(p.grandTotal)}</span></div>
+        </div>
       </div>
-    </div>
-    <div class="actions">
-      <button type="button" class="btn-pdf" onclick="window.print()">Save as PDF / Print</button>
-      <button type="button" class="btn-html" onclick="dlBill()">Save Bill (.html)</button>
+
+      <div class="inv-actions">
+        <button type="button" class="inv-btn inv-btn-print" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" class="inv-btn inv-btn-dl" onclick="downloadSelixInvoice()">Download Bill (.html)</button>
+      </div>
     </div>
   </div>
   <script>
-    function dlBill() {
-      const blob = new Blob(["<!DOCTYPE html>\\n" + document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+    function downloadSelixInvoice() {
+      const html = "<!DOCTYPE html>\\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

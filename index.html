@@ -741,7 +741,7 @@
         </a>
       </div>
     </section>
-
+<div id="selixEventStrip"></div>
     <div class="banner-bottom-divider"></div>
 
     <div class="controls-row">
@@ -1503,5 +1503,7 @@
     document.getElementById("slxPolicyOverlay").classList.remove("open");
   }
 </script>
+  <script src="event.js"></script>
+<script>document.addEventListener("DOMContentLoaded", () => mountHomeEventStrip("selixEventStrip"));</script>
 </body>
 </html>

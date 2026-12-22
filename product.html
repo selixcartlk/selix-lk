@@ -7,47 +7,52 @@
   <title>Product Details — SELIX.LK</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .detail-wrap { max-width: 1080px; margin: 24px auto 56px; padding: 0 16px; }
-    .detail-card {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
-      padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
-    }
-    @media (max-width: 780px) { .detail-card { grid-template-columns: 1fr; } }
-    .main-img-box {
-      width: 100%; aspect-ratio: 1 / 1; background: #0f2137; border-radius: 12px; overflow: hidden;
-    }
-    .main-img-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .thumb-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .thumb-btn {
-      width: 64px; height: 64px; border-radius: 8px; border: 2px solid #e2e8f0;
-      padding: 0; overflow: hidden; cursor: pointer; background: #0f2137;
-    }
-    .thumb-btn.active { border-color: #1d4ed8; }
-    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
-    .action-btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-    .btn-cart {
-      flex: 1; padding: 12px 18px; border: none; border-radius: 9px;
-      background: #0f2137; color: #fff; font-weight: 800; cursor: pointer;
-    }
-    .btn-buy {
-      flex: 1; padding: 12px 18px; border: none; border-radius: 9px;
-      background: #1d4ed8; color: #fff; font-weight: 800; cursor: pointer;
-    }
+    .wrap { max-width: 980px; margin: 24px auto; padding: 0 16px 48px; }
+    .topbar { background:#fff; border-bottom:2px solid #1d4ed8; padding:12px 16px; }
+    .topbar-inner { max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .detail-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; display:grid; grid-template-columns:1fr 1.2fr; gap:24px; }
+    @media (max-width:768px) { .detail-card { grid-template-columns:1fr; } }
+    .detail-img { width:100%; max-height:360px; object-fit:contain; background:#0f2137; border-radius:12px; }
+    .product-cat { font-size:0.78rem; font-weight:800; color:#1d4ed8; text-transform:uppercase; }
+    .detail-title { font-size:1.5rem; margin:6px 0 10px; }
+    .detail-price { font-size:1.35rem; font-weight:900; color:#1d4ed8; margin-bottom:12px; }
+    .detail-desc { color:#334155; line-height:1.6; margin-bottom:16px; white-space:pre-line; }
+    .qty-row { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+    .qty-row input { width:84px; padding:8px; border:1px solid #cbd5e1; border-radius:8px; }
+    .action-btns { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn-cart { background:#1d4ed8; color:#fff; border:none; padding:11px 18px; border-radius:8px; font-weight:700; cursor:pointer; }
+    .btn-buy { background:#0f172a; color:#fff; border:none; padding:11px 18px; border-radius:8px; font-weight:700; cursor:pointer; }
+    .reviews-box { margin-top:24px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:20px; }
+    .review-item { border-bottom:1px solid #e2e8f0; padding:10px 0; }
+    .review-item:last-child { border-bottom:none; }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-main">
-      <a href="index.html" class="brand-link">
-        <img src="assets/logo.png" alt="SELIX.LK" class="brand-logo" />
-        <span class="brand-name">SELIX<span>.LK</span></span>
-      </a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" style="text-decoration:none; font-weight:900; font-size:1.15rem; color:#0f172a;">Selix<span style="color:#1d4ed8;">.Lk</span></a>
       <div id="authHeaderArea"></div>
     </div>
   </header>
 
-  <main class="detail-wrap">
-    <div id="productDetailBox" class="detail-card">Loading product...</div>
+  <main class="wrap">
+    <div id="productDetailBox" class="detail-card"><p>Loading product...</p></div>
+
+    <section class="reviews-box">
+      <h2 style="margin:0 0 12px; font-size:1.15rem;">Customer Reviews</h2>
+      <form id="reviewForm" style="display:grid; gap:10px; margin-bottom:16px;">
+        <select id="reviewRating" style="max-width:220px; padding:8px; border:1px solid #cbd5e1; border-radius:8px;">
+          <option value="5">5 ★ — Excellent</option>
+          <option value="4">4 ★ — Good</option>
+          <option value="3">3 ★ — Average</option>
+          <option value="2">2 ★ — Poor</option>
+          <option value="1">1 ★ — Bad</option>
+        </select>
+        <textarea id="reviewComment" rows="3" required placeholder="Share your experience..." style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;"></textarea>
+        <button type="submit" class="btn-cart" style="width:fit-content;">Submit Review</button>
+      </form>
+      <div id="reviewsList"><p style="color:#64748b;">Loading reviews...</p></div>
+    </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -56,102 +61,129 @@
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
   <script>
-    (function () {
-      const dbRef = getSelixDb();
-      const params = new URLSearchParams(window.location.search);
-      const productId = params.get("id");
-      let currentProduct = null;
-      let activeImage = "assets/logo.png";
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+    let currentProduct = null;
 
-      function getImages(prod) {
-        const list = [];
-        if (Array.isArray(prod.images)) prod.images.forEach((u) => { if (String(u || "").trim()) list.push(String(u).trim()); });
-        if (prod.image && !list.includes(String(prod.image).trim())) list.unshift(String(prod.image).trim());
-        return list.length ? list : ["assets/logo.png"];
+    function addToCartItem(qty) {
+      if (!currentProduct) return;
+      const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
+      const price = Number(currentProduct.price ?? currentProduct.regularPrice ?? 0) || 0;
+      const fee = Number(currentProduct.deliveryFee ?? 0) || 0;
+      const freeDeliv = Boolean(currentProduct.freeDelivery) || fee <= 0;
+      const existing = cart.find((c) => c.id === currentProduct.id);
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 1) + qty;
+      } else {
+        cart.push({
+          id: currentProduct.id,
+          itemId: currentProduct.itemId || "",
+          name: currentProduct.name || currentProduct.title || "Untitled Item",
+          price,
+          freeDelivery: freeDeliv,
+          deliveryFee: freeDeliv ? 0 : fee,
+          image: currentProduct.image || "assets/logo.png",
+          qty
+        });
       }
+      localStorage.setItem("selix_cart", JSON.stringify(cart));
+      if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
+    }
 
-      function addItemToCart(qty) {
-        if (!currentProduct) return;
-        const cart = JSON.parse(localStorage.getItem("selix_cart") || "[]");
-        const price = Number(currentProduct.price ?? currentProduct.regularPrice ?? 0) || 0;
-        const idx = cart.findIndex((c) => c.id === currentProduct.id);
-        if (idx >= 0) cart[idx].qty = (Number(cart[idx].qty) || 1) + qty;
-        else {
-          cart.push({
-            id: currentProduct.id,
-            itemId: currentProduct.itemId || "",
-            name: currentProduct.name || currentProduct.title || "Item",
-            price,
-            freeDelivery: Boolean(currentProduct.freeDelivery),
-            deliveryFee: Number(currentProduct.deliveryFee) || 0,
-            image: activeImage,
-            qty
-          });
-        }
-        localStorage.setItem("selix_cart", JSON.stringify(cart));
-        updateAuthHeaderUI();
-      }
+    function handlePurchaseAction(mode) {
+      if (!currentProduct) return;
+      const qty = Math.max(1, parseInt(document.getElementById("qtyInput")?.value || "1", 10) || 1);
+      const proceed = () => {
+        addToCartItem(qty);
+        if (mode === "buy") window.location.href = "cart.html?checkout=1";
+        else alert("Added to your SELIX.LK cart!");
+      };
+      if (currentSelixUser) proceed();
+      else openAuthModal(proceed);
+    }
 
-      async function init() {
-        const box = document.getElementById("productDetailBox");
-        if (!productId || !dbRef) { box.innerHTML = "<p>Product not found.</p>"; return; }
-
-        let doc = await dbRef.collection("Products").doc(productId).get();
-        if (!doc.exists) doc = await dbRef.collection("products").doc(productId).get();
-        if (!doc.exists) { box.innerHTML = "<p>This product no longer exists.</p>"; return; }
-
+    async function loadProductDetails() {
+      const box = document.getElementById("productDetailBox");
+      if (!productId) { box.innerHTML = "<p>Item not found.</p>"; return; }
+      try {
+        let doc = await db.collection("Products").doc(productId).get();
+        if (!doc.exists) doc = await db.collection("products").doc(productId).get();
+        if (!doc.exists) { box.innerHTML = "<p>This item no longer exists.</p>"; return; }
         currentProduct = { id: doc.id, ...doc.data() };
-        const imgs = getImages(currentProduct);
-        activeImage = imgs[0];
         const price = Number(currentProduct.price ?? currentProduct.regularPrice ?? 0) || 0;
 
         box.innerHTML = `
+          <div><img class="detail-img" src="${escapeAuthHtml(currentProduct.image || "assets/logo.png")}" alt="" /></div>
           <div>
-            <div class="main-img-box"><img id="mainProdImg" src="${escapeAuthHtml(activeImage)}" alt="Product" /></div>
-            <div class="thumb-row">
-              ${imgs.map((u, i) => `<button type="button" class="thumb-btn ${i === 0 ? "active" : ""}" data-src="${escapeAuthHtml(u)}"><img src="${escapeAuthHtml(u)}" alt="Thumb" /></button>`).join("")}
-            </div>
-          </div>
-          <div>
-            <div style="font-size:0.8rem; font-weight:800; color:#1d4ed8;">${escapeAuthHtml(currentProduct.category || "General")}</div>
-            <h1 style="margin:6px 0 10px; font-size:1.5rem;">${escapeAuthHtml(currentProduct.name || currentProduct.title || "Item")}</h1>
-            <div style="font-size:1.35rem; font-weight:900; color:#0f2137; margin-bottom:12px;">${formatAuthRs(price)}</div>
-            <p style="color:#334155; line-height:1.6;">${escapeAuthHtml(currentProduct.description || "Quality item available on SELIX.LK.")}</p>
-            <div style="margin-top:14px; display:flex; align-items:center; gap:8px;">
-              <label for="qtyInput" style="font-weight:700;">Qty:</label>
-              <input type="number" id="qtyInput" value="1" min="1" style="width:76px; padding:8px; border:1px solid #cbd5e1; border-radius:8px;" />
+            <div class="product-cat">${escapeAuthHtml(currentProduct.category || "General")}</div>
+            <h1 class="detail-title">${escapeAuthHtml(currentProduct.name || currentProduct.title || "Untitled Item")}</h1>
+            <div class="detail-price">${formatAuthRs(price)}</div>
+            <p class="detail-desc">${escapeAuthHtml(currentProduct.description || "Quality item available on SELIX.LK.")}</p>
+            <div class="qty-row">
+              <label for="qtyInput" style="font-weight:700;">Quantity:</label>
+              <input type="number" id="qtyInput" value="1" min="1" />
             </div>
             <div class="action-btns">
-              <button type="button" id="addToCartBtn" class="btn-cart">Add to Cart</button>
-              <button type="button" id="buyNowBtn" class="btn-buy">Buy Now</button>
+              <button type="button" class="btn-cart" id="addToCartBtn">Add to Cart</button>
+              <button type="button" class="btn-buy" id="buyNowBtn">Buy Now</button>
             </div>
           </div>
         `;
-
-        box.querySelectorAll(".thumb-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            box.querySelectorAll(".thumb-btn").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            activeImage = btn.dataset.src;
-            document.getElementById("mainProdImg").src = activeImage;
-          });
-        });
-
-        document.getElementById("addToCartBtn").addEventListener("click", () => {
-          const qty = Math.max(1, parseInt(document.getElementById("qtyInput").value, 10) || 1);
-          addItemToCart(qty);
-          alert("Added to cart!");
-        });
-
-        document.getElementById("buyNowBtn").addEventListener("click", () => {
-          const qty = Math.max(1, parseInt(document.getElementById("qtyInput").value, 10) || 1);
-          addItemToCart(qty);
-          window.location.href = "cart.html?checkout=1";
-        });
+        document.getElementById("addToCartBtn").addEventListener("click", () => handlePurchaseAction("cart"));
+        document.getElementById("buyNowBtn").addEventListener("click", () => handlePurchaseAction("buy"));
+      } catch (err) {
+        console.error(err);
+        box.innerHTML = "<p>Failed to load product details.</p>";
       }
+    }
 
-      init();
-    })();
+    async function loadReviews() {
+      const listEl = document.getElementById("reviewsList");
+      if (!productId) return;
+      try {
+        const snap = await db.collection("Products").doc(productId).collection("reviews").orderBy("createdAt", "desc").get();
+        if (snap.empty) { listEl.innerHTML = "<p>No reviews yet.</p>"; return; }
+        listEl.innerHTML = snap.docs.map((doc) => {
+          const r = doc.data();
+          const stars = "★".repeat(Number(r.rating) || 5) + "☆".repeat(5 - (Number(r.rating) || 5));
+          return `
+            <div class="review-item">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <strong>${escapeAuthHtml(r.userName || "Customer")} (${escapeAuthHtml(r.selixId || "Member")})</strong>
+                <span style="color:#1d4ed8; font-weight:700;">${stars}</span>
+              </div>
+              <p style="font-size:13px;">${escapeAuthHtml(r.comment || "")}</p>
+            </div>
+          `;
+        }).join("");
+      } catch {
+        listEl.innerHTML = "<p>Could not load reviews.</p>";
+      }
+    }
+
+    document.getElementById("reviewForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!productId) return;
+      const submitReview = async (userObj) => {
+        const rating = Number(document.getElementById("reviewRating").value) || 5;
+        const comment = document.getElementById("reviewComment").value.trim();
+        if (!comment) return;
+        await db.collection("Products").doc(productId).collection("reviews").add({
+          rating, comment,
+          userName: userObj.name || "Customer",
+          selixId: userObj.selixId || "",
+          uid: userObj.uid || "",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById("reviewComment").value = "";
+        await loadReviews();
+      };
+      if (currentSelixUser) await submitReview(currentSelixUser);
+      else openAuthModal(submitReview);
+    });
+
+    loadProductDetails();
+    loadReviews();
   </script>
 </body>
 </html>

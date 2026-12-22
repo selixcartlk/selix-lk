@@ -27,24 +27,21 @@
   function getSelixEventState(ev, nowMs = Date.now()) {
     const startMs = new Date(ev.startAt).getTime();
     const endMs = new Date(ev.endAt).getTime();
-    if (nowMs < startMs) {
-      return { phase: "upcoming", targetMs: startMs, label: "Starts in" };
-    }
-    if (nowMs <= endMs) {
-      return { phase: "live", targetMs: endMs, label: "Ends in" };
-    }
+    if (nowMs < startMs) return { phase: "upcoming", targetMs: startMs, label: "Starts in" };
+    if (nowMs <= endMs) return { phase: "live", targetMs: endMs, label: "Ends in" };
     return { phase: "ended", targetMs: endMs, label: "Ended" };
   }
 
   function formatCountdownParts(diffMs) {
     const safe = Math.max(0, Number(diffMs) || 0);
     const totalSec = Math.floor(safe / 1000);
-    const d = Math.floor(totalSec / 86400);
-    const h = Math.floor((totalSec % 86400) / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
     const pad = (n) => String(n).padStart(2, "0");
-    return { d: pad(d), h: pad(h), m: pad(m), s: pad(s) };
+    return {
+      d: pad(Math.floor(totalSec / 86400)),
+      h: pad(Math.floor((totalSec % 86400) / 3600)),
+      m: pad(Math.floor((totalSec % 3600) / 60)),
+      s: pad(totalSec % 60)
+    };
   }
 
   function getProductEventPrice(product, eventId, nowMs = Date.now()) {
@@ -69,12 +66,12 @@
 
   function productMatchesEvent(product, eventId) {
     if (!product || !eventId) return false;
-    const tags = Array.isArray(product.events)
-      ? product.events
-      : (Array.isArray(product.eventTags) ? product.eventTags : []);
+    const tags = Array.isArray(product.eventTags)
+      ? product.eventTags
+      : (Array.isArray(product.events) ? product.events : []);
     if (tags.includes(eventId)) return true;
     if (product.eventId === eventId) return true;
-    return product.eventPrices && Object.prototype.hasOwnProperty.call(product.eventPrices, eventId);
+    return Boolean(product.eventPrices && Object.prototype.hasOwnProperty.call(product.eventPrices, eventId));
   }
 
   function mountHomeEventStrip(containerId = "selixEventStrip") {

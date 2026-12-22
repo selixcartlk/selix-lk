@@ -1504,25 +1504,53 @@
   }
 </script>
   <script src="event.js"></script>
-<script>document.addEventListener("DOMContentLoaded", () => mountHomeEventStrip("selixEventStrip"));</script>
-  <script>
+<script>
   (function () {
-    document.addEventListener("click", function (e) {
+    const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+    let cacheDocs = null;
+
+    async function getProductsList() {
+      if (Array.isArray(window.SELIX_PRODUCTS) && window.SELIX_PRODUCTS.length) {
+        return window.SELIX_PRODUCTS;
+      }
+      if (cacheDocs) return cacheDocs;
+      try {
+        const dbRef = window.db || (window.firebase?.apps?.length ? firebase.firestore() : null);
+        if (!dbRef) return [];
+        const snap = await dbRef.collection("Products").get();
+        cacheDocs = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+        return cacheDocs;
+      } catch {
+        return [];
+      }
+    }
+
+    document.addEventListener("click", async function (e) {
       if (e.target.closest("button, a, input, select, textarea, label")) return;
+      const card = e.target.closest("article, .card, .item-card, .product-card, [class*='card']");
+      if (!card || card.closest("#selixEventStrip")) return;
 
-      const card = e.target.closest("[data-product-id], [data-id], .item-card, .product-card");
-      if (!card) return;
+      const directId = card.dataset.productId || card.dataset.id || card.getAttribute("data-product-id") || card.getAttribute("data-id");
+      if (directId) {
+        window.location.href = "product.html?id=" + encodeURIComponent(directId);
+        return;
+      }
 
-      const pid =
-        card.getAttribute("data-product-id") ||
-        card.getAttribute("data-id") ||
-        card.dataset.productId ||
-        card.dataset.id ||
-        "";
+      const title = norm(card.querySelector("h1,h2,h3,h4,.title,[class*='title'],[class*='name']")?.textContent);
+      const imgFile = (card.querySelector("img")?.getAttribute("src") || "").split("/").pop().split("?")[0].toLowerCase();
+      if (!title && !imgFile) return;
 
-      if (!pid) return;
-      window.location.href = "product.html?id=" + encodeURIComponent(pid);
-    });
+      const list = await getProductsList();
+      const hit = list.find((p) => {
+        const pName = norm(p.name || p.title);
+        const pImg = String(p.image || (Array.isArray(p.images) && p.images[0]) || "").split("/").pop().toLowerCase();
+        return (title && pName && (pName === title || pName.includes(title) || title.includes(pName))) ||
+               (imgFile && pImg && pImg === imgFile);
+      });
+
+      const pid = hit?.id || hit?.itemId;
+      if (pid) window.location.href = "product.html?id=" + encodeURIComponent(pid);
+    }, true);
   })();
 </script>
 </body>

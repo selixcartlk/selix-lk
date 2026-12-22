@@ -16,8 +16,11 @@
     .t-box { background: rgba(15, 23, 42, 0.45); padding: 8px 12px; border-radius: 10px; font-weight: 800; min-width: 68px; text-align: center; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 190px; object-fit: cover; background: #f1f5f9; }
+    .card-link { text-decoration: none; color: inherit; display: block; }
+    .card img { width: 100%; height: 190px; object-fit: cover; background: #f1f5f9; display: block; }
     .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .ev-tag { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.02em; color: #1d4ed8; text-transform: uppercase; }
+    .ev-tag.sale-0101 { color: #0f766e; }
     .price-now { font-weight: 900; color: #1d4ed8; font-size: 1.05rem; }
     .price-old { font-size: 0.82rem; color: #64748b; text-decoration: line-through; margin-left: 6px; }
     .btn { margin-top: auto; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
@@ -164,17 +167,25 @@
       }
 
       const rs = (n) => "Rs. " + (Number(n) || 0).toLocaleString("en-LK");
+      const eventTagText = ev.id === "0101-sale" ? "01.01 Special" : "Grand Opening Deal";
+      const eventTagClass = ev.id === "0101-sale" ? "ev-tag sale-0101" : "ev-tag";
+
       grid.innerHTML = matched.map((p, i) => {
         const regular = Number(p.price ?? p.regularPrice ?? 0) || 0;
         const pricing = typeof window.getProductEventPrice === "function"
           ? window.getProductEventPrice(p, ev.id)
           : { price: regular, isDiscounted: false };
         const img = (Array.isArray(p.images) && p.images[0]) || p.image || "assets/logo.png";
+        const itemId = p.id || p.itemId || p.name || "";
+        const prodUrl = `product.html?id=${encodeURIComponent(itemId)}&event=${encodeURIComponent(ev.id)}`;
         return `
           <article class="card">
-            <img src="${esc(img)}" alt="${esc(p.name || p.title || "Product")}" />
+            <a class="card-link" href="${esc(prodUrl)}">
+              <img src="${esc(img)}" alt="${esc(p.name || p.title || "Product")}" />
+            </a>
             <div class="card-body">
-              <div style="font-weight:800;">${esc(p.name || p.title || "Item")}</div>
+              <span class="${eventTagClass}">${esc(eventTagText)}</span>
+              <a class="card-link" href="${esc(prodUrl)}" style="font-weight:800;">${esc(p.name || p.title || "Item")}</a>
               <div>
                 <span class="price-now">${rs(pricing.price)}</span>
                 ${pricing.isDiscounted ? `<span class="price-old">${rs(regular)}</span>` : ""}
